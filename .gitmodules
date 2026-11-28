@@ -1,0 +1,3 @@
+[submodule "platform/openjarvis"]
+	path = platform/openjarvis
+	url = https://github.com/open-jarvis/OpenJarvis
