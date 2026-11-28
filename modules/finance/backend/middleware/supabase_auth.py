@@ -21,6 +21,7 @@ import time
 import aiohttp
 from fastapi import HTTPException, Request
 
+import config
 from config import SUPABASE_ANON_KEY, SUPABASE_JWT_SECRET, SUPABASE_URL
 
 logger = logging.getLogger(__name__)
@@ -54,6 +55,21 @@ def _extract_bearer(request: Request) -> str:
     if not auth_header.lower().startswith("bearer "):
         raise HTTPException(status_code=401, detail="Missing Authorization header")
     return auth_header[7:]
+
+
+_LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
+
+
+def _local_user_id(request: Request) -> str | None:
+    """Jarvis CFO: the fixed local user, for token-less requests from this machine."""
+    if not config.JARVIS_CFO_LOCAL_MODE or not config.JARVIS_CFO_LOCAL_USER_ID:
+        return None
+    if request.headers.get("authorization"):
+        return None
+    host = request.client.host if request.client else ""
+    if host not in _LOOPBACK_HOSTS:
+        return None
+    return config.JARVIS_CFO_LOCAL_USER_ID
 
 
 def _cache_get(token: str) -> str | None:
@@ -134,6 +150,10 @@ async def get_current_user_id(request: Request) -> str:
     Prefers the Supabase Auth API (no shared secret needed).
     Falls back to local HS256 decode if SUPABASE_URL is not set.
     """
+    local = _local_user_id(request)
+    if local:
+        return local
+
     token = _extract_bearer(request)
 
     if SUPABASE_URL and SUPABASE_ANON_KEY:
