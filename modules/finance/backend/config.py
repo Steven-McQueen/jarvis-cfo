@@ -7,6 +7,9 @@ DATA_DIR = BASE_DIR / "data"
 # Load .env file explicitly from backend directory
 dotenv_path = BASE_DIR / '.env'
 load_dotenv(dotenv_path=dotenv_path)
+# Jarvis CFO: keys saved in Jarvis Settings > Finance win over .env
+import jarvis_credentials  # noqa: E402
+jarvis_credentials.apply()
 
 # API keys
 FINNHUB_API_KEY = os.getenv("FINNHUB_API_KEY", "")

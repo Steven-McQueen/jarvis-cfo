@@ -17,4 +17,5 @@ commit above and applies that diff here with a three-way merge, then updates thi
 
 ## Changes from upstream
 
-(none yet)
+- `src/openjarvis/core/credentials.py`: new `finance` entry in `TOOL_CREDENTIALS` (FMP required; Finnhub, FRED, NewsAPI optional).
+- `frontend/src/pages/SettingsPage.tsx`: new **Finance** section for those keys; `ApiKeyInput` gains `serverStored` so they are kept in `credentials.toml` in the desktop app too.

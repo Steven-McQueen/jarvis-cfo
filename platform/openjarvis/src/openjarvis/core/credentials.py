@@ -69,6 +69,14 @@ TOOL_CREDENTIALS: dict[str, list[str]] = {
     "xmpp": ["XMPP_JID", "XMPP_PASSWORD"],
     "feishu": ["FEISHU_APP_ID", "FEISHU_APP_SECRET"],
     "nostr": ["NOSTR_PRIVATE_KEY"],
+    # Jarvis CFO: keys for the AlphaStream finance module (modules/finance).
+    # The finance tool server and backend read them from this file.
+    "finance": [
+        "FMP_API_KEY",
+        "FINNHUB_API_KEY",
+        "FRED_API_KEY",
+        "NEWS_API_KEY",
+    ],
 }
 
 
@@ -91,6 +99,8 @@ OPTIONAL_TOOL_CREDENTIALS: dict[str, frozenset[str]] = {
     # Recent USD releases, the USD calendar and every catalogue are keyless;
     # the key unlocks other currencies, full history and FX rates.
     "fx_macro_data": frozenset({"FXMACRODATA_API_KEY"}),
+    # Jarvis CFO: FMP is required; the others add news, macro and extra data.
+    "finance": frozenset({"FINNHUB_API_KEY", "FRED_API_KEY", "NEWS_API_KEY"}),
 }
 
 

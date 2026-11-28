@@ -66,16 +66,20 @@ function ApiKeyInput({
   keyName,
   placeholder,
   toolName,
+  serverStored = false,
 }: {
   keyName: string;
   placeholder: string;
   toolName?: string;
+  // Jarvis CFO: always store on the local server (credentials.toml), also in
+  // the desktop app, because server-side tools such as finance read it there.
+  serverStored?: boolean;
 }) {
   const [value, setValue] = useState('');
   const [saved, setSaved] = useState(false);
   const [hasKey, setHasKey] = useState(false);
   const [error, setError] = useState('');
-  const desktopKeyStorage = isTauri();
+  const desktopKeyStorage = isTauri() && !(serverStored && toolName);
   const serverToolStorage = !desktopKeyStorage && !!toolName;
   const canManage = desktopKeyStorage || serverToolStorage;
 
@@ -680,6 +684,25 @@ export function SettingsPage() {
             <SettingRow label="Web Search" description="Tavily key for web search tool">
               <ApiKeyInput keyName="TAVILY_API_KEY" placeholder="tvly-..." toolName="web_search" />
             </SettingRow>
+          </Section>
+
+          {/* Jarvis CFO: finance module keys, stored in credentials.toml */}
+          <Section title="Finance">
+            <SettingRow label="Financial Modeling Prep" description="Required. Quotes, fundamentals, statements, analysts">
+              <ApiKeyInput keyName="FMP_API_KEY" placeholder="FMP API key" toolName="finance" serverStored />
+            </SettingRow>
+            <SettingRow label="Finnhub" description="Optional. Extra news and market data">
+              <ApiKeyInput keyName="FINNHUB_API_KEY" placeholder="Finnhub API key" toolName="finance" serverStored />
+            </SettingRow>
+            <SettingRow label="FRED" description="Optional. US macro data (rates, inflation, GDP)">
+              <ApiKeyInput keyName="FRED_API_KEY" placeholder="FRED API key" toolName="finance" serverStored />
+            </SettingRow>
+            <SettingRow label="NewsAPI" description="Optional. Headlines for the news feed">
+              <ApiKeyInput keyName="NEWS_API_KEY" placeholder="NewsAPI key" toolName="finance" serverStored />
+            </SettingRow>
+            <div className="text-xs mt-2 px-1" style={{ color: 'var(--color-text-tertiary)' }}>
+              Used by the finance tools and the Finance section. New keys apply on the next request.
+            </div>
           </Section>
 
           {/* Memory */}
