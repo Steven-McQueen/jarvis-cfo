@@ -27,8 +27,8 @@ export function FinancePage() {
           style={{ borderBottom: '1px solid var(--color-border)', color: 'var(--color-warning)' }}
         >
           <span>
-            The finance backend is not running, so live data will not load. Open Jarvis
-            from its desktop shortcut, or run scripts\start-finance.ps1.
+            The finance backend is not running, so live data will not load. Open AlphaStream
+            Intelligence from its desktop shortcut, or run scripts\start-finance.ps1.
           </span>
           <button
             onClick={() => setReloadKey((k) => k + 1)}

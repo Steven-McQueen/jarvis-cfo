@@ -1,6 +1,6 @@
-# Builds Jarvis CFO on the host computer (the one that runs Jarvis).
-#   1. OpenJarvis from platform\openjarvis (Python env + web app)
-#   2. The finance backend env and the Finance app that Jarvis shows at /finance-app
+# Builds AlphaStream Intelligence on the computer that runs it.
+#   1. The app (our OpenJarvis copy in platform\openjarvis: Python env + web app)
+#   2. The finance backend env and the Finance app shown at /finance-app
 # Run from anywhere:  powershell -ExecutionPolicy Bypass -File scripts\install-host.ps1
 # Re-run after every git pull that changes platform\ or modules\finance\ui.
 param([switch]$SkipRust)
@@ -9,11 +9,11 @@ $root = Split-Path -Parent $PSScriptRoot
 $oj = Join-Path $root "platform\openjarvis"
 
 function Step($msg) { Write-Host ""; Write-Host "== $msg" }
-# The Jarvis web app needs npm 11. Use the installed npm when it is 11, else fetch it once.
+# The web app needs npm 11. Use the installed npm when it is 11, else fetch it once.
 $script:npmIs11 = ((npm -v) -match '^11\.')
 function Npm {
     param([Parameter(ValueFromRemainingArguments = $true)][string[]]$NpmArgs)
-    if ($script:npmIs11) { & npm @NpmArgs } else { & npx -y npm@11 @NpmArgs }
+    if ($script:npmIs11) { & npm @NpmArgs } else { & npx.cmd -y npm@11 @NpmArgs }
     if ($LASTEXITCODE -ne 0) { throw "npm $($NpmArgs -join ' ') failed" }
 }
 
@@ -25,17 +25,17 @@ function Stop-NodeIn($dir) {
         ForEach-Object { Write-Host "Stopping node process $($_.ProcessId) running from $full"; Stop-Process -Id $_.ProcessId -Force }
 }
 
-Step "OpenJarvis Python environment"
+Step "Python environment"
 Push-Location $oj
 uv sync --extra server
 if ($LASTEXITCODE -ne 0) { throw "uv sync failed" }
 if (-not $SkipRust) {
     # Native extension used by memory and a few tools. Needs Rust and the MSVC build tools.
     uv run maturin develop --release -m rust/crates/openjarvis-python/Cargo.toml
-    if ($LASTEXITCODE -ne 0) { Write-Warning "Rust extension build failed; Jarvis runs without it (memory unavailable)." }
+    if ($LASTEXITCODE -ne 0) { Write-Warning "Rust extension build failed; the app runs without it (memory unavailable)." }
 }
 
-Step "Jarvis web app"
+Step "Web app"
 Push-Location frontend
 Stop-NodeIn (Get-Location)
 Npm ci --no-audit --no-fund
@@ -46,7 +46,7 @@ Pop-Location
 Step "Finance backend"
 & (Join-Path $PSScriptRoot "setup-finance.ps1")
 
-Step "Finance app (shown inside Jarvis)"
+Step "Finance app"
 $ui = Join-Path $root "modules\finance\ui"
 Push-Location $ui
 Stop-NodeIn $ui
@@ -58,6 +58,9 @@ Npm run build:jarvis
 Pop-Location
 
 Write-Host ""
-Write-Host "Done. Start Jarvis with: $oj\.venv\Scripts\jarvis.exe serve"
-Write-Host "(A 'jarvis' command elsewhere on PATH may still point at an older OpenJarvis install.)"
-Write-Host "Then open http://127.0.0.1:8000 and choose Finance in the sidebar."
+Step "Desktop shortcut"
+& (Join-Path $PSScriptRoot "install-shortcuts.ps1")
+
+Write-Host ""
+Write-Host "Done. Open AlphaStream Intelligence from the desktop shortcut,"
+Write-Host "or run scripts\launch-alphastream.ps1."

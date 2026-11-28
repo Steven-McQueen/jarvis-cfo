@@ -61,7 +61,7 @@ _NOT_BUILT = """<!doctype html><html><head><meta charset="utf-8">
 <title>Finance</title></head>
 <body style="font-family:Inter,system-ui,sans-serif;padding:32px;color:#888">
 <h2>The Finance app is not built yet</h2>
-<p>Run <code>scripts\\setup-finance.ps1</code> in jarvis-cfo, or
+<p>Run <code>scripts\\setup-finance.ps1</code> in the AlphaStream Intelligence folder, or
 <code>npm run build:jarvis</code> in <code>modules/finance/ui</code>,
 then reload this page.</p></body></html>"""
 

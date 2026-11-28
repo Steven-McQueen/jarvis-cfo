@@ -1,3 +1,4 @@
+import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
 import { useLocation, Link } from 'react-router-dom';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { cn } from '@/lib/utils';
@@ -10,7 +11,6 @@ import {
   Settings,
   Sun,
   Moon,
-  Hexagon,
 } from 'lucide-react';
 import { useWatchlist } from '@/contexts/WatchlistContext';
 import { useMarket } from '@/contexts/MarketContext';
@@ -116,7 +116,7 @@ export function AppSidebar() {
       <div className="flex items-center gap-3 px-5 h-16 border-b border-sidebar-border">
         <Link to="/" className="flex items-center gap-2 text-sidebar-foreground">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sidebar-accent border border-border">
-            <Hexagon className="h-5 w-5 text-primary" strokeWidth={1.5} />
+            <AlphaStreamMark className="h-5 w-5 text-primary" />
           </div>
           <div className="flex flex-col leading-tight">
             <span className="text-sm font-semibold">AlphaStream</span>

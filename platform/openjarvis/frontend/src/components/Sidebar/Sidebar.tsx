@@ -9,7 +9,6 @@ import {
   PanelLeftClose,
   PanelLeft,
   Cpu,
-  Rocket,
   Bot,
   Sun,
   Moon,
@@ -20,6 +19,7 @@ import {
   LineChart,
 } from 'lucide-react';
 import { ConversationList } from './ConversationList';
+import { AlphaStreamMark } from '../AlphaStreamMark';
 import { useAppStore } from '../../lib/store';
 
 export function Sidebar() {
@@ -62,7 +62,7 @@ export function Sidebar() {
     { path: '/agents', icon: Bot, label: 'Agents' },
     { path: '/logs', icon: ScrollText, label: 'Logs' },
     { path: '/settings', icon: Settings, label: 'Settings' },
-    { path: '/get-started', icon: Rocket, label: 'Get Started' },
+    // Jarvis CFO: "Get Started" (downloads upstream OpenJarvis) is left out of the menu
   ];
 
   return (
@@ -104,6 +104,19 @@ export function Sidebar() {
               onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
             >
               <PanelLeftClose size={18} />
+            </button>
+            {/* Jarvis CFO: AlphaStream Intelligence brand */}
+            <button
+              onClick={() => navigate('/')}
+              className="flex items-center gap-2 min-w-0 mr-auto ml-1 cursor-pointer"
+              title="AlphaStream Intelligence"
+              style={{ color: 'var(--color-accent)' }}
+            >
+              <AlphaStreamMark size={20} className="shrink-0" />
+              <span className="flex flex-col leading-tight text-left min-w-0">
+                <span className="text-sm font-semibold truncate" style={{ color: 'var(--color-text)' }}>AlphaStream</span>
+                <span className="text-[11px] truncate" style={{ color: 'var(--color-text-tertiary)' }}>Intelligence</span>
+              </span>
             </button>
             <div className="flex items-center gap-1">
               <button

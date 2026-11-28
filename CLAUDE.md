@@ -1,6 +1,8 @@
 # CLAUDE.md
 
-Guidance for Claude Code in the Jarvis CFO monorepo.
+Guidance for Claude Code in the AlphaStream Intelligence monorepo (repo name `jarvis-cfo`).
+
+The product is called **AlphaStream Intelligence** everywhere a person sees it (UI, window titles, icons, shortcuts, script messages, docs). Internal names keep upstream's (`openjarvis` package, `jarvis` CLI, `~/.openjarvis`, `JARVIS_CFO_*` env vars, the `Jarvis CFO:` change marker). Brand assets are in `assets/brand/`.
 
 ## What this repo is
 

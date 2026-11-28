@@ -1,6 +1,6 @@
-# Jarvis CFO
+# AlphaStream Intelligence
 
-One local AI workspace: OpenJarvis as the assistant and app shell, AlphaStream Intelligence as the Finance module, with Banking and Accounting to follow. The AI runs on your own computer; cloud models and cloud data sources are opt-in.
+One local AI workspace and AI CFO, built on OpenJarvis (Apache-2.0, Stanford SAIL) as the assistant and app shell, with Finance as the first module, with Banking and Accounting to follow. The AI runs on your own computer; cloud models and cloud data sources are opt-in.
 
 Architecture proposal: see `docs/ARCHITECTURE.md`.
 
@@ -12,7 +12,7 @@ Architecture proposal: see `docs/ARCHITECTURE.md`.
 | `apps/mobile/` | Phone access to the host (PWA over Tailscale, later native) | Planned |
 | `modules/finance/backend/` | AlphaStream FastAPI backend | Imported |
 | `modules/finance/ui/` | AlphaStream React frontend | Imported |
-| `modules/finance/mcp/` | Tool server that lets the Jarvis agent call AlphaStream's finance tools | Phase 1 |
+| `modules/finance/mcp/` | Tool server that lets the assistant call AlphaStream's finance tools | Phase 1 |
 | `modules/finance/notebooks/` | Local Jupyter setup used by the Notebook page | Imported |
 | `modules/banking/` | Banking module (PSD2, read-only) | Planned (Phase 3) |
 | `modules/accounting/` | Accounting / ledger module | Planned (Phase 4) |
@@ -27,9 +27,11 @@ Architecture proposal: see `docs/ARCHITECTURE.md`.
 
 Both clone this repo and stay in sync with `git pull`. Keys (`.env`, `~/.openjarvis/credentials.toml`) and local databases stay on each machine and are never committed.
 
+Internal names stay as upstream so updates merge cleanly: the repo `jarvis-cfo`, the `openjarvis` Python package, the `jarvis` command, `~/.openjarvis` and the `JARVIS_CFO_*` settings.
+
 ```bash
 git clone https://github.com/Steven-McQueen/jarvis-cfo
-# host only: build Jarvis and the Finance app
+# host only: build the app and the Finance module, and add the desktop shortcut
 powershell -ExecutionPolicy Bypass -File scripts\install-host.ps1
 ```
 
@@ -37,8 +39,8 @@ powershell -ExecutionPolicy Bypass -File scripts\install-host.ps1
 
 | Service | Port |
 | --- | --- |
-| OpenJarvis server + web app | 8000 |
+| AlphaStream Intelligence server + web app (OpenJarvis) | 8000 |
 | AlphaStream backend | 8001 (moved from 8000 to avoid the clash) |
-| Finance app inside Jarvis | 8000, at `/finance-app` (API at `/finance-api`) |
+| Finance section | 8000, at `/finance-app` (API at `/finance-api`) |
 | AlphaStream UI dev server (development only) | 8080 |
 | Ollama | 11434 |
