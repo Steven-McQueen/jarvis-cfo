@@ -17,7 +17,7 @@ The in-app **Notebook** page connects to a **Jupyter Server you run on your mach
 3. Run:
 
 ```bat
-cd alphastream-notebooks
+cd modules/finance/notebooks
 start-notebook-server.bat
 ```
 
@@ -32,7 +32,7 @@ Or double-click **`start-notebook-server.bat`** after opening Anaconda Prompt on
 
 ```powershell
 conda activate your_env_name
-cd alphastream-notebooks
+cd modules/finance/notebooks
 .\start-notebook-server.ps1 -UseConda
 ```
 
@@ -45,7 +45,7 @@ pip install -r requirements.txt
 #### Windows (standalone Python / venv)
 
 ```powershell
-cd alphastream-notebooks
+cd modules/finance/notebooks
 .\start-notebook-server.ps1
 ```
 
@@ -54,7 +54,7 @@ Or double-click **`start-notebook-server.bat`** from a terminal where `python` w
 #### macOS / Linux
 
 ```bash
-cd alphastream-notebooks
+cd modules/finance/notebooks
 chmod +x start-notebook-server.sh
 ./start-notebook-server.sh
 ```
@@ -69,7 +69,7 @@ The script creates `~/alphastream-notebooks` (or `%USERPROFILE%\alphastream-note
 From the repo root:
 
 ```bash
-cd alphastream-frontend
+cd ui
 npm install
 ```
 

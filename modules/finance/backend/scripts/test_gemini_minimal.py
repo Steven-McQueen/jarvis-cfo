@@ -1,6 +1,6 @@
 """
 Minimal Gemini test — matches Google's quickstart.
-Run from alphastream-backend: python scripts/test_gemini_minimal.py
+Run from backend: python scripts/test_gemini_minimal.py
 """
 
 import sys

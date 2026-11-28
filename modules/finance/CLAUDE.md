@@ -9,8 +9,11 @@ AlphaStream Intelligence is a financial intelligence terminal with a Python Fast
 ## Repository Structure
 
 ```
-alphastream-backend/         # FastAPI backend (port 8000)
-alphastream-frontend/        # React + Vite frontend (port 8080)
+backend/     # FastAPI backend (port 8000 standalone; 8001 when running next to OpenJarvis)
+ui/          # React + Vite frontend (port 8080)
+notebooks/   # Local Jupyter server scripts
+docs/        # Architecture notes
+mcp/         # Tool server that exposes the finance tools to OpenJarvis
 ```
 
 
@@ -22,17 +25,17 @@ For refrence, the user is uauslly running the kernels in the background trough t
 ### Backend
 
 ```bash
-cd alphastream-backend
+cd backend
 pip install -r requirements.txt
 python main.py                    # Runs uvicorn on 0.0.0.0:8000
 ```
 
-Backend requires a `.env` file in `alphastream-backend/` with API keys (FMP_API_KEY, FRED_API_KEY, FINNHUB_API_KEY, PERPLEXITY_API_KEY) and DATABASE_URL (Supabase PostgreSQL). Set `USE_SQLITE_FALLBACK=true` for local dev without Postgres.
+Backend requires a `.env` file in `backend/` with API keys (FMP_API_KEY, FRED_API_KEY, FINNHUB_API_KEY, PERPLEXITY_API_KEY) and DATABASE_URL (Supabase PostgreSQL). Set `USE_SQLITE_FALLBACK=true` for local dev without Postgres.
 
 ### Frontend
 
 ```bash
-cd alphastream-frontend
+cd ui
 npm install
 npm run dev       # Vite dev server on port 8080
 npm run build     # Production build
@@ -81,7 +84,7 @@ Backend polls financial APIs on a schedule and caches results in PostgreSQL. Fro
 
 ### Notebook (local Jupyter)
 
-The in-app **Notebook** page (`/notebook`) connects to a **local Jupyter Server** each developer runs on their machine (not hosted by the app). Setup: `alphastream-notebooks/SETUP.md`. Do not hardcode personal conda env names in repo scripts or docs.
+The in-app **Notebook** page (`/notebook`) connects to a **local Jupyter Server** each developer runs on their machine (not hosted by the app). Setup: `notebooks/SETUP.md`. Do not hardcode personal conda env names in repo scripts or docs.
 
 ### Rules
 

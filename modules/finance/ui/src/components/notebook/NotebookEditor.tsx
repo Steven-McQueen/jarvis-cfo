@@ -49,7 +49,7 @@ export function NotebookEditor({ store }: NotebookEditorProps) {
         <p>Select a notebook from the sidebar or create a new one.</p>
         <p className="text-xs max-w-md">
           Connect to your local Jupyter server via the kernel button in the toolbar
-          (start it with <code className="text-[var(--nb-fg-muted)]">alphastream-notebooks/start-notebook-server</code>).
+          (start it with <code className="text-[var(--nb-fg-muted)]">modules/finance/notebooks/start-notebook-server</code>).
         </p>
       </div>
     );

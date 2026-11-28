@@ -1,5 +1,5 @@
 @echo off
-REM Double-click this file, OR run from Anaconda Prompt / CMD after: cd alphastream-notebooks
+REM Double-click this file, OR run from Anaconda Prompt / CMD after: cd modules/finance/notebooks
 REM Uses whatever "python" is on your PATH (Anaconda env when Prompt is activated).
 
 setlocal EnableDelayedExpansion

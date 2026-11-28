@@ -77,7 +77,7 @@ export function JupyterConnectionDialog({
           </DialogTitle>
           <DialogDescription>
             Connect to a local Jupyter Server you run on your machine. Start it with
-            the script in <code className="text-xs">alphastream-notebooks/</code>, then
+            the script in <code className="text-xs">modules/finance/notebooks/</code>, then
             paste the URL and token here.
           </DialogDescription>
         </DialogHeader>

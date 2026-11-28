@@ -6,7 +6,7 @@
 #   - start-notebook-server-conda.bat  (activates a named conda env automatically)
 #
 # From PowerShell:
-#   cd alphastream-notebooks
+#   cd modules/finance/notebooks
 #   .\start-notebook-server.ps1
 #   .\start-notebook-server.ps1 -UseConda   # skip .venv; use current python (Anaconda)
 #

@@ -13,7 +13,7 @@ This guide walks you through migrating AlphaStream Intelligence from SQLite to S
 ## Step 1: Install Dependencies
 
 ```bash
-cd alphastream-backend
+cd backend
 pip install -r requirements.txt
 ```
 
@@ -38,7 +38,7 @@ postgresql://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.co
 
 ## Step 3: Configure Environment
 
-Create or update `alphastream-backend/.env`:
+Create or update `backend/.env`:
 
 ```env
 # Supabase PostgreSQL connection
@@ -89,7 +89,7 @@ You should see all 14 tables created:
 If you have data in SQLite that you want to migrate:
 
 ```bash
-cd alphastream-backend
+cd backend
 
 # Export from SQLite
 python scripts/migrate_to_postgres.py export
@@ -111,7 +111,7 @@ python scripts/migrate_to_postgres.py migrate
 ## Step 6: Start the Backend
 
 ```bash
-cd alphastream-backend
+cd backend
 python -m uvicorn main:app --reload --port 8000
 ```
 
