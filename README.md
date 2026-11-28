@@ -17,6 +17,7 @@ Architecture proposal: see `docs/ARCHITECTURE.md`.
 | `modules/finance/notebooks/` | Local Jupyter setup used by the Notebook page | Imported |
 | `modules/banking/` | Banking module (PSD2, read-only) | Planned (Phase 3) |
 | `modules/accounting/` | Accounting / ledger module | Planned (Phase 4) |
+| `modules/spotify/` | Spotify playback control for Jarvis | Ready |
 | `design/` | Shared design tokens (from AlphaStream's `index.css`) | Planned |
 | `config/` | Example configs. No secrets. | Phase 1 |
 | `scripts/` | Setup and start scripts per computer | Phase 1 |
