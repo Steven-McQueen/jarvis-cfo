@@ -8,6 +8,8 @@ import App from './App';
 import { initApiBase } from './lib/api';
 import { initAnalytics } from './lib/analytics';
 import './index.css';
+// Jarvis CFO: AlphaStream design tokens on top of the OpenJarvis palette
+import './styles/jarvis-cfo-theme.css';
 
 function applyTheme() {
   try {

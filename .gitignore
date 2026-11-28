@@ -33,3 +33,6 @@ Thumbs.db
 
 # Machine-specific generated config
 config/openjarvis-mcp-servers.json
+
+# Host logs
+logs/

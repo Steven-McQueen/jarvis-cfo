@@ -56,6 +56,18 @@ def create_security_middleware() -> Any:
                 "default-src 'self' 'unsafe-inline' 'unsafe-eval'; "
                 "media-src 'self' blob:"
             )
+            # Jarvis CFO: the finance app is shown in a frame on the Finance
+            # page and loads market data, logos and its sign-in from the web.
+            path = request.url.path
+            if path == "/finance-app" or path.startswith(("/finance-app/", "/finance-api/")):
+                response.headers["X-Frame-Options"] = "SAMEORIGIN"
+                response.headers["Content-Security-Policy"] = (
+                    "default-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:; "
+                    "connect-src 'self' https: wss:; "
+                    "frame-src 'self' https:; "
+                    "frame-ancestors 'self' http://127.0.0.1:* http://localhost:* "
+                    "tauri://localhost http://tauri.localhost"
+                )
             return response
 
     return SecurityHeadersMiddleware

@@ -541,6 +541,15 @@ def create_app(
         except Exception as exc:
             logger.debug("Webhook routes init skipped: %s", exc)
 
+    # Jarvis CFO: AlphaStream finance app at /finance, its API at /finance-api.
+    # Registered before the SPA catch-all below so those paths are not swallowed.
+    try:
+        from openjarvis.server.finance_mount import mount_finance
+
+        mount_finance(app)
+    except Exception as exc:
+        logger.warning("Finance app routes not mounted: %s", exc)
+
     # Serve static frontend assets if the static/ directory exists
     static_dir = pathlib.Path(__file__).parent / "static"
     if static_dir.is_dir():

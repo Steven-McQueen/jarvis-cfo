@@ -701,7 +701,7 @@ export function SettingsPage() {
               <ApiKeyInput keyName="NEWS_API_KEY" placeholder="NewsAPI key" toolName="finance" serverStored />
             </SettingRow>
             <div className="text-xs mt-2 px-1" style={{ color: 'var(--color-text-tertiary)' }}>
-              Used by the finance tools and the Finance section. New keys apply on the next request.
+              Used by the Jarvis finance tools (right away) and the Finance section (after Jarvis restarts).
             </div>
           </Section>
 
