@@ -8,7 +8,10 @@ if (-not (Test-Path $venvPy)) { throw "Run scripts\setup-finance.ps1 first." }
 
 $serversFile = Join-Path $root "config\openjarvis-mcp-servers.json"
 $entry = @(@{ name = "alphastream-finance"; command = $venvPy; args = @($server) })
-ConvertTo-Json -InputObject $entry -Depth 4 | Set-Content -Encoding utf8 $serversFile
+# Write UTF-8 without a BOM: Windows PowerShell 5.1 adds one with -Encoding utf8,
+# and OpenJarvis's JSON loader rejects it.
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText($serversFile, (ConvertTo-Json -InputObject $entry -Depth 4), $utf8NoBom)
 Write-Host "Wrote $serversFile"
 
 $cfg = Join-Path $env:USERPROFILE ".openjarvis\config.toml"
@@ -20,6 +23,6 @@ if ($text -match '(?m)^\[tools\.mcp\]') {
     $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
     Copy-Item $cfg "$cfg.bak-$stamp"
     $path = $serversFile -replace '\\', '/'
-    Add-Content -Encoding utf8 $cfg "`n[tools.mcp]`nenabled = true`nservers = `"$path`"`n"
+    [System.IO.File]::AppendAllText($cfg, "`n[tools.mcp]`nenabled = true`nservers = `"$path`"`n", $utf8NoBom)
     Write-Host "Added [tools.mcp] to $cfg (backup: $cfg.bak-$stamp). Restart OpenJarvis to load the tools."
 }
