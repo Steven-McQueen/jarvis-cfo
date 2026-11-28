@@ -19,3 +19,5 @@ commit above and applies that diff here with a three-way merge, then updates thi
 
 - `src/openjarvis/core/credentials.py`: new `finance` entry in `TOOL_CREDENTIALS` (FMP required; Finnhub, FRED, NewsAPI optional).
 - `frontend/src/pages/SettingsPage.tsx`: new **Finance** section for those keys; `ApiKeyInput` gains `serverStored` so they are kept in `credentials.toml` in the desktop app too.
+- `src/openjarvis/connectors/oauth.py`: the Spotify sign-in also asks for playback scopes.
+- `src/openjarvis/tools/spotify_control.py` (new) and `tools/__init__.py`: a `spotify` tool (play, pause, skip, volume, shuffle, queue, devices, transfer, now playing, recent) that uses the Spotify connector's tokens and refreshes them.

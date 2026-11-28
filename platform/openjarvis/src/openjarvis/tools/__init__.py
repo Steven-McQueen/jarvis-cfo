@@ -50,6 +50,8 @@ _BUILTIN_TOOL_MODULES = (
     "browser",
     "browser_axtree",
     "proactive_tools",
+    # Jarvis CFO: Spotify playback control (uses the Spotify connector's sign-in)
+    "spotify_control",
 )
 
 for _name in _BUILTIN_TOOL_MODULES:
