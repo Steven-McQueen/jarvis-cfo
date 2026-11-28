@@ -1,0 +1,7 @@
+[
+  {
+    "name": "alphastream-finance",
+    "command": "C:\\Users\\andre\\Jarvis\\jarvis-cfo\\modules\\finance\\backend\\.venv\\Scripts\\python.exe",
+    "args": ["C:\\Users\\andre\\Jarvis\\jarvis-cfo\\modules\\finance\\mcp\\server.py"]
+  }
+]

@@ -1,0 +1,5 @@
+# Finance tool server for OpenJarvis. Install into the same venv as the backend:
+#   pip install -r ../backend/requirements.txt -r requirements.txt
+# mcp 2.x removed the Server.list_tools decorator this server uses.
+mcp>=1.9,<2
+anyio>=4

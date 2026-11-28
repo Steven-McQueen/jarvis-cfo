@@ -1,0 +1,5 @@
+# Add to ~/.openjarvis/config.toml (scripts\register-finance-tools.ps1 does this).
+# `servers` can be inline JSON or a path to a JSON file.
+[tools.mcp]
+enabled = true
+servers = "C:/Users/andre/Jarvis/jarvis-cfo/config/openjarvis-mcp-servers.json"
