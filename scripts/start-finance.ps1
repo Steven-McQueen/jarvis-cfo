@@ -9,6 +9,9 @@ $busy = Get-NetTCPConnection -LocalPort 8001 -State Listen -ErrorAction Silently
 if ($busy) { Write-Host "Finance backend already running on 8001."; exit 0 }
 $logs = Join-Path $root "logs"
 New-Item -ItemType Directory -Force $logs | Out-Null
+# No separate finance login inside Jarvis: token-less requests from this machine
+# act as the local user (see JARVIS_CFO_LOCAL_MODE in modules/finance/backend/config.py).
+$env:JARVIS_CFO_LOCAL_MODE = "true"
 Start-Process -FilePath $py -ArgumentList "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", "8001" `
     -WorkingDirectory $backend -WindowStyle Hidden `
     -RedirectStandardOutput (Join-Path $logs "finance-backend.log") -RedirectStandardError (Join-Path $logs "finance-backend.err.log")

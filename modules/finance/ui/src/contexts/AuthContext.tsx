@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
 import { SessionTimeoutWarning } from '@/components/auth/SessionTimeoutWarning';
 import { toast } from 'sonner';
+import { JARVIS_LOCAL_MODE, LOCAL_USER } from '@/config/localMode';
 
 // Session timeout configuration
 const SESSION_TIMEOUT = 15 * 60 * 1000; // 15 minutes
@@ -21,12 +22,14 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  // Jarvis CFO: in Jarvis there is no finance login, so start signed in as the local user.
+  const [user, setUser] = useState<User | null>(JARVIS_LOCAL_MODE ? LOCAL_USER : null);
   const [session, setSession] = useState<Session | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!JARVIS_LOCAL_MODE);
   const [showTimeoutWarning, setShowTimeoutWarning] = useState(false);
 
   useEffect(() => {
+    if (JARVIS_LOCAL_MODE) return;
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
@@ -47,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    if (JARVIS_LOCAL_MODE) return;
     await supabase.auth.signOut();
     setShowTimeoutWarning(false);
   }, []);
@@ -66,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     warningTime: WARNING_TIME,
     onIdle: handleIdleTimeout,
     onWarning: handleWarning,
-    enabled: !!user, // Only enable when user is logged in
+    enabled: !!user && !JARVIS_LOCAL_MODE, // Only when logged in; Jarvis has no idle logout
   });
 
   const handleContinueSession = useCallback(() => {

@@ -13,13 +13,15 @@ import { Settings, LogOut } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { User } from '@supabase/supabase-js';
 import { useState, useEffect } from 'react';
+import { JARVIS_LOCAL_MODE, LOCAL_USER } from '@/config/localMode';
 
 export function UserMenu() {
   const navigate = useNavigate();
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(JARVIS_LOCAL_MODE ? LOCAL_USER : null);
+  const [isLoading, setIsLoading] = useState(!JARVIS_LOCAL_MODE);
 
   useEffect(() => {
+    if (JARVIS_LOCAL_MODE) return;
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
@@ -96,6 +98,7 @@ export function UserMenu() {
             Settings
           </Link>
         </DropdownMenuItem>
+        {!JARVIS_LOCAL_MODE && (<>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={handleLogout}
@@ -104,6 +107,7 @@ export function UserMenu() {
           <LogOut className="mr-2 h-4 w-4" />
           Log out
         </DropdownMenuItem>
+        </>)}
       </DropdownMenuContent>
     </DropdownMenu>
   );
