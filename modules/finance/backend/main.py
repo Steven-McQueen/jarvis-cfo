@@ -1,3 +1,7 @@
+# Jarvis CFO: load keys saved in Jarvis Settings > Finance before anything reads them
+import jarvis_credentials
+jarvis_credentials.apply()
+
 # AlphaStream API Backend — thin entrypoint
 # All route logic lives in routes/*. This file creates the app, adds
 # middleware, includes routers, and handles the startup event.

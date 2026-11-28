@@ -20,3 +20,5 @@ psycopg2-binary>=2.9.9
 
 # Auth (Supabase JWT validation)
 PyJWT>=2.8.0
+tomli>=2; python_version < "3.11"
+psycopg[binary]>=3.1

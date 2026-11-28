@@ -5,7 +5,7 @@ Full proposal (with diagram, module list, privacy rules and phases): https://cla
 ## In one picture
 
 ```
-apps/shell (one sidebar: Chat, Finance, Banking, Accounting, Mail + Calendar, Settings)
+platform/openjarvis (one sidebar: Chat, Finance, Banking, Accounting, Mail + Calendar, Settings)
         |
 Jarvis agent (OpenJarvis): one assistant, memory, approvals, Deep Research
         |                         |

@@ -1,0 +1,106 @@
+/*
+ * Jarvis CFO theme.
+ * Maps OpenJarvis's --color-* tokens onto AlphaStream's design system
+ * (modules/finance/ui/src/index.css is the source of truth). Loaded after
+ * index.css so it overrides the upstream palette without editing it.
+ * Dark is AlphaStream's primary look; light follows its light fallback.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap');
+
+@layer base {
+  /* Light (AlphaStream .light fallback) */
+  :root {
+    --color-bg: hsl(45 10% 96%);              /* AlphaStream --background */
+    --color-bg-secondary: hsl(45 6% 92%);     /* --secondary */
+    --color-bg-tertiary: hsl(45 5% 88%);      /* --muted */
+    --color-surface: hsl(45 8% 98%);          /* --card */
+    --color-sidebar: hsl(45 6% 94% / 0.9);    /* --sidebar-background */
+    --color-border: hsl(45 5% 85%);           /* --border */
+    --color-border-subtle: hsl(45 5% 85% / 0.5);
+    --color-text: hsl(40 8% 10%);             /* --foreground */
+    --color-text-secondary: hsl(40 5% 35%);   /* --text-sub */
+    --color-text-tertiary: hsl(40 5% 45%);    /* --text-dim */
+    --color-text-inverse: hsl(45 10% 96%);
+    --color-accent: hsl(145 70% 42%);         /* --primary, market green */
+    --color-accent-hover: hsl(145 70% 36%);
+    --color-accent-subtle: hsl(145 70% 42% / 0.10);
+    --color-accent-glow: hsl(145 70% 42% / 0.25);
+    --color-accent-blue-subtle: hsl(145 70% 42% / 0.10);
+    --color-success: hsl(145 70% 42%);        /* --positive */
+    --color-warning: hsl(38 92% 50%);         /* --warning */
+    --color-error: hsl(0 84% 55%);            /* --negative */
+    --color-code-bg: hsl(45 6% 92%);
+    --color-input-bg: hsl(45 8% 98%);
+    --color-input-border: hsl(45 5% 85%);
+    --color-user-bubble: hsl(145 70% 42%);
+    --color-user-bubble-text: hsl(0 0% 100%); /* --primary-foreground */
+    --color-on-accent: hsl(0 0% 100%);
+    --font-display: "Source Serif 4", Georgia, serif;  /* AlphaStream --font-page-heading */
+    --font-sans: 'Inter', system-ui, sans-serif;       /* AlphaStream --font-body */
+  }
+
+  /* Dark (AlphaStream primary palette) */
+  .dark {
+    --color-bg: oklch(0.15 0.006 70);         /* --bg-primary, warm zinc */
+    --color-bg-secondary: oklch(0.18 0.005 70); /* --bg-secondary, cards */
+    --color-bg-tertiary: oklch(0.22 0.005 70);  /* --bg-tertiary, elevated */
+    --color-surface: oklch(0.18 0.005 70);
+    --color-sidebar: oklch(0.15 0.006 70 / 0.85);
+    --color-border: oklch(0.90 0.002 70 / 0.10);  /* --border-color */
+    --color-border-subtle: oklch(0.90 0.002 70 / 0.05);
+    --color-text: oklch(0.84 0.004 90);       /* --text-primary */
+    --color-text-secondary: oklch(0.72 0.006 90); /* --text-secondary */
+    --color-text-tertiary: oklch(0.52 0.005 90);  /* --text-tertiary */
+    --color-text-inverse: oklch(0.15 0.006 70);
+    --color-accent: oklch(0.75 0.18 145);     /* --accent-primary, market green */
+    --color-accent-hover: oklch(0.68 0.16 145); /* --accent-hover */
+    --color-accent-subtle: oklch(0.75 0.18 145 / 0.10);
+    --color-accent-glow: oklch(0.75 0.18 145 / 0.30);
+    --color-accent-blue-subtle: oklch(0.75 0.18 145 / 0.10);
+    --color-accent-amber: oklch(0.78 0.16 75);  /* --accent-gold */
+    --color-success: oklch(0.75 0.18 145);    /* --success */
+    --color-warning: oklch(0.78 0.16 75);     /* --warning */
+    --color-error: oklch(0.65 0.22 25);       /* --error */
+    --color-code-bg: oklch(0.13 0.005 70);
+    --color-input-bg: oklch(0.18 0.005 70);
+    --color-input-border: oklch(0.90 0.002 70 / 0.10);
+    --color-user-bubble: oklch(0.22 0.005 70);
+    --color-user-bubble-text: oklch(0.84 0.004 90);
+    --color-on-accent: oklch(0.15 0.006 70);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) {
+      --color-bg: oklch(0.15 0.006 70);
+      --color-bg-secondary: oklch(0.18 0.005 70);
+      --color-bg-tertiary: oklch(0.22 0.005 70);
+      --color-surface: oklch(0.18 0.005 70);
+      --color-sidebar: oklch(0.15 0.006 70 / 0.85);
+      --color-border: oklch(0.90 0.002 70 / 0.10);
+      --color-border-subtle: oklch(0.90 0.002 70 / 0.05);
+      --color-text: oklch(0.84 0.004 90);
+      --color-text-secondary: oklch(0.72 0.006 90);
+      --color-text-tertiary: oklch(0.52 0.005 90);
+      --color-text-inverse: oklch(0.15 0.006 70);
+      --color-accent: oklch(0.75 0.18 145);
+      --color-accent-hover: oklch(0.68 0.16 145);
+      --color-accent-subtle: oklch(0.75 0.18 145 / 0.10);
+      --color-accent-glow: oklch(0.75 0.18 145 / 0.30);
+      --color-accent-blue-subtle: oklch(0.75 0.18 145 / 0.10);
+      --color-accent-amber: oklch(0.78 0.16 75);
+      --color-success: oklch(0.75 0.18 145);
+      --color-warning: oklch(0.78 0.16 75);
+      --color-error: oklch(0.65 0.22 25);
+      --color-code-bg: oklch(0.13 0.005 70);
+      --color-input-bg: oklch(0.18 0.005 70);
+      --color-input-border: oklch(0.90 0.002 70 / 0.10);
+      --color-user-bubble: oklch(0.22 0.005 70);
+      --color-user-bubble-text: oklch(0.84 0.004 90);
+      --color-on-accent: oklch(0.15 0.006 70);
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);            /* AlphaStream body font (Inter) */
+  }
+}

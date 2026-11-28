@@ -35,12 +35,41 @@ sys.stdout = sys.stderr
 sys.path.insert(0, str(BACKEND_DIR))
 os.chdir(BACKEND_DIR)
 
+import jarvis_credentials  # noqa: E402  (backend/jarvis_credentials.py)
+
+# Keys saved in Jarvis Settings > Finance win; backend/.env is the fallback.
+jarvis_credentials.apply()
 try:
     from dotenv import load_dotenv
 
     load_dotenv(BACKEND_DIR / ".env")
 except ImportError:  # python-dotenv is in the backend requirements
     pass
+
+_PLACEHOLDER = "missing-add-it-in-jarvis-settings"
+if not os.environ.get("FMP_API_KEY"):
+    # Let the tools load so they show up in Jarvis; calls explain what is missing.
+    os.environ["FMP_API_KEY"] = _PLACEHOLDER
+_creds_mtime = jarvis_credentials.mtime()
+
+
+def _refresh_keys() -> None:
+    """Pick up keys changed in Jarvis Settings without restarting Jarvis."""
+    global _creds_mtime
+    current = jarvis_credentials.mtime()
+    if current == _creds_mtime:
+        return
+    _creds_mtime = current
+    keys = jarvis_credentials.apply()
+    for mod_name, mod in list(sys.modules.items()):
+        if mod is None or not (mod_name == "config" or mod_name.startswith("services.")):
+            continue
+        for k, v in keys.items():
+            if hasattr(mod, k):
+                setattr(mod, k, v)
+    fmp = getattr(sys.modules.get("services.fmp_client"), "fmp_client", None)
+    if fmp is not None and "FMP_API_KEY" in keys:
+        fmp.api_key = keys["FMP_API_KEY"]
 
 import anyio  # noqa: E402
 import mcp.types as types  # noqa: E402
@@ -79,6 +108,9 @@ async def call_tool(name: str, arguments: dict | None) -> list[types.TextContent
         return [types.TextContent(type="text", text=f'{{"error": "finance tools unavailable: {_IMPORT_ERROR}"}}')]
     # execute_tool never raises; it returns a JSON string, with an "error"
     # key on failure. The FMP client is blocking, so run it in a thread.
+    _refresh_keys()
+    if os.environ.get("FMP_API_KEY") == _PLACEHOLDER:
+        return [types.TextContent(type="text", text='{"error": "No FMP API key yet. Add it in Jarvis Settings > Finance."}')]
     result = await asyncio.to_thread(finance_tools.execute_tool, name, arguments or {})
     return [types.TextContent(type="text", text=result)]
 

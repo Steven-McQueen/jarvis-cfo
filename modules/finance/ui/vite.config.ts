@@ -5,6 +5,8 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  // Jarvis CFO: "jarvis" mode builds the app to run inside Jarvis at /finance-app/
+  base: mode === "jarvis" ? "/finance-app/" : "/",
   server: {
     host: "::",
     port: 8080,

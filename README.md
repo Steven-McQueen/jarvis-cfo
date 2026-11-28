@@ -8,8 +8,7 @@ Architecture proposal: see `docs/ARCHITECTURE.md`.
 
 | Folder | What it is | Status |
 | --- | --- | --- |
-| `platform/openjarvis/` | Upstream OpenJarvis, pinned as a git submodule. Never edited here. | Pinned to `0cdafab` (the version running on the host) |
-| `apps/shell/` | The one app UI (web + desktop), forked from OpenJarvis's frontend and restyled with AlphaStream's design | Planned (Phase 2) |
+| `platform/openjarvis/` | Our own copy of OpenJarvis: the one app (chat, Settings, Data Sources, tools, Finance section), restyled with AlphaStream's design. Changes are listed in `platform/UPSTREAM.md`. | Based on upstream `0cdafab` |
 | `apps/mobile/` | Phone access to the host (PWA over Tailscale, later native) | Planned |
 | `modules/finance/backend/` | AlphaStream FastAPI backend | Imported |
 | `modules/finance/ui/` | AlphaStream React frontend | Imported |
@@ -29,9 +28,9 @@ Architecture proposal: see `docs/ARCHITECTURE.md`.
 Both clone this repo and stay in sync with `git pull`. Keys (`.env`, `~/.openjarvis/credentials.toml`) and local databases stay on each machine and are never committed.
 
 ```bash
-git clone --recurse-submodules https://github.com/Steven-McQueen/jarvis-cfo
-# already cloned without submodules:
-git submodule update --init
+git clone https://github.com/Steven-McQueen/jarvis-cfo
+# host only: build Jarvis and the Finance app
+powershell -ExecutionPolicy Bypass -File scripts\install-host.ps1
 ```
 
 ## Ports
@@ -40,5 +39,6 @@ git submodule update --init
 | --- | --- |
 | OpenJarvis server + web app | 8000 |
 | AlphaStream backend | 8001 (moved from 8000 to avoid the clash) |
-| AlphaStream UI (dev) | 8080 |
+| Finance app inside Jarvis | 8000, at `/finance-app` (API at `/finance-api`) |
+| AlphaStream UI dev server (development only) | 8080 |
 | Ollama | 11434 |
