@@ -63,7 +63,11 @@ const getSettingsApiUrl = (): string => {
     const raw = localStorage.getItem('openjarvis-settings');
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed.apiUrl) return parsed.apiUrl.replace(/\/+$/, '');
+      // Jarvis CFO: only an http(s) address counts. Anything else (for example an
+      // email typed into the server URL field) would turn every request into a
+      // relative path on this server, so it is ignored.
+      const url = typeof parsed.apiUrl === 'string' ? parsed.apiUrl.trim() : '';
+      if (/^https?:\/\/[^\s/]+/i.test(url)) return url.replace(/\/+$/, '');
     }
   } catch {}
   return '';
