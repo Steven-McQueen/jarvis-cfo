@@ -1,9 +1,10 @@
-import { useEffect, useState, type DragEvent } from 'react';
-import { PanelFrame } from './PanelFrame';
+import { useEffect, useState } from 'react';
+import { HALF_MAX, PanelFrame } from './PanelFrame';
 import { useWorkspace } from './WorkspaceContext';
+import type { PanelSpec } from './spec';
 
-/** Below this width every panel takes the full row. */
-const STACK_BELOW_PX = 900;
+/** Below this width of the page column, every module takes the full row. */
+const STACK_BELOW_PX = 1100;
 
 function useStacked(): boolean {
   const query = `(max-width: ${STACK_BELOW_PX - 1}px)`;
@@ -17,56 +18,46 @@ function useStacked(): boolean {
   return stacked;
 }
 
-export function WorkspaceGrid() {
-  const { active, dispatch } = useWorkspace();
-  const stacked = useStacked();
-  const [dragId, setDragId] = useState<string | null>(null);
-  const [overIndex, setOverIndex] = useState<number | null>(null);
+/**
+ * Two half-width modules in a row share it; anything else gets the whole row.
+ * A half-width module with no half-width neighbour also takes the whole row,
+ * so the page never shows a hole beside a module.
+ */
+function rowLayout(panels: PanelSpec[]): boolean[] {
+  const full: boolean[] = [];
+  let i = 0;
+  while (i < panels.length) {
+    const half = panels[i].w <= HALF_MAX;
+    const nextHalf = i + 1 < panels.length && panels[i + 1].w <= HALF_MAX;
+    if (half && nextHalf) {
+      full.push(false, false);
+      i += 2;
+    } else {
+      full.push(true);
+      i += 1;
+    }
+  }
+  return full;
+}
 
-  const onDragStart = (e: DragEvent, id: string) => {
-    setDragId(id);
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', id);
-  };
-  const onDragOver = (e: DragEvent, index: number) => {
-    if (!dragId) return;
-    e.preventDefault();
-    if (overIndex !== index) setOverIndex(index);
-  };
-  const onDrop = (e: DragEvent, index: number) => {
-    e.preventDefault();
-    if (dragId) dispatch({ type: 'move_panel', panelId: dragId, toIndex: index });
-    setDragId(null);
-    setOverIndex(null);
-  };
-  const onDragEnd = () => {
-    setDragId(null);
-    setOverIndex(null);
-  };
+export function WorkspaceGrid() {
+  const { active } = useWorkspace();
+  const stacked = useStacked();
 
   if (!active.panels.length) {
     return (
-      <div className="rounded-lg border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-        This workspace is empty. Type a ticker such as AAPL, or a panel such as HEATMAP, in the command bar.
+      // Empty state in the Intelligence tones: --chat-border, --chat-muted
+      <div className="rounded-xl border border-dashed border-[var(--chat-border)] px-6 py-16 text-center text-sm text-[var(--chat-muted)]">
+        Nothing here yet. Add a module from the left, type a ticker such as AAPL below, or ask the AI to build this page.
       </div>
     );
   }
 
+  const full = rowLayout(active.panels);
   return (
-    <div className="grid grid-cols-12 gap-3" style={{ gridAutoFlow: 'row dense' }}>
+    <div className="grid grid-cols-2 gap-x-5 gap-y-8">
       {active.panels.map((panel, i) => (
-        <PanelFrame
-          key={panel.id}
-          panel={panel}
-          index={i}
-          count={active.panels.length}
-          stacked={stacked}
-          dragOver={overIndex === i && dragId !== panel.id}
-          onDragStart={onDragStart}
-          onDragOver={onDragOver}
-          onDrop={onDrop}
-          onDragEnd={onDragEnd}
-        />
+        <PanelFrame key={panel.id} panel={panel} index={i} count={active.panels.length} fullRow={stacked || full[i]} />
       ))}
     </div>
   );

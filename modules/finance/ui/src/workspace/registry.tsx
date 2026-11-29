@@ -40,6 +40,13 @@ export interface PanelType extends PanelTypeRules {
   aliases: string[];
   /** True when the panel shows one ticker (its own, or the workspace focus). */
   usesSymbol?: boolean;
+  /**
+   * True for charts that fill whatever box they get (they need a set height).
+   * Every other panel grows with its content and the page scrolls.
+   */
+  fixedHeight?: boolean;
+  /** True when the component draws its own card; otherwise the workspace gives it one. */
+  ownCard?: boolean;
   Component: ComponentType<PanelRenderProps>;
 }
 
@@ -69,12 +76,14 @@ function symbolOf({ props, focusSymbol }: PanelRenderProps): string | null {
 const PANEL_TYPES: PanelType[] = [
   {
     type: 'indices',
+    fixedHeight: true,
     label: 'Indices',
     description: 'Intraday charts of the major stock indices.',
     aliases: ['INDICES', 'INDEX', 'IDX'],
     propsSchema: noProps,
     defaultW: 12,
     defaultH: 5,
+    ownCard: true,
     Component: wrap(IndicesOverview),
   },
   {
@@ -85,6 +94,7 @@ const PANEL_TYPES: PanelType[] = [
     propsSchema: noProps,
     defaultW: 12,
     defaultH: 4,
+    ownCard: true,
     Component: wrap(TodaysMarketInsight),
   },
   {
@@ -95,16 +105,19 @@ const PANEL_TYPES: PanelType[] = [
     propsSchema: noProps,
     defaultW: 12,
     defaultH: 5,
+    ownCard: true,
     Component: wrap(RecentDevelopments),
   },
   {
     type: 'heatmap',
+    fixedHeight: true,
     label: 'S&P 500 heatmap',
     description: 'S&P 500 constituents sized by market cap and coloured by daily change.',
     aliases: ['HEATMAP', 'HEAT', 'MAP'],
     propsSchema: noProps,
     defaultW: 6,
     defaultH: 7,
+    ownCard: true,
     Component: wrap(SP500Heatmap),
   },
   {
@@ -115,16 +128,19 @@ const PANEL_TYPES: PanelType[] = [
     propsSchema: noProps,
     defaultW: 6,
     defaultH: 7,
+    ownCard: true,
     Component: wrap(MacroIndicators),
   },
   {
     type: 'macro-charts',
+    fixedHeight: true,
     label: 'Macro charts',
     description: 'History of treasury yields, CPI and the VIX.',
     aliases: ['MACROCHARTS', 'RATES', 'YIELDS'],
     propsSchema: noProps,
     defaultW: 12,
     defaultH: 6,
+    ownCard: true,
     Component: wrap(MacroCharts),
   },
   {
@@ -135,6 +151,7 @@ const PANEL_TYPES: PanelType[] = [
     propsSchema: noProps,
     defaultW: 12,
     defaultH: 7,
+    ownCard: true,
     Component: wrap(EarningsHub),
   },
   {
@@ -145,6 +162,7 @@ const PANEL_TYPES: PanelType[] = [
     propsSchema: noProps,
     defaultW: 6,
     defaultH: 6,
+    ownCard: true,
     Component: wrap(TopMovers),
   },
   {
@@ -155,6 +173,7 @@ const PANEL_TYPES: PanelType[] = [
     propsSchema: noProps,
     defaultW: 6,
     defaultH: 6,
+    ownCard: true,
     Component: wrap(StandoutsCard),
   },
   {
@@ -165,6 +184,7 @@ const PANEL_TYPES: PanelType[] = [
     propsSchema: noProps,
     defaultW: 12,
     defaultH: 6,
+    ownCard: true,
     Component: wrap(ThemesExplorer),
   },
   {
@@ -175,6 +195,7 @@ const PANEL_TYPES: PanelType[] = [
     propsSchema: noProps,
     defaultW: 6,
     defaultH: 6,
+    ownCard: true,
     Component: wrap(MyWatchlist),
   },
   {
@@ -185,6 +206,7 @@ const PANEL_TYPES: PanelType[] = [
     propsSchema: noProps,
     defaultW: 6,
     defaultH: 6,
+    ownCard: true,
     Component: wrap(MarketNewsSummary),
   },
   {
@@ -203,6 +225,7 @@ const PANEL_TYPES: PanelType[] = [
   },
   {
     type: 'stock-chart',
+    fixedHeight: true,
     label: 'Price chart',
     description: 'Interactive price chart for one ticker with ranges, moving averages and drawing tools.',
     aliases: ['CHART', 'GP', 'GRAPH'],

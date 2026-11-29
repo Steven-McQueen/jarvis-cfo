@@ -40,7 +40,7 @@ export const TEMPLATES: WorkspaceTemplate[] = [
     build: () => ({
       name: 'Stock',
       focusSymbol: 'AAPL',
-      panels: [panel('stock-quote'), panel('stock-chart'), panel('company-news', { w: 12, h: 5 })],
+      panels: [panel('stock-chart', { w: 12 }), panel('stock-quote', { w: 6 }), panel('company-news', { w: 6 })],
     }),
   },
   {

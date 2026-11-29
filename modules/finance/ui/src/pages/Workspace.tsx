@@ -1,27 +1,24 @@
 import { useState } from 'react';
-import { Plus, Redo2, Sparkles, Undo2 } from 'lucide-react';
+import { Plus, Redo2, Undo2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { CommandBar } from '@/workspace/CommandBar';
+import { WorkspaceComposer } from '@/workspace/WorkspaceComposer';
 import { WorkspaceGrid } from '@/workspace/WorkspaceGrid';
-import { InboxBar } from '@/workspace/InboxBar';
+import { WorkspaceRail } from '@/workspace/WorkspaceRail';
 import { WorkspaceProvider, useWorkspace } from '@/workspace/WorkspaceContext';
-import { listPanelTypes } from '@/workspace/registry';
 import { TEMPLATES } from '@/workspace/templates';
-import { CopilotDock } from '@/workspace/copilot/CopilotDock';
+import { CopilotReply } from '@/workspace/copilot/CopilotReply';
 import { useCopilot, type CopilotMode } from '@/workspace/copilot/useCopilot';
 import { useComposerChatModels } from '@/hooks/useComposerChatModels';
 
 const MODEL_KEY = 'alphastream.copilot.model';
 const MODE_KEY = 'alphastream.copilot.mode';
-const OPEN_KEY = 'alphastream.copilot.open';
 
 function readPref(key: string): string | null {
   try {
@@ -40,30 +37,31 @@ function writePref(key: string, value: string | null) {
   }
 }
 
-/** Shown while the AI has unreviewed changes on this workspace. */
+/** Shown while the AI has unreviewed changes on this page. */
 function AiReviewBar() {
   const { aiReview, keepAiChanges, undoAiChanges } = useWorkspace();
   if (!aiReview) return null;
   return (
+    // Composer surface from the Intelligence Center: --chat-surface-up, --chat-border; AI accent --chat-accent
     <div
-      className="flex flex-wrap items-center gap-3 rounded-lg border bg-card px-3 py-2 text-sm"
-      // AI accent: --chat-accent from index.css
-      style={{ borderColor: 'var(--chat-accent)' }}
+      className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--chat-border)] bg-[var(--chat-surface-up)] px-4 py-2.5 text-[0.8125rem] text-[var(--chat-text)]"
       role="status"
     >
-      <span className="h-2 w-2 rounded-full" style={{ background: 'var(--chat-accent)' }} />
-      <span className="text-foreground">
-        The copilot made {aiReview.count} {aiReview.count === 1 ? 'change' : 'changes'} to this workspace.
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--chat-accent)' }} />
+      <span>
+        The AI made {aiReview.count} {aiReview.count === 1 ? 'change' : 'changes'} to this page.
       </span>
-      <div className="ml-auto flex gap-2">
-        <button
-          type="button"
-          onClick={undoAiChanges}
-          className="rounded-md border border-border px-3 py-1 text-xs text-foreground hover:bg-accent"
-        >
+      <div className="ml-auto flex gap-1.5">
+        <button type="button" onClick={undoAiChanges} className="chat-suggest-row rounded-lg px-3 py-1 text-xs">
           Undo all
         </button>
-        <button type="button" onClick={keepAiChanges} className="rounded-md bg-primary px-3 py-1 text-xs text-primary-foreground">
+        <button
+          type="button"
+          onClick={keepAiChanges}
+          className="rounded-lg px-3 py-1 text-xs font-medium"
+          // Same green as the composer's send button: --chat-send, --chat-send-fg
+          style={{ background: 'var(--chat-send)', color: 'var(--chat-send-fg)' }}
+        >
           Keep
         </button>
       </div>
@@ -71,12 +69,17 @@ function AiReviewBar() {
   );
 }
 
+/** Intelligence Center tab style: --muted and --muted-foreground tokens from index.css. */
+const TAB = 'whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors';
+const TAB_IDLE = 'text-muted-foreground hover:bg-muted/60 hover:text-foreground';
+const ICON_BTN = 'rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:opacity-40';
+
 function WorkspaceTabs() {
-  const { workspaces, active, switchWorkspace, createWorkspace, dispatch, undo, redo, canUndo, canRedo } = useWorkspace();
+  const { workspaces, active, switchWorkspace, createWorkspace, undo, redo, canUndo, canRedo } = useWorkspace();
 
   return (
-    <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-      <div className="flex min-w-0 items-center gap-1 overflow-x-auto" role="tablist">
+    <div className="flex min-w-0 items-center gap-1">
+      <div className="flex min-w-0 items-center gap-1 overflow-x-auto" role="tablist" aria-label="Workspace pages">
         {workspaces.map((w) => (
           <button
             key={w.id}
@@ -84,84 +87,75 @@ function WorkspaceTabs() {
             role="tab"
             aria-selected={w.id === active.id}
             onClick={() => switchWorkspace(w.id)}
-            className={cn(
-              // Same tab style as the Intelligence Center header: --muted and --muted-foreground tokens from index.css
-              'whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-              w.id === active.id
-                ? 'bg-muted text-foreground'
-                : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-            )}
+            className={cn(TAB, w.id === active.id ? 'bg-muted text-foreground' : TAB_IDLE)}
           >
             {w.name}
           </button>
         ))}
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-            aria-label="New workspace"
-          >
-            <Plus className="h-4 w-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-64">
-            <DropdownMenuLabel>New workspace</DropdownMenuLabel>
-            {TEMPLATES.map((t) => (
-              <DropdownMenuItem key={t.key} onSelect={() => createWorkspace(t.key)} className="flex-col items-start">
-                <span>{t.name}</span>
-                <span className="text-xs text-muted-foreground">{t.description}</span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
-      <div className="flex items-center gap-1">
-        <DropdownMenu>
-          <DropdownMenuTrigger className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground">
-            Add panel
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="max-h-96 w-72 overflow-y-auto">
-            {listPanelTypes().map((t, i) => (
-              <div key={t.type}>
-                {i > 0 && t.usesSymbol && !listPanelTypes()[i - 1].usesSymbol && <DropdownMenuSeparator />}
-                <DropdownMenuItem
-                  onSelect={() => dispatch({ type: 'add_panel', panelType: t.type })}
-                  className="flex-col items-start"
-                >
-                  <span>
-                    {t.label} <span className="font-mono text-[11px] text-muted-foreground">{t.aliases[0]}</span>
-                  </span>
-                  <span className="text-xs text-muted-foreground">{t.description}</span>
-                </DropdownMenuItem>
-              </div>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <button
-          type="button"
-          onClick={undo}
-          disabled={!canUndo}
-          aria-label="Undo"
-          title="Undo"
-          className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground disabled:opacity-40"
-        >
-          <Undo2 className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={redo}
-          disabled={!canRedo}
-          aria-label="Redo"
-          title="Redo"
-          className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground disabled:opacity-40"
-        >
-          <Redo2 className="h-4 w-4" />
-        </button>
-      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger className={ICON_BTN} aria-label="New page" title="New page">
+          <Plus className="h-4 w-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="chat-model-menu w-64 p-1">
+          <DropdownMenuLabel className="px-2 py-1 text-[0.65rem] uppercase tracking-wider text-[var(--chat-faint)]">
+            New page from
+          </DropdownMenuLabel>
+          {TEMPLATES.map((t) => (
+            <DropdownMenuItem
+              key={t.key}
+              onSelect={() => createWorkspace(t.key)}
+              className="chat-model-menu-item flex-col items-start gap-0.5 rounded-md px-2 py-1.5"
+            >
+              <span className="text-[0.8125rem]">{t.name}</span>
+              <span className="text-[0.7rem] text-[var(--chat-faint)]">{t.description}</span>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <span className="mx-1 h-4 w-px bg-border" aria-hidden />
+      <button type="button" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo" className={ICON_BTN}>
+        <Undo2 className="h-4 w-4" />
+      </button>
+      <button type="button" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo" className={ICON_BTN}>
+        <Redo2 className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+function timeAgo(iso: string): string {
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (!Number.isFinite(mins) || mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  return new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
+/** The page title block, like the opening of a report. */
+function PageHeading() {
+  const { active } = useWorkspace();
+  const n = active.panels.length;
+  const meta = [
+    `${n} ${n === 1 ? 'module' : 'modules'}`,
+    active.focusSymbol ? `Following ${active.focusSymbol}` : null,
+    `Edited ${timeAgo(active.updatedAt)}`,
+  ].filter(Boolean);
+  return (
+    <div className="mb-8">
+      <h2 className="text-[1.7rem] leading-tight text-foreground" style={{ fontFamily: 'var(--font-serif)' }}>
+        {active.name}
+      </h2>
+      {/* Meta line in the Intelligence faint tone: --chat-faint */}
+      <p className="mt-1.5 text-[0.8125rem] text-[var(--chat-faint)]" style={{ fontFamily: 'var(--font-sans, Inter, system-ui, sans-serif)' }}>
+        {meta.join(' \u00b7 ')}
+      </p>
     </div>
   );
 }
 
 function WorkspaceBody() {
-  const { active } = useWorkspace();
   const { models } = useComposerChatModels();
   // No built-in default model: the user picks one, and the choice is remembered.
   const [modelId, setModelId] = useState<string | null>(() => readPref(MODEL_KEY));
@@ -169,15 +163,9 @@ function WorkspaceBody() {
     const saved = readPref(MODE_KEY);
     return saved === 'ask' || saved === 'guide' || saved === 'build' ? saved : 'guide';
   });
-  const [open, setOpen] = useState(() => readPref(OPEN_KEY) !== 'false');
+  const [replyOpen, setReplyOpen] = useState(true);
   const validModel = modelId && models.some((m) => m.model_id === modelId) ? modelId : null;
   const copilot = useCopilot(validModel, mode);
-
-  const ask = (text: string) => {
-    setOpen(true);
-    writePref(OPEN_KEY, 'true');
-    copilot.send(text);
-  };
 
   return (
     <div className="relative flex h-full flex-col bg-background">
@@ -188,72 +176,61 @@ function WorkspaceBody() {
         </h1>
         <WorkspaceTabs />
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4 xl:flex-row xl:overflow-hidden">
-      <div className="min-w-0 flex-1 space-y-3 xl:overflow-y-auto">
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <CommandBar onAsk={ask} />
+
+      <div className="flex min-h-0 flex-1">
+        <WorkspaceRail className="hidden border-r border-border/50 lg:flex" />
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* The only scrolling area on the page */}
+          <div className="min-h-0 flex-1 overflow-y-auto scrollbar-slim">
+            <div className="mx-auto w-full max-w-[64rem] px-6 pb-10 pt-8">
+              <PageHeading />
+              <AiReviewBar />
+              <WorkspaceGrid />
+            </div>
           </div>
-          {!open && (
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(true);
-                writePref(OPEN_KEY, 'true');
+
+          <div className="mx-auto w-full max-w-[48rem] shrink-0 px-6 pb-4 pt-2">
+            {replyOpen && (
+              <CopilotReply
+                messages={copilot.messages}
+                isGenerating={copilot.isGenerating}
+                activity={copilot.activity}
+                error={copilot.error}
+                onClear={copilot.clear}
+                onClose={() => setReplyOpen(false)}
+              />
+            )}
+            <WorkspaceComposer
+              modelId={validModel}
+              onModelChange={(id) => {
+                setModelId(id);
+                writePref(MODEL_KEY, id);
               }}
-              className="chat-suggest-row flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm"
-            >
-              <Sparkles className="h-4 w-4" style={{ color: 'var(--chat-accent)' }} /> Copilot
-            </button>
-          )}
+              mode={mode}
+              onModeChange={(m) => {
+                setMode(m);
+                writePref(MODE_KEY, m);
+              }}
+              isGenerating={copilot.isGenerating}
+              onAsk={(text) => {
+                setReplyOpen(true);
+                copilot.send(text);
+              }}
+              onStop={copilot.stop}
+            />
+          </div>
         </div>
-        {active.focusSymbol && (
-          <p className="text-xs text-muted-foreground">
-            Focus: <span className="font-mono text-foreground">{active.focusSymbol}</span>. Quote, chart and news panels
-            without their own ticker follow it.
-          </p>
-        )}
-        <AiReviewBar />
-        <InboxBar />
-        <WorkspaceGrid />
-      </div>
-      {open && (
-        <div className="h-[28rem] xl:h-auto xl:w-80 xl:shrink-0 xl:overflow-hidden">
-          <CopilotDock
-            models={models}
-            modelId={validModel}
-            onModelChange={(id) => {
-              setModelId(id);
-              writePref(MODEL_KEY, id);
-            }}
-            mode={mode}
-            onModeChange={(m) => {
-              setMode(m);
-              writePref(MODE_KEY, m);
-            }}
-            messages={copilot.messages}
-            isGenerating={copilot.isGenerating}
-            activity={copilot.activity}
-            error={copilot.error}
-            onSend={copilot.send}
-            onStop={copilot.stop}
-            onClear={copilot.clear}
-            onClose={() => {
-              setOpen(false);
-              writePref(OPEN_KEY, 'false');
-            }}
-          />
-        </div>
-      )}
       </div>
     </div>
   );
 }
 
 /**
- * Workspace: a terminal made of panels. The user arranges it by hand or with
- * the command bar; every change is a workspace action, the same vocabulary
- * the AI agent will use to show and build things in a later stage.
+ * Workspace: pages of modules the user and the AI build together, laid out
+ * like the Intelligence Center. Tabs on top, the modules of this page on
+ * the left, one scrolling column in the middle and one input at the bottom.
+ * Every change is a workspace action, the same vocabulary the AI uses.
  */
 export default function Workspace() {
   return (
