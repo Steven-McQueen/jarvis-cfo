@@ -30,8 +30,12 @@ WIDTHS = {"quarter": 3, "third": 4, "half": 6, "two_thirds": 8, "full": 12}
 _SYMBOL_RE = re.compile(r"^[A-Za-z0-9.^=-]{1,12}$")
 MAX_PANELS = 40
 
-GUIDE_TOOLS = ("ui_focus_ticker", "ui_highlight_panel", "ui_open_workspace")
-BUILD_TOOLS = GUIDE_TOOLS + ("ui_add_panel", "ui_remove_panel", "ui_resize_panel", "ui_move_panel")
+GUIDE_TOOLS = ("ui_focus_ticker", "ui_highlight_panel", "ui_start_tour", "ui_open_workspace")
+BUILD_TOOLS = GUIDE_TOOLS + (
+    "ui_add_panel", "ui_add_note", "ui_remove_panel", "ui_resize_panel", "ui_move_panel",
+)
+MAX_TOUR_STEPS = 8
+MAX_NOTE_CHARS = 4000
 
 # The screen for the request being answered; set by chat_service per request.
 _screen: contextvars.ContextVar[Optional[Dict[str, Any]]] = contextvars.ContextVar("ui_screen", default=None)
@@ -94,13 +98,17 @@ def screen_prompt(screen: Dict[str, Any], mode: Optional[str]) -> str:
         lines.append(
             "You share this screen with the user and can act on it with the ui_ tools. "
             "Use them when showing beats telling: focus the ticker being discussed, "
-            "highlight the panel that answers the question with a one-sentence note."
+            "highlight the panel that answers the question with a one-sentence note. "
+            "To walk the user through several panels in order (for example 'explain this "
+            "screen'), start a tour with one short note per step."
         )
         if mode == "build":
             lines.append(
                 "You may also add, close, resize and move panels when the user asks you to "
                 "build or change their view. Make the smallest change that does the job, and "
-                "never remove a panel the user did not ask to remove."
+                "never remove a panel the user did not ask to remove. To leave a finding on "
+                "the screen (a summary, a checklist, key numbers), add a note panel with "
+                "ui_add_note."
             )
         lines.append(
             "Refer to panels by their number. After acting, say briefly what you changed; "
@@ -161,6 +169,43 @@ def _h_highlight(panel: Any, note: str = "") -> Dict[str, Any]:
         return _err(str(exc))
     screen["highlighted"] = i + 1
     return {"ok": True, "highlighted": i + 1, "note": (note or "")[:240]}
+
+
+def _h_tour(steps: Any) -> Dict[str, Any]:
+    screen = _state()
+    if not isinstance(steps, list) or not steps:
+        return _err("steps must be a non-empty list of {panel, note}")
+    if len(steps) > MAX_TOUR_STEPS:
+        return _err(f"a tour has at most {MAX_TOUR_STEPS} steps")
+    for k, step in enumerate(steps, start=1):
+        if not isinstance(step, dict) or not str(step.get("note") or "").strip():
+            return _err(f"step {k} needs a panel and a note")
+        try:
+            _panel_index(screen, step.get("panel"))
+        except ValueError as exc:
+            return _err(f"step {k}: {exc}")
+    screen["highlighted"] = int(steps[0]["panel"]) if str(steps[0]["panel"]).isdigit() else None
+    return {"ok": True, "steps": len(steps), "note": "The user steps through the tour with Next and Back."}
+
+
+def _h_note(text: str, title: Optional[str] = None, width: Optional[str] = None,
+            position: Optional[int] = None) -> Dict[str, Any]:
+    screen = _state()
+    if not isinstance(text, str) or not text.strip():
+        return _err("text is required")
+    if len(text) > MAX_NOTE_CHARS:
+        return _err(f"text is limited to {MAX_NOTE_CHARS} characters")
+    if not any(t.get("type") == "note" for t in screen.get("panelTypes", [])):
+        return _err("this screen has no note panels")
+    if width is not None and width not in WIDTHS:
+        return _err(f"width must be one of: {', '.join(WIDTHS)}")
+    panels = screen.setdefault("panels", [])
+    if len(panels) >= MAX_PANELS:
+        return _err(f"a workspace holds at most {MAX_PANELS} panels")
+    at = len(panels) if position is None else max(0, min(int(position) - 1, len(panels)))
+    panels.insert(at, {"id": None, "type": "note", "label": "Note", "title": title, "w": WIDTHS.get(width or "", 4)})
+    _renumber(screen)
+    return {"ok": True, "panel": at + 1, "panels": len(panels)}
 
 
 def _h_open_workspace(name: str) -> Dict[str, Any]:
@@ -271,6 +316,43 @@ UI_SPECS = [
             "required": ["panel", "note"],
         },
         handler=_h_highlight,
+    ),
+    ToolSpec(
+        name="ui_start_tour",
+        description="Walk the user through panels in order. Each step highlights one panel with a short note; the user clicks Next and Back.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "panel": _PANEL_REF,
+                            "note": {"type": "string", "description": "One or two short sentences for this step."},
+                        },
+                        "required": ["panel", "note"],
+                    },
+                },
+            },
+            "required": ["steps"],
+        },
+        handler=_h_tour,
+    ),
+    ToolSpec(
+        name="ui_add_note",
+        description="Add a note panel with Markdown text, for findings the user should keep on screen: a summary, key numbers, a checklist.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "text": {"type": "string", "description": "Markdown, at most 4000 characters."},
+                "title": {"type": "string", "description": "Short panel title."},
+                "width": _WIDTH,
+                "position": {"type": "integer", "description": "Optional 1-based position; default is the end."},
+            },
+            "required": ["text"],
+        },
+        handler=_h_note,
     ),
     ToolSpec(
         name="ui_open_workspace",

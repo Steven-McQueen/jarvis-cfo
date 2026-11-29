@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 MAX_ITERATIONS = 5
 
 # Providers whose SDK is OpenAI-compatible and share one runner.
-_OPENAI_FAMILY = {"openai", "moonshot", "deepseek"}
+_OPENAI_FAMILY = {"openai", "moonshot", "deepseek", "ollama"}
 
 
 def _chunk(text: str, size: int = 48) -> List[str]:
@@ -252,6 +252,8 @@ def _client_for(provider: str) -> Any:
         from services.chat.gemini_provider import _get_client
     elif provider == "anthropic":
         from services.chat.anthropic_provider import _get_client
+    elif provider == "ollama":
+        from services.chat.ollama_provider import _get_client
     else:
         raise ValueError(f"No agent client for provider: {provider}")
     return _get_client()

@@ -58,6 +58,30 @@ export function applyUiToolCall(
       ws.setHighlight({ panelId: id, note: String(args.note ?? '').slice(0, 240) });
       return { ok: true, label: `Pointed at panel ${String(args.panel)}` };
     }
+    case 'ui_start_tour': {
+      const raw = Array.isArray(args.steps) ? (args.steps as { panel?: unknown; note?: unknown }[]) : [];
+      const steps = raw
+        .map((st) => ({ panelId: panelIdAt(ws, st.panel), note: String(st.note ?? '').slice(0, 240) }))
+        .filter((st): st is { panelId: string; note: string } => !!st.panelId && !!st.note);
+      if (!steps.length) return { ok: false, label: 'Could not start the tour' };
+      ws.startTour(steps);
+      return { ok: true, label: `Started a ${steps.length}-step tour` };
+    }
+    case 'ui_add_note': {
+      const position = Number(args.position);
+      return run(
+        ws,
+        {
+          type: 'add_panel',
+          panelType: 'note',
+          props: { text: String(args.text ?? '').slice(0, 4000) },
+          title: typeof args.title === 'string' && args.title.trim() ? args.title.slice(0, 80) : undefined,
+          w: typeof args.width === 'string' ? WIDTHS[args.width] : undefined,
+          index: Number.isInteger(position) && position >= 1 ? position - 1 : undefined,
+        },
+        `Added a note${typeof args.title === 'string' && args.title ? `: ${args.title}` : ''}`,
+      );
+    }
     case 'ui_open_workspace': {
       const target = ws.workspaces.find((w) => w.name.toLowerCase() === String(args.name ?? '').toLowerCase());
       if (!target) return { ok: false, label: `No workspace named ${String(args.name)}` };

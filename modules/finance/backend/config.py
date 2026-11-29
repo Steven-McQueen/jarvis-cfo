@@ -37,6 +37,8 @@ MOONSHOT_BASE_URL = os.getenv("MOONSHOT_BASE_URL", "https://api.moonshot.ai/v1")
 # DeepSeek — OpenAI-compatible API.
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY") or os.getenv("DEEP_SEEK_API_KEY", "")
 DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
+# Ollama — local models, no key. Every pulled model appears in the model picker.
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
 
 # Agentic chat: when enabled, the copilot can call FMP tools on demand
 # (see services/chat/agent_loop.py). Falls back to Phase-1 context injection.

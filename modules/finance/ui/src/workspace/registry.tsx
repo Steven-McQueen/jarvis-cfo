@@ -24,8 +24,10 @@ import { StockChart } from '@/components/charts/StockChart';
 import { SymbolSchema, type PanelTypeRules } from './spec';
 import { StockQuotePanel } from './panels/StockQuotePanel';
 import { CompanyNewsPanel } from './panels/CompanyNewsPanel';
+import { NotePanel } from './panels/NotePanel';
 
 export interface PanelRenderProps {
+  panelId: string;
   props: Record<string, unknown>;
   /** The workspace's focus ticker, for panels that follow it. */
   focusSymbol: string | null;
@@ -226,6 +228,16 @@ const PANEL_TYPES: PanelType[] = [
       const symbol = symbolOf(p);
       return symbol ? <CompanyNewsPanel symbol={symbol} /> : <NeedsSymbol />;
     },
+  },
+  {
+    type: 'note',
+    label: 'Note',
+    description: 'A Markdown note: findings, key numbers or a checklist, written by the user or the copilot.',
+    aliases: ['NOTE', 'MEMO'],
+    propsSchema: z.object({ text: z.string().max(4000).default('') }).passthrough(),
+    defaultW: 4,
+    defaultH: 4,
+    Component: ({ panelId, props }) => <NotePanel panelId={panelId} text={typeof props.text === 'string' ? props.text : ''} />,
   },
 ];
 

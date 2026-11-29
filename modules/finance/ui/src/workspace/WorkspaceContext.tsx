@@ -134,6 +134,14 @@ export interface DispatchResult {
 export interface Highlight {
   panelId: string;
   note: string;
+  /** Set while a guided tour runs: this step's number and the step count. */
+  step?: number;
+  steps?: number;
+}
+
+export interface TourStep {
+  panelId: string;
+  note: string;
 }
 
 /** AI changes since the user last chose Keep or Undo. */
@@ -164,7 +172,11 @@ interface WorkspaceContextValue {
   /** Latest workspace, also between renders (the AI applies several actions in a row). */
   getActive: () => WorkspaceSpec;
   highlight: Highlight | null;
+  /** Clears the highlight; also ends a running tour. */
   setHighlight: (h: Highlight | null) => void;
+  startTour: (steps: TourStep[]) => void;
+  /** Move through a running tour: +1 next, -1 back. */
+  tourStep: (delta: number) => void;
   aiReview: AiReview | null;
   keepAiChanges: () => void;
   undoAiChanges: () => void;
@@ -182,14 +194,23 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const activeRef = useRef(active);
   activeRef.current = active;
   const touchRef = useRef<{ panelId: string; at: number } | null>(null);
-  const [highlight, setHighlight] = useState<Highlight | null>(null);
+  const [pointer, setPointer] = useState<Highlight | null>(null);
+  const [tour, setTour] = useState<{ steps: TourStep[]; index: number } | null>(null);
+  const highlight = useMemo<Highlight | null>(
+    () => (tour ? { ...tour.steps[tour.index], step: tour.index + 1, steps: tour.steps.length } : pointer),
+    [tour, pointer],
+  );
+  const setHighlight = useCallback((h: Highlight | null) => {
+    setTour(null);
+    setPointer(h);
+  }, []);
   const [aiReview, setAiReview] = useState<AiReview | null>(null);
 
   // A review belongs to one workspace; switching away keeps the changes.
   useEffect(() => {
     if (aiReview && aiReview.workspaceId !== active.id) setAiReview(null);
     if (highlight && !active.panels.some((p) => p.id === highlight.panelId)) setHighlight(null);
-  }, [active, aiReview, highlight]);
+  }, [active, aiReview, highlight, setHighlight]);
 
   useEffect(() => {
     try {
@@ -242,7 +263,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
     setAiReview(null);
     setHighlight(null);
-  }, [aiReview]);
+  }, [aiReview, setHighlight]);
 
   const value = useMemo<WorkspaceContextValue>(
     () => ({
@@ -261,6 +282,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       getActive: () => activeRef.current,
       highlight,
       setHighlight,
+      startTour: (steps) => {
+        setPointer(null);
+        setTour(steps.length ? { steps, index: 0 } : null);
+      },
+      tourStep: (delta) =>
+        setTour((t) => (t ? { ...t, index: Math.max(0, Math.min(t.steps.length - 1, t.index + delta)) } : t)),
       aiReview,
       keepAiChanges: () => setAiReview(null),
       undoAiChanges,
@@ -270,7 +297,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       isInUse: (panelId) =>
         !!touchRef.current && touchRef.current.panelId === panelId && Date.now() - touchRef.current.at < USER_TOUCH_MS,
     }),
-    [state.workspaces, state.log, active, hist, dispatch, highlight, aiReview, undoAiChanges],
+    [state.workspaces, state.log, active, hist, dispatch, highlight, setHighlight, aiReview, undoAiChanges],
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

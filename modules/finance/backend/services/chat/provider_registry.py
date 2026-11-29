@@ -35,6 +35,8 @@ def _provider_has_api_key(provider_display: str) -> bool:
         return bool(MOONSHOT_API_KEY)
     if provider_display == "deepseek":
         return bool(DEEPSEEK_API_KEY)
+    if provider_display == "ollama":
+        return True  # local, no key; only listed while Ollama is running
     return False
 
 
@@ -154,8 +156,24 @@ def _load_runtime_models() -> Dict[str, ModelSpec]:
     return models
 
 
+def _local_models() -> Dict[str, ModelSpec]:
+    """Models pulled in the local Ollama, found live (not stored in the DB)."""
+    from services.chat.ollama_provider import MODEL_ID_PREFIX, list_local_models
+
+    return {
+        f"{MODEL_ID_PREFIX}{name}": ModelSpec(
+            model_id=f"{MODEL_ID_PREFIX}{name}",
+            provider="ollama",
+            api_model_name=name,
+            display_label=f"{name} (local)",
+            provider_display="ollama",
+        )
+        for name in list_local_models()
+    }
+
+
 def _get_models() -> Dict[str, ModelSpec]:
-    return _load_runtime_models()
+    return {**_load_runtime_models(), **_local_models()}
 
 
 def resolve_model(model_id: Optional[str]) -> ModelSpec:
@@ -193,6 +211,10 @@ def get_provider_module(provider_name: str) -> Any:
         from services.chat import deepseek_provider
 
         return deepseek_provider
+    if provider_name == "ollama":
+        from services.chat import ollama_provider
+
+        return ollama_provider
     raise ValueError(f"Unknown provider: {provider_name}")
 
 

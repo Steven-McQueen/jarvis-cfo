@@ -52,6 +52,7 @@ export const COMMAND_HELP: [string, string][] = [
   ['CLOSE 2', 'Close a panel by number or name.'],
   ['NEW name', 'New blank workspace. NEW STOCK, NEW MARKET, NEW EARNINGS use a template.'],
   ['OPEN name', 'Switch to another workspace.'],
+  ['NOTE text', 'Pin a note to the workspace. Markdown works.'],
   ['RENAME name', 'Rename this workspace.'],
   ['DELETE', 'Delete this workspace.'],
   ['UNDO, REDO', 'Step back or forward through changes.'],
@@ -131,6 +132,15 @@ export function parseCommand(input: string, ws: WorkspaceSpec, all: WorkspaceSpe
     case 'DELETE': {
       if (all.length <= 1) return { kind: 'error', message: 'This is the only workspace, so it stays.' };
       return { kind: 'delete_workspace', id: ws.id, message: `Deleted ${ws.name}.` };
+    }
+    case 'NOTE':
+    case 'MEMO': {
+      if (!rest) break; // a bare NOTE adds an empty note to type into (handled below)
+      return {
+        kind: 'actions',
+        actions: [{ type: 'add_panel', panelType: 'note', props: { text: rest.slice(0, 4000) } }],
+        message: 'Added a note.',
+      };
     }
     case 'GO': {
       const path = PAGES[rest.toUpperCase()];
