@@ -104,7 +104,8 @@ interface PanelFrameProps {
  * section, the module itself, and its controls showing on hover.
  */
 export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
-  const { active, dispatch, highlight, aiReview, noteUserTouch } = useWorkspace();
+  const { active, dispatch, highlight, aiReview, noteUserTouch, arriving } = useWorkspace();
+  const isArriving = arriving === panel.id;
   const { ask, prefill, busy } = useAsk();
   const type = getPanelType(panel.type);
   const ref = useRef<HTMLElement>(null);
@@ -114,6 +115,11 @@ export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
   useEffect(() => {
     if (isHighlighted) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [isHighlighted, highlight]);
+
+  // Follow the AI as it builds: bring each new module into view as it arrives.
+  useEffect(() => {
+    if (isArriving) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [isArriving]);
 
   if (!type) return null;
 
@@ -133,7 +139,7 @@ export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
       onPointerDown={() => noteUserTouch(panel.id)}
       onWheel={() => noteUserTouch(panel.id)}
       style={{ gridColumn: fullRow ? '1 / -1' : undefined }}
-      className="group min-w-0 scroll-mt-4"
+      className={cn('group min-w-0 scroll-mt-4', isArriving && 'animate-in fade-in slide-in-from-bottom-2 duration-500')}
     >
       <header className="relative mb-2 flex h-7 items-center gap-2 px-1">
         <span className={cn(LABEL, 'tabular-nums text-[var(--chat-faint)]')}>{String(index + 1).padStart(2, '0')}</span>
@@ -266,8 +272,8 @@ export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
         style={{
           height: type.fixedHeight ? panel.h * ROW_UNIT : undefined,
           // The copilot's accent (--chat-accent in index.css) marks what the AI points at or changed.
-          outline: marked ? `1.5px ${isHighlighted ? 'solid' : 'dashed'} var(--chat-accent)` : undefined,
-          outlineOffset: marked ? 3 : undefined,
+          outline: marked || isArriving ? `1.5px ${isHighlighted || isArriving ? 'solid' : 'dashed'} var(--chat-accent)` : undefined,
+          outlineOffset: marked || isArriving ? 3 : undefined,
         }}
         className={cn(
           'min-w-0 rounded-xl',

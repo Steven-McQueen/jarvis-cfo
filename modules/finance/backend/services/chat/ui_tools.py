@@ -30,7 +30,10 @@ WIDTHS = {"quarter": 3, "third": 4, "half": 6, "two_thirds": 8, "full": 12}
 _SYMBOL_RE = re.compile(r"^[A-Za-z0-9.^=-]{1,12}$")
 MAX_PANELS = 40
 
-GUIDE_TOOLS = ("ui_focus_ticker", "ui_highlight_panel", "ui_start_tour", "ui_open_workspace", "ui_suggest_next")
+GUIDE_TOOLS = (
+    "ui_focus_ticker", "ui_highlight_panel", "ui_start_tour", "ui_open_workspace", "ui_suggest_next",
+    "ui_set_plan", "ui_update_plan",
+)
 BUILD_TOOLS = GUIDE_TOOLS + (
     "ui_add_panel", "ui_add_note", "ui_add_chart", "ui_add_table", "ui_add_metrics",
     "ui_remove_panel", "ui_resize_panel", "ui_move_panel",
@@ -50,6 +53,8 @@ HISTORY_METRICS = (
 )
 PRICE_RANGES = ("1M", "3M", "6M", "1Y", "3Y", "5Y")
 MAX_SUGGESTIONS = 3
+MAX_PLAN_STEPS = 8
+PLAN_STATUSES = ("running", "done", "skipped")
 MAX_TOUR_STEPS = 8
 MAX_NOTE_CHARS = 4000
 
@@ -138,6 +143,11 @@ def screen_prompt(screen: Dict[str, Any], mode: Optional[str]) -> str:
                 "first a section with the answer in two or three sentences, then the evidence "
                 "(charts, tables, key numbers), each with a one-line caption saying what it shows."
             )
+        lines.append(
+            "For any work with more than one step, first show your plan with ui_set_plan "
+            "(short steps the user can follow), then mark each step running and done with "
+            "ui_update_plan as you go, so the user watches the work happen."
+        )
         lines.append(
             "Refer to panels by their number. After acting, say briefly what you changed; "
             "the user can undo it with one click. When there is an obvious next step the user "
@@ -340,6 +350,34 @@ def _h_suggest(label: str, request: str) -> Dict[str, Any]:
         return _err(f"at most {MAX_SUGGESTIONS} suggestions per answer")
     screen["_suggested"] = made + 1
     return {"ok": True, "note": "Shown as a card the user can accept or dismiss."}
+
+
+def _h_set_plan(steps: Any) -> Dict[str, Any]:
+    screen = _state()
+    if not isinstance(steps, list) or not steps:
+        return _err("steps must be a non-empty list of short strings")
+    if len(steps) > MAX_PLAN_STEPS:
+        return _err(f"a plan has at most {MAX_PLAN_STEPS} steps")
+    if not all(isinstance(x, str) and 0 < len(x.strip()) <= 160 for x in steps):
+        return _err("each step is a short sentence, at most 160 characters")
+    screen["_plan"] = len(steps)
+    return {"ok": True, "steps": len(steps)}
+
+
+def _h_update_plan(step: Any, status: str) -> Dict[str, Any]:
+    screen = _state()
+    count = screen.get("_plan") or len(screen.get("plan") or [])
+    try:
+        n = int(step)
+    except (TypeError, ValueError):
+        return _err("step is the 1-based step number")
+    if not count:
+        return _err("there is no plan yet; call ui_set_plan first")
+    if not 1 <= n <= count:
+        return _err(f"step must be 1 to {count}")
+    if status not in PLAN_STATUSES:
+        return _err(f"status must be one of: {', '.join(PLAN_STATUSES)}")
+    return {"ok": True, "step": n, "status": status}
 
 
 def _h_open_workspace(name: str) -> Dict[str, Any]:
@@ -633,6 +671,34 @@ UI_SPECS += [
             "required": ["label", "request"],
         },
         handler=_h_suggest,
+    ),
+]
+
+UI_SPECS += [
+    ToolSpec(
+        name="ui_set_plan",
+        description="Show the user your plan for this piece of work as a short checklist on the page. Replaces any earlier plan.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "steps": {"type": "array", "items": {"type": "string"}, "description": "2 to 8 short steps, in order."},
+            },
+            "required": ["steps"],
+        },
+        handler=_h_set_plan,
+    ),
+    ToolSpec(
+        name="ui_update_plan",
+        description="Mark a step of your plan as running, done or skipped.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "step": {"type": "integer", "description": "1-based step number."},
+                "status": {"type": "string", "enum": list(PLAN_STATUSES)},
+            },
+            "required": ["step", "status"],
+        },
+        handler=_h_update_plan,
     ),
 ]
 

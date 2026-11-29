@@ -92,7 +92,16 @@ function replaceActive(state: State, next: WorkspaceSpec): WorkspaceSpec[] {
 
 /** Undo and redo change the layout only; the page's goal, activity and suggestions stay current. */
 function keepMeta(snapshot: WorkspaceSpec, current: WorkspaceSpec): WorkspaceSpec {
-  return { ...snapshot, goal: current.goal, activity: current.activity, suggestions: current.suggestions };
+  return {
+    ...snapshot,
+    goal: current.goal,
+    activity: current.activity,
+    suggestions: current.suggestions,
+    plan: current.plan,
+    lastRunAt: current.lastRunAt,
+    autoRefresh: current.autoRefresh,
+    autopilot: current.autopilot,
+  };
 }
 
 function reducer(state: State, msg: Msg): State {
@@ -214,6 +223,10 @@ interface WorkspaceContextValue {
   /** Record what the AI did on the active page (not part of undo). */
   logActivity: (entry: Omit<ActivityEntry, 'at'>, workspaceId?: string) => void;
   addSuggestion: (s: Omit<Suggestion, 'id'>) => void;
+  /** Change a page's goal, activity, plan or settings without touching layout history. */
+  updateMeta: (patch: (ws: WorkspaceSpec) => Partial<PageMeta>, workspaceId?: string) => void;
+  /** The module the AI added most recently, for a moment, so the page can show it arriving. */
+  arriving: string | null;
   dismissSuggestion: (id: string) => void;
 }
 
@@ -237,6 +250,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setPointer(h);
   }, []);
   const [aiReview, setAiReview] = useState<AiReview | null>(null);
+  const [arriving, setArriving] = useState<string | null>(null);
+  const arrivingTimer = useRef<number | undefined>(undefined);
 
   // A review belongs to one workspace; switching away keeps the changes.
   useEffect(() => {
@@ -272,6 +287,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
             .filter((p) => !before.has(p.id))
             .map((p) => p.id)
             .concat(actions.flatMap((a) => ('panelId' in a ? [a.panelId] : [])));
+          const added = next.panels.find((p) => !before.has(p.id));
+          if (added) {
+            setArriving(added.id);
+            window.clearTimeout(arrivingTimer.current);
+            arrivingTimer.current = window.setTimeout(() => setArriving(null), 2500);
+          }
           setAiReview((r) =>
             r && r.workspaceId === current.id
               ? { ...r, panelIds: [...new Set([...r.panelIds, ...touched])], count: r.count + actions.length }
@@ -342,6 +363,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           id: workspaceId ?? activeRef.current.id,
           patch: (w) => ({ activity: [...(w.activity ?? []), { ...entry, at: new Date().toISOString() }].slice(-MAX_ACTIVITY) }),
         }),
+      updateMeta: (patch, workspaceId) => send({ kind: 'meta', id: workspaceId ?? activeRef.current.id, patch }),
+      arriving,
       addSuggestion: (sg) =>
         send({
           kind: 'meta',
@@ -357,7 +380,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       isInUse: (panelId) =>
         !!touchRef.current && touchRef.current.panelId === panelId && Date.now() - touchRef.current.at < USER_TOUCH_MS,
     }),
-    [state.workspaces, state.log, active, hist, dispatch, highlight, setHighlight, aiReview, undoAiChanges],
+    [state.workspaces, state.log, active, hist, dispatch, highlight, setHighlight, aiReview, undoAiChanges, arriving],
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

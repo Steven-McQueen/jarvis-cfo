@@ -90,11 +90,13 @@ export function useCopilot(modelId: string | null, mode: CopilotMode) {
       abortRef.current = controller;
       const current = wsRef.current;
       const screen = buildScreenContext(current.getActive(), current.workspaces, current.highlight?.panelId);
-      const turn: BridgeTurn = { switched: false };
       const pageId = current.getActive().id;
+      const turn: BridgeTurn = { switched: false, pageId };
       const runMode = opts.mode ?? mode;
       let pending: { name: string; arguments: Record<string, unknown> } | null = null;
       current.logActivity({ kind: 'request', text: (opts.label ?? content).slice(0, 300), ok: true }, pageId);
+      // A new piece of work starts without a plan; the AI shows one if the work has several steps.
+      current.updateMeta(() => ({ plan: null }), pageId);
 
       const patch = (fn: (m: CopilotMessage) => CopilotMessage) =>
         setMessages((prev) => prev.map((m) => (m.id === assistantId ? fn(m) : m)));
@@ -111,8 +113,10 @@ export function useCopilot(modelId: string | null, mode: CopilotMode) {
             if (pending.name.startsWith('ui_')) {
               if (result.ok) {
                 const done = applyUiToolCall(wsRef.current, turn, pending.name, pending.arguments);
-                patch((m) => ({ ...m, actions: [...(m.actions ?? []), done] }));
-                wsRef.current.logActivity({ kind: 'step', text: done.label, ok: done.ok }, pageId);
+                if (done.label) {
+                  patch((m) => ({ ...m, actions: [...(m.actions ?? []), done] }));
+                  wsRef.current.logActivity({ kind: 'step', text: done.label, ok: done.ok }, pageId);
+                }
               }
             } else {
               wsRef.current.logActivity(
@@ -169,6 +173,14 @@ export function useCopilot(modelId: string | null, mode: CopilotMode) {
           if ((e as Error).name !== 'AbortError') setError((e as Error).message || 'Connection failed');
         } finally {
           if (abortRef.current === controller) abortRef.current = null;
+          // Close the plan: steps still running were cut short; remember when the AI last worked here.
+          wsRef.current.updateMeta(
+            (w) => ({
+              lastRunAt: new Date().toISOString(),
+              plan: w.plan?.map((st) => (st.status === 'running' ? { ...st, status: 'skipped' as const } : st)) ?? w.plan,
+            }),
+            pageId,
+          );
           setIsGenerating(false);
           setActivity(null);
           // Drop an empty answer bubble (error or stop before any text).

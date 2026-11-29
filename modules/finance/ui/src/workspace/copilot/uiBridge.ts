@@ -22,6 +22,10 @@ export interface BridgeResult {
 export interface BridgeTurn {
   /** Set once the AI opened another workspace; later panel calls are skipped. */
   switched: boolean;
+  /** The page this answer works on (plan and activity go there). */
+  pageId?: string;
+  /** The steps of the plan set in this answer, to name them in the activity log. */
+  plan?: string[];
 }
 
 function panelIdAt(ws: Workspace, ref: unknown): string | null {
@@ -132,6 +136,26 @@ export function applyUiToolCall(
         },
         `Made ${isTable ? 'a table' : 'key numbers'}: ${text(args.title) ?? ''}`.trim(),
       );
+    }
+    case 'ui_set_plan': {
+      const steps = (Array.isArray(args.steps) ? args.steps : [])
+        .map((x) => text(x, 160))
+        .filter((x): x is string => !!x)
+        .slice(0, 8)
+        .map((t) => ({ text: t, status: 'pending' as const }));
+      if (!steps.length) return { ok: false, label: 'Skipped an empty plan' };
+      ws.updateMeta(() => ({ plan: steps }), turn.pageId);
+      turn.plan = steps.map((st) => st.text);
+      return { ok: true, label: `Planned ${steps.length} steps` };
+    }
+    case 'ui_update_plan': {
+      const n = Number(args.step);
+      const status = args.status === 'running' || args.status === 'done' || args.status === 'skipped' ? args.status : null;
+      if (!Number.isInteger(n) || !status) return { ok: false, label: 'Skipped a plan update' };
+      const stepText = turn.plan?.[n - 1] ?? '';
+      ws.updateMeta((w) => ({ plan: (w.plan ?? []).map((st, i) => (i === n - 1 ? { ...st, status } : st)) }), turn.pageId);
+      // Only finished steps go to the activity log; "running" shows in the plan itself.
+      return { ok: true, label: status === 'running' ? '' : stepText ? `${status === 'done' ? 'Done' : 'Skipped'}: ${stepText}` : `${status === 'done' ? 'Done' : 'Skipped'} step ${n}` };
     }
     case 'ui_suggest_next': {
       const label = text(args.label, 120);

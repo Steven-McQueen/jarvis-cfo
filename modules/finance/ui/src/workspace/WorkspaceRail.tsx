@@ -70,9 +70,77 @@ function clock(iso: string): string {
 
 const SHOWN_STEPS = 12;
 
-/** The page's goal and what the AI has done on it, newest at the bottom. */
-function GoalAndActivity() {
+function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      title={hint}
+      onClick={() => onChange(!on)}
+      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-[0.75rem] text-[var(--chat-muted)] hover:bg-[var(--chat-surface-up)] hover:text-[var(--chat-text)]"
+    >
+      <span>{label}</span>
+      {/* Switch track: on uses the send green (--chat-send), off the composer surface (--chat-surface-up) */}
+      <span
+        className="relative h-4 w-7 shrink-0 rounded-full border border-[var(--chat-border)] transition-colors"
+        style={{ background: on ? 'var(--chat-send)' : 'var(--chat-surface-up)' }}
+      >
+        <span
+          className="absolute top-[1px] h-3 w-3 rounded-full transition-all"
+          style={{ left: on ? 13 : 1, background: on ? 'var(--chat-send-fg)' : 'var(--chat-faint)' }}
+        />
+      </span>
+    </button>
+  );
+}
+
+/** The AI's plan for its current or last piece of work, ticked off live. */
+function Plan() {
   const { active } = useWorkspace();
+  const plan = active.plan ?? [];
+  if (!plan.length) return null;
+  const done = plan.filter((st) => st.status === 'done').length;
+  return (
+    <section aria-label="The AI's plan">
+      <p className={LABEL}>
+        Plan &middot; {done} of {plan.length}
+      </p>
+      <ol className="space-y-1.5 px-3">
+        {plan.map((st, i) => (
+          <li key={i} className="flex items-start gap-2 text-[0.78rem] leading-snug">
+            {st.status === 'done' ? (
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-positive" />
+            ) : st.status === 'running' ? (
+              <span
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-[1.5px]"
+                style={{ borderColor: 'var(--chat-accent)', borderTopColor: 'transparent' }}
+              />
+            ) : (
+              <span
+                className="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-[var(--chat-border-h)] text-[0.55rem] tabular-nums text-[var(--chat-faint)]"
+              >
+                {i + 1}
+              </span>
+            )}
+            <span
+              className={cn(
+                st.status === 'running' ? 'text-[var(--chat-text)]' : 'text-[var(--chat-muted)]',
+                st.status === 'skipped' && 'line-through opacity-60',
+              )}
+            >
+              {st.text}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** The page's goal, its settings and what the AI has done on it, newest at the bottom. */
+function GoalAndActivity() {
+  const { active, updateMeta } = useWorkspace();
   const { busy, live } = useAsk();
   const [all, setAll] = useState(false);
   const entries = active.activity ?? [];
@@ -84,8 +152,23 @@ function GoalAndActivity() {
         <>
           <p className={LABEL}>Goal</p>
           <p className="px-3 text-[0.8125rem] leading-relaxed text-[var(--chat-text)]">{active.goal}</p>
+          <div className="mt-2 space-y-0.5">
+            <Toggle
+              label="Keep up to date"
+              hint="When you open this page, the AI checks what changed and adds a Since you last looked section."
+              on={active.autoRefresh !== false}
+              onChange={(v) => updateMeta(() => ({ autoRefresh: v }))}
+            />
+            <Toggle
+              label="Autopilot"
+              hint="The AI works through its own suggested next steps, up to 3 rounds, without waiting for you."
+              on={!!active.autopilot}
+              onChange={(v) => updateMeta(() => ({ autopilot: v }))}
+            />
+          </div>
         </>
       )}
+      <Plan />
       {(entries.length > 0 || busy) && (
         <section aria-label="What the AI did on this page">
           <p className={LABEL}>Agent activity</p>

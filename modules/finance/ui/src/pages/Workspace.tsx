@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Redo2, Undo2 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -146,10 +146,11 @@ function timeAgo(iso: string): string {
 /** The page title block, like the opening of a report. */
 function PageHeading() {
   const { active } = useWorkspace();
+  const { ask, busy } = useAsk();
   const n = active.panels.length;
   if (!n && !active.goal) return null;
   const meta = [
-    active.goal ? 'Built with the AI' : null,
+    active.goal ? (active.lastRunAt ? `AI checked ${timeAgo(active.lastRunAt)}` : 'Built with the AI') : null,
     `${n} ${n === 1 ? 'module' : 'modules'}`,
     active.focusSymbol ? `Following ${active.focusSymbol}` : null,
     `Edited ${timeAgo(active.updatedAt)}`,
@@ -160,8 +161,18 @@ function PageHeading() {
         {active.goal ?? active.name}
       </h2>
       {/* Meta line in the Intelligence faint tone: --chat-faint */}
-      <p className="mt-1.5 text-[0.8125rem] text-[var(--chat-faint)]" style={{ fontFamily: 'var(--font-sans, Inter, system-ui, sans-serif)' }}>
-        {meta.join(' \u00b7 ')}
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 text-[0.8125rem] text-[var(--chat-faint)]" style={{ fontFamily: 'var(--font-sans, Inter, system-ui, sans-serif)' }}>
+        <span>{meta.join(' \u00b7 ')}</span>
+        {active.goal && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => ask(refreshPrompt(active.goal!, active.lastRunAt), { mode: 'build', label: 'Checked what changed' })}
+            className="text-[var(--chat-muted)] underline-offset-4 hover:text-[var(--chat-text)] hover:underline disabled:opacity-40"
+          >
+            Check for changes
+          </button>
+        )}
       </p>
     </div>
   );
@@ -250,6 +261,22 @@ function BuildingCard() {
   );
 }
 
+function refreshPrompt(goal: string, lastRunAt?: string | null): string {
+  const since = lastRunAt ? new Date(lastRunAt).toLocaleString() : 'it was built';
+  return (
+    `This page answers "${goal}". It was last updated ${lastRunAt ? `on ${since}` : `when ${since}`}. ` +
+    'Check what has changed since then with the data tools. Put a short section titled "Since you last looked" ' +
+    'at position 1 with the changes and anything unusual (remove the old one first if there is one), update the ' +
+    'answer section if its conclusion changed, and leave the other modules alone. If nothing material changed, ' +
+    'say so in that section in one line.'
+  );
+}
+
+/** Pages with a goal are checked again when opened, at most this often. */
+const REFRESH_AFTER_MS = 60 * 60 * 1000;
+/** Autopilot takes at most this many of the AI's own suggestions in a row. */
+const AUTOPILOT_ROUNDS = 3;
+
 function goalPrompt(goal: string): string {
   return (
     `Build this page to answer: "${goal}". Start with a short section giving the answer in two or three ` +
@@ -287,6 +314,36 @@ function WorkspaceBody() {
     }),
     [validModel, copilot],
   );
+
+  // Keep this page up to date: when a page with a goal is opened and the AI has not
+  // looked at it for a while, it checks what changed. Only with a model the user chose.
+  const { updateMeta } = useWorkspace();
+  const checkedRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!active.goal || active.autoRefresh === false || !validModel || copilot.isGenerating) return;
+    if (checkedRef.current.has(active.id) || !active.panels.length) return;
+    const last = active.lastRunAt ? new Date(active.lastRunAt).getTime() : 0;
+    if (Date.now() - last < REFRESH_AFTER_MS) return;
+    checkedRef.current.add(active.id);
+    askApi.ask(refreshPrompt(active.goal, active.lastRunAt), { mode: 'build', label: 'Checked what changed since your last visit' });
+  }, [active.id, active.goal, active.autoRefresh, active.lastRunAt, active.panels.length, validModel, copilot.isGenerating, askApi]);
+
+  // Autopilot: when the AI finishes and has suggested a next step, take it, a few rounds at most.
+  const roundsRef = useRef(0);
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    const finished = wasBusy.current && !copilot.isGenerating;
+    wasBusy.current = copilot.isGenerating;
+    if (!finished || !active.autopilot || copilot.error) return;
+    const next = active.suggestions?.[0];
+    if (!next || roundsRef.current >= AUTOPILOT_ROUNDS) {
+      roundsRef.current = 0;
+      return;
+    }
+    roundsRef.current += 1;
+    updateMeta((w) => ({ suggestions: (w.suggestions ?? []).filter((x) => x.id !== next.id) }));
+    askApi.ask(next.request, { mode: 'build', label: `Autopilot: ${next.label}` });
+  }, [copilot.isGenerating, copilot.error, active.autopilot, active.suggestions, askApi, updateMeta]);
 
   /** On a blank page, a question becomes the page's goal and the AI builds it. */
   const startGoal = (goal: string) => {
@@ -353,7 +410,12 @@ function WorkspaceBody() {
                 writePref(MODE_KEY, m);
               }}
               isGenerating={copilot.isGenerating}
-              onAsk={(text) => (isBlank ? startGoal(text) : askApi.ask(text))}
+              onAsk={(text) => {
+                // Anything the user asks starts a fresh autopilot budget.
+                roundsRef.current = 0;
+                if (isBlank) startGoal(text);
+                else askApi.ask(text);
+              }}
               onStop={copilot.stop}
               placeholder={isBlank ? 'Ask a question, and the AI builds this page to answer it' : undefined}
               prefill={prefill}
