@@ -5,6 +5,7 @@ import { SecondaryNav } from './SecondaryNav';
 import { AppSidebar } from './AppSidebar';
 import { Watchtower } from './Watchtower';
 import { CommandPalette } from '@/components/layout/CommandPalette';
+import { JARVIS_LOCAL_MODE } from '@/config/localMode';
 
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'AlphaStream',
@@ -45,8 +46,9 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden">
-      {/* Left Sidebar */}
-      <AppSidebar />
+      {/* Left Sidebar. Inside AlphaStream Intelligence the app's own sidebar
+          already does this job, so the finance one is left out to save width. */}
+      {!JARVIS_LOCAL_MODE && <AppSidebar />}
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
