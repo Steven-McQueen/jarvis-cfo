@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Lock, HardDrive, Eye } from 'lucide-react';
 import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
+import { HeroStream } from '@/components/welcome/HeroStream';
+import { TiltPreview } from '@/components/welcome/TiltPreview';
 import { HowItWorks } from '@/components/welcome/HowItWorks';
 import { CopilotDemo } from '@/components/welcome/CopilotDemo';
 import { ModelChoice } from '@/components/welcome/ModelChoice';
@@ -71,42 +73,47 @@ export default function Welcome() {
       </header>
 
       {/* Masthead */}
-      <div className="mx-auto max-w-6xl px-6 pb-16 pt-24 sm:pt-32">
-        <p className="as-rise text-xs font-semibold uppercase tracking-[0.14em] text-dim" style={{ ['--delay' as string]: '0.05s' }}>Welcome</p>
-        <h1 className="as-rise font-page-heading mt-5 max-w-3xl text-[44px] font-semibold leading-[1.06] tracking-tight text-foreground sm:text-[56px]" style={{ ['--delay' as string]: '0.15s' }}>
-          Research that stays on your machine.
-        </h1>
-        <p className="as-rise mt-6 max-w-xl text-base leading-relaxed text-muted-foreground" style={{ ['--delay' as string]: '0.3s' }}>
-          AlphaStream pairs a market terminal with a co-pilot that reads real data, builds your analysis in the Workspace and shows its sources. Local models by default. Nothing leaves your computer unless you say so.
-        </p>
-        <div className="as-rise mt-9 flex flex-wrap items-center gap-3" style={{ ['--delay' as string]: '0.45s' }}>
-          <button type="button" onClick={start} className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90">
-            Open the Workspace <ArrowRight className="h-4 w-4" />
-          </button>
-          <a href="#how" className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm text-foreground transition-colors hover:bg-muted">
-            How it works <ChevronDown className="h-4 w-4" />
-          </a>
-        </div>
+      <div className="relative overflow-hidden">
+        <HeroStream />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
+        <div className="pointer-events-none absolute -bottom-6 left-1/2 w-full -translate-x-1/2 select-none whitespace-nowrap text-center text-[11.5vw] font-semibold leading-none tracking-[0.08em] as-ghost" style={{ fontFamily: 'var(--font-page-heading)' }} aria-hidden="true">ALPHASTREAM</div>
+        <div className="pointer-events-none absolute left-1/2 top-[58%] h-[900px] w-[1500px] -translate-x-1/2 rounded-[50%] border-t border-primary/30" style={{ boxShadow: '0 -40px 120px -40px hsl(var(--primary) / 0.28)' }} aria-hidden="true" />
 
-        <div className="as-fade mt-20" style={{ ['--delay' as string]: '0.7s' }}>
-          <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="h-24 w-full" aria-hidden="true">
-            {[30, 60, 90].map((y) => <line key={y} x1="0" x2="1200" y1={y} y2={y} stroke="hsl(var(--border))" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
-            <path pathLength={100} className="as-draw" style={{ ['--len' as string]: 100, ['--dur' as string]: '2.4s', ['--delay' as string]: '0.9s' }} fill="none" stroke="hsl(var(--muted-foreground))" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
-              d="M0 100 L120 92 L240 96 L360 80 L480 84 L600 62 L720 68 L840 48 L960 52 L1080 30 L1180 18" />
-          </svg>
-          <dl className="grid border-t border-border sm:grid-cols-3 sm:divide-x sm:divide-border">
-            {[
-              ['Local first', 'Models and data run on this computer by default.'],
-              ['Sourced numbers', 'Every figure comes from a tool and shows where.'],
-              ['Read and build only', 'The co-pilot cannot trade or move money.'],
-            ].map(([t, d]) => (
-              <div key={t} className="py-5 sm:px-6 sm:first:pl-0">
-                <dt className="text-sm font-semibold text-foreground">{t}</dt>
-                <dd className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{d}</dd>
-              </div>
-            ))}
-          </dl>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-24 pt-24 sm:pt-32 lg:grid-cols-[1.15fr_1fr]">
+          <div>
+            <p className="as-rise text-xs font-semibold uppercase tracking-[0.14em] text-dim" style={{ ['--delay' as string]: '0.05s' }}>Welcome</p>
+            <h1 className="as-rise font-page-heading mt-5 text-[44px] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-[58px]" style={{ ['--delay' as string]: '0.15s' }}>
+              Research that stays on your machine.
+            </h1>
+            <p className="as-rise mt-6 max-w-xl text-base leading-relaxed text-muted-foreground" style={{ ['--delay' as string]: '0.3s' }}>
+              AlphaStream pairs a market terminal with a co-pilot that reads real data, builds your analysis in the Workspace and shows its sources. Local models by default. Nothing leaves your computer unless you say so.
+            </p>
+            <div className="as-rise mt-9 flex flex-wrap items-center gap-3" style={{ ['--delay' as string]: '0.45s' }}>
+              <button type="button" onClick={start} className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90">
+                Open the Workspace <ArrowRight className="h-4 w-4" />
+              </button>
+              <a href="#how" className="inline-flex items-center gap-2 rounded-lg border border-border bg-background/40 px-5 py-2.5 text-sm text-foreground backdrop-blur transition-colors hover:bg-muted">
+                How it works <ChevronDown className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+          <TiltPreview />
         </div>
+      </div>
+
+      <div className="mx-auto max-w-6xl px-6">
+        <dl className="grid border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-border">
+          {[
+            ['Local first', 'Models and data run on this computer by default.'],
+            ['Sourced numbers', 'Every figure comes from a tool and shows where.'],
+            ['Read and build only', 'The co-pilot cannot trade or move money.'],
+          ].map(([t, d]) => (
+            <div key={t} className="py-6 sm:px-6 sm:first:pl-0">
+              <dt className="text-sm font-semibold text-foreground">{t}</dt>
+              <dd className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{d}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       <Section id="how" index="01" kicker="How it works" title="One question in, a finished piece of work out." lead="Four steps happen behind every answer. Press a step to follow it, or let it play.">
@@ -133,8 +140,8 @@ export default function Welcome() {
         {() => (
           <div className="grid gap-4 md:grid-cols-3">
             {PRINCIPLES.map((p) => (
-              <div key={p.title} className="rounded-2xl border border-border bg-card/60 p-6">
-                <p.icon className="mb-4 h-6 w-6 text-primary" strokeWidth={1.5} />
+              <div key={p.title} className="rounded-lg border border-border bg-card p-6">
+                <p.icon className="mb-4 h-5 w-5 text-foreground" strokeWidth={1.5} />
                 <h3 className="font-semibold text-foreground">{p.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
               </div>
@@ -143,15 +150,18 @@ export default function Welcome() {
         )}
       </Section>
 
-      <section className="relative overflow-hidden border-t border-border px-6 py-24 text-center">
-        <div className="as-glow absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2" />
-        <div className="relative">
-          <h2 className="text-3xl sm:text-4xl" style={{ fontFamily: 'var(--font-page-heading)' }}>Ready when you are.</h2>
-          <p className="mt-3 text-muted-foreground">You can reopen this tour any time from the sidebar.</p>
-          <button type="button" onClick={start} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.03]">
-            Start with the Workspace <ArrowRight className="h-4 w-4" />
-          </button>
-          <p className="mt-6 text-xs text-muted-foreground"><Link to="/" onClick={() => markWelcomeSeen()} className="underline-offset-4 hover:underline">or go to Investing</Link></p>
+      <section className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 py-24 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="font-page-heading text-[34px] font-semibold leading-tight">Ready when you are.</h2>
+            <p className="mt-3 text-sm text-muted-foreground">You can reopen this tour any time from the sidebar.</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link to="/" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Go to Investing</Link>
+            <button type="button" onClick={start} className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90">
+              Open the Workspace <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </section>
     </div>

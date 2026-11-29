@@ -37,28 +37,28 @@ export function ModelChoice() {
             type="button"
             onClick={() => setSel(o.id)}
             aria-pressed={sel === o.id}
-            className={cn('flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-all', sel === o.id ? 'border-primary bg-primary/5' : 'border-border bg-card/60 hover:border-primary/40')}
+            className={cn('flex w-full items-center gap-4 rounded-lg border p-4 text-left transition-colors', sel === o.id ? 'border-foreground/50 bg-card' : 'border-border hover:bg-card/60')}
           >
-            <o.icon className={cn('h-6 w-6', sel === o.id ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.5} />
+            <o.icon className={cn('h-6 w-6', sel === o.id ? 'text-foreground' : 'text-dim')} strokeWidth={1.5} />
             <span className="flex-1">
               <span className="block font-semibold text-foreground">{o.title}</span>
               <span className="text-xs text-muted-foreground">{o.tag}</span>
             </span>
-            <span className={cn('h-3 w-3 rounded-full border-2', sel === o.id ? 'border-primary bg-primary' : 'border-border')} />
+            <span className={cn('h-2 w-2 rounded-full', sel === o.id ? 'bg-primary' : 'bg-border')} />
           </button>
         ))}
         <p className="px-1 text-sm text-muted-foreground">Switch any time in Settings. The choice applies everywhere in the app, including the Workspace co-pilot.</p>
       </div>
 
-      <div key={sel} className="as-fade rounded-2xl border border-border bg-card/60 p-6" style={{ ['--delay' as string]: '0s' }}>
+      <div key={sel} className="as-fade rounded-lg border border-border bg-card p-6" style={{ ['--delay' as string]: '0s' }}>
         <p className="text-sm leading-relaxed text-foreground">{cur.body}</p>
         <div className="mt-6">
           <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
-            <ShieldCheck className="h-4 w-4 text-primary" strokeWidth={1.5} />
+            <ShieldCheck className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
             Privacy: how much stays on your machine
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-primary transition-all duration-700 ease-out" style={{ width: `${cur.privacy}%` }} />
+            <div className="h-full rounded-full bg-foreground/80 transition-all duration-700 ease-out" style={{ width: `${cur.privacy}%` }} />
           </div>
         </div>
         <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">

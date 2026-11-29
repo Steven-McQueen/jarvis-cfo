@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, Check, GripHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { EarningsVsExpected, FinancialReports } from './ReportPanels';
 
 const PROMPT = 'Compare NVDA and AMD over the last year and show me the risk';
-const TOOLS = ['get_prices  NVDA', 'get_prices  AMD', 'compute_risk  drawdown, volatility'];
+const TOOLS = ['get_prices  NVDA, AMD', 'get_financials  NVDA  quarterly', 'get_earnings  NVDA  actual vs estimate', 'compute_risk  drawdown, volatility'];
 const RANGES = [
   { key: '1M', n: 22 },
   { key: '3M', n: 64 },
@@ -96,7 +97,7 @@ function PriceChart({ range, built }: { range: (typeof RANGES)[number]; built: b
     return () => cancelAnimationFrame(raf);
   }, [built, hover, n]);
 
-  const idx = hover ?? auto;
+  const idx = Math.max(0, Math.min(n - 1, hover ?? auto));
   const dd = label(idx);
   const fmtDate = `${months[(dd.getMonth() + 1) % 12 === 0 ? 11 : dd.getMonth()] ?? ''} ${dd.getDate()}, ${dd.getFullYear()}`;
   const pxLeft = (x(idx) / W) * 100;
@@ -195,7 +196,7 @@ export function CopilotDemo({ active }: { active: boolean }) {
     if (phase === 0) {
       t = chars < PROMPT.length ? setTimeout(() => setChars((c) => c + 1), 30) : setTimeout(() => setPhase(1), 450);
     } else if (phase === 1) {
-      t = tool < TOOLS.length ? setTimeout(() => setTool((x) => x + 1), 650) : setTimeout(() => setPhase(2), 500);
+      t = tool < TOOLS.length ? setTimeout(() => setTool((x) => x + 1), 600) : setTimeout(() => setPhase(2), 500);
     } else if (phase === 2) {
       t = setTimeout(() => setPhase(3), 1800);
     } else {
@@ -252,9 +253,10 @@ export function CopilotDemo({ active }: { active: boolean }) {
       </div>
 
       {/* Panels */}
-      <div key={loop} className="grid min-h-[420px] gap-3 p-3 lg:grid-cols-[1.7fr_1fr]">
+      <div key={loop} className="grid min-h-[420px] items-start gap-3 p-3 lg:grid-cols-[1.7fr_1fr]">
         {built && (
-          <Frame title="Price, rebased to 100" source="price feed" className="self-start lg:row-span-2">
+          <div className="space-y-3">
+          <Frame title="Price, rebased to 100" source="price feed">
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-3">
               <div className="flex items-center gap-5 text-xs">
                 <div><div className="flex items-center gap-1.5 text-muted-foreground"><i className="h-1.5 w-1.5 rounded-full bg-primary" />NVDA</div><div className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">{pct(sa.ret)} <span className="text-[11px] font-normal text-dim">{range.key}</span></div></div>
@@ -268,8 +270,20 @@ export function CopilotDemo({ active }: { active: boolean }) {
             </div>
             <div className="px-2 pb-2 pt-1"><PriceChart range={range} built={built} /></div>
           </Frame>
+          <Frame title="NVDA drawdown" source="computed" delay={0.95}>
+            <div className="px-4 pb-4 pt-3">
+              <svg key={range.key} viewBox="0 0 300 60" preserveAspectRatio="none" className="h-20 w-full" aria-hidden="true">
+                <line x1="0" x2="300" y1="4" y2="4" stroke="hsl(var(--border))" strokeDasharray="3 3" />
+                <path d={`${ddPath} L300 4 L0 4 Z`} fill="hsl(var(--negative) / 0.14)" />
+                <path pathLength={100} className="as-draw" style={{ ['--len' as string]: 100, ['--dur' as string]: '1.4s', ['--delay' as string]: '0.9s' }} d={ddPath} fill="none" stroke="hsl(var(--negative) / 0.8)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+              </svg>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{sa.dd > -0.005 ? 'No meaningful drawdown in this window. Try a longer range.' : `NVDA returned more but fell ${pct(Math.abs(sa.dd), false)} from its peak at worst. Hover the chart to read any day.`}</p>
+            </div>
+          </Frame>
+          </div>
         )}
         {built && (
+          <div className="space-y-3">
           <Frame title="Key numbers" source="computed" delay={0.35}>
             <table className="w-full text-xs">
               <thead><tr className="text-dim"><th className="px-4 py-2 text-left font-normal" /><th className="px-4 py-2 text-right font-normal">NVDA</th><th className="px-4 py-2 text-right font-normal">AMD</th></tr></thead>
@@ -284,18 +298,17 @@ export function CopilotDemo({ active }: { active: boolean }) {
               </tbody>
             </table>
           </Frame>
+          <Frame title="Earnings vs expected" source="estimates" delay={0.55}>
+            <EarningsVsExpected />
+          </Frame>
+          </div>
         )}
         {built && (
-          <Frame title="NVDA drawdown" source="computed" delay={0.55}>
-            <div className="px-4 pb-4 pt-3">
-              <svg key={range.key} viewBox="0 0 300 60" preserveAspectRatio="none" className="h-20 w-full" aria-hidden="true">
-                <line x1="0" x2="300" y1="4" y2="4" stroke="hsl(var(--border))" strokeDasharray="3 3" />
-                <path d={`${ddPath} L300 4 L0 4 Z`} fill="hsl(var(--negative) / 0.14)" />
-                <path pathLength={100} className="as-draw" style={{ ['--len' as string]: 100, ['--dur' as string]: '1.4s', ['--delay' as string]: '0.9s' }} d={ddPath} fill="none" stroke="hsl(var(--negative) / 0.8)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-              </svg>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">NVDA returned more but fell {pct(Math.abs(sa.dd), false)} from its peak at worst. Hover the chart to read any day.</p>
-            </div>
+          <div className="lg:col-span-2">
+          <Frame title="Financial reports" source="filings" delay={0.75}>
+            <FinancialReports />
           </Frame>
+          </div>
         )}
         {!built && <div className="col-span-full flex items-center justify-center text-xs text-dim">Panels will appear here</div>}
       </div>

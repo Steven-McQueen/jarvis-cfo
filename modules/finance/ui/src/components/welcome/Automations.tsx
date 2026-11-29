@@ -19,15 +19,15 @@ export function Automations({ active }: { active: boolean }) {
   return (
     <div className="relative grid gap-4 md:grid-cols-3">
       <div className="pointer-events-none absolute left-6 right-6 top-[30px] hidden h-px bg-border md:block" aria-hidden="true">
-        <div className="h-full bg-primary transition-all duration-700" style={{ width: `${(i / (ITEMS.length - 1)) * 100}%` }} />
+        <div className="h-full bg-foreground/60 transition-all duration-700" style={{ width: `${(i / (ITEMS.length - 1)) * 100}%` }} />
       </div>
       {ITEMS.map((it, idx) => (
-        <div key={it.title} className={cn('relative rounded-2xl border p-5 transition-all duration-500', idx === i ? 'border-primary bg-primary/5 -translate-y-1' : 'border-border bg-card/60')}>
-          <div className={cn('mb-4 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 bg-background', idx <= i ? 'border-primary' : 'border-border')}>
+        <div key={it.title} className={cn('relative rounded-lg border p-5 transition-all duration-500', idx === i ? 'border-foreground/50 bg-card -translate-y-0.5' : 'border-border')}>
+          <div className={cn('mb-4 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 bg-background', idx <= i ? 'border-foreground/60' : 'border-border')}>
             <span className={cn('h-1.5 w-1.5 rounded-full', idx <= i ? 'bg-primary' : 'bg-border')} />
           </div>
           <div className="mb-2 flex items-center gap-2">
-            <it.icon className={cn('h-5 w-5', idx === i ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.5} />
+            <it.icon className={cn('h-5 w-5', idx === i ? 'text-foreground' : 'text-dim')} strokeWidth={1.5} />
             <span className="font-semibold text-foreground">{it.title}</span>
             <span className="ml-auto font-mono text-xs text-muted-foreground">{it.time}</span>
           </div>

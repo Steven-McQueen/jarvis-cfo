@@ -49,3 +49,7 @@
   .as-reveal { transition: none; }
 }
 @keyframes as-bar-x { from { width: 0; } to { width: 100%; } }
+
+.as-tilt { transform: perspective(1100px) rotateY(-11deg) rotateX(5deg); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+.as-ghost { -webkit-text-stroke: 1px hsl(var(--foreground) / 0.07); color: transparent; }
+@media (prefers-reduced-motion: reduce) { .as-tilt { transition: none; } }
