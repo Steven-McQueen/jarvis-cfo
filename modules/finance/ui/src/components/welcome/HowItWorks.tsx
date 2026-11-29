@@ -59,28 +59,27 @@ export function HowItWorks({ active }: { active: boolean }) {
   }, [active, paused]);
 
   const cur = STEPS[step];
+  const FONT = 'Inter, sans-serif';
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
-      <div className="rounded-2xl border border-border bg-card/60 p-4 sm:p-6">
+    <div className="space-y-8">
+      <div className="rounded-lg border border-border bg-card p-4 sm:p-6">
         <svg viewBox="0 0 960 420" className="h-auto w-full" role="img" aria-label="Diagram: you ask the co-pilot, it picks a local or cloud model, tools do the work, and the result lands in your Workspace.">
           {EDGES.map((e) => {
             const on = cur.edges.includes(e.id);
             return (
               <g key={e.id}>
                 <path
-                  id={e.id}
                   d={e.d}
                   fill="none"
-                  strokeWidth={on ? 2 : 1.25}
-                  stroke={on ? 'hsl(var(--primary))' : 'hsl(var(--border))'}
-                  strokeDasharray={on ? undefined : '4 8'}
-                  className={cn(on && !e.dashed && 'transition-all')}
-                  style={{ transition: 'stroke 0.4s, stroke-width 0.4s' }}
+                  strokeWidth={1.25}
+                  stroke={on ? 'hsl(var(--foreground) / 0.85)' : 'hsl(var(--border))'}
+                  strokeDasharray={e.dashed ? '3 5' : undefined}
+                  style={{ transition: 'stroke 0.5s' }}
                 />
                 {on && (
-                  <circle key={`${step}-${e.id}`} r={5} fill="hsl(var(--primary))">
-                    <animateMotion dur="1.6s" repeatCount="indefinite" path={e.d} />
+                  <circle key={`${step}-${e.id}`} r={3.5} fill="hsl(var(--primary))">
+                    <animateMotion dur="1.8s" repeatCount="indefinite" path={e.d} />
                   </circle>
                 )}
               </g>
@@ -89,61 +88,44 @@ export function HowItWorks({ active }: { active: boolean }) {
           {NODES.map((n) => {
             const on = cur.nodes.includes(n.id);
             return (
-              <g key={n.id} style={{ transition: 'opacity 0.4s' }} opacity={on ? 1 : 0.55}>
-                <rect
-                  x={n.x}
-                  y={n.y}
-                  width={n.w}
-                  height={n.h}
-                  rx={14}
-                  fill="hsl(var(--card))"
-                  stroke={on ? 'hsl(var(--primary))' : 'hsl(var(--border))'}
-                  strokeWidth={on ? 2 : 1}
-                  style={{ transition: 'stroke 0.4s' }}
-                />
-                <text x={n.x + n.w / 2} y={n.y + 32} textAnchor="middle" fontSize={17} fontWeight={600} fill="hsl(var(--foreground))" fontFamily="Inter, sans-serif">{n.label}</text>
-                <text x={n.x + n.w / 2} y={n.y + 52} textAnchor="middle" fontSize={12} fill="hsl(var(--muted-foreground))" fontFamily="Inter, sans-serif">{n.sub}</text>
+              <g key={n.id} style={{ transition: 'opacity 0.5s' }} opacity={on ? 1 : 0.5}>
+                <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} fill="hsl(var(--background))" stroke={on ? 'hsl(var(--foreground) / 0.6)' : 'hsl(var(--border))'} strokeWidth={1} style={{ transition: 'stroke 0.5s' }} />
+                {on && <circle cx={n.x + 16} cy={n.y + 16} r={2.5} fill="hsl(var(--primary))" />}
+                <text x={n.x + n.w / 2} y={n.y + 33} textAnchor="middle" fontSize={15} fontWeight={600} fill="hsl(var(--foreground))" fontFamily={FONT}>{n.label}</text>
+                <text x={n.x + n.w / 2} y={n.y + 52} textAnchor="middle" fontSize={11.5} fill="hsl(var(--muted-foreground))" fontFamily={FONT}>{n.sub}</text>
               </g>
             );
           })}
-          <text x={470} y={412} textAnchor="middle" fontSize={12} fill="hsl(var(--muted-foreground))" fontFamily="Inter, sans-serif" opacity={step === 3 ? 1 : 0.5}>
-            result returns to your Workspace
+          <text x={470} y={412} textAnchor="middle" fontSize={11} letterSpacing="0.08em" fill="hsl(var(--muted-foreground))" fontFamily={FONT} opacity={step === 3 ? 1 : 0.45}>
+            RESULT RETURNS TO YOUR WORKSPACE
           </text>
         </svg>
       </div>
 
-      <div className="flex flex-col">
-        <ol className="space-y-2">
-          {STEPS.map((s, i) => (
-            <li key={s.title}>
-              <button
-                type="button"
-                onClick={() => {
-                  setStep(i);
-                  setPaused(true);
-                }}
-                className={cn(
-                  'flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-left transition-colors',
-                  i === step ? 'border-primary/60 bg-primary/5' : 'border-transparent hover:bg-muted/50',
-                )}
-              >
-                <span className={cn('mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold', i === step ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground')}>
-                  {i + 1}
-                </span>
-                <span>
-                  <span className="block text-sm font-semibold text-foreground">{s.title}</span>
-                  {i === step && <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{s.body}</span>}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-4 h-1 overflow-hidden rounded-full bg-muted">
-          <div key={`${step}-${paused}`} className="h-full origin-left bg-primary" style={paused ? { width: '100%' } : undefined}>
-            {!paused && <div className="h-full bg-primary" style={{ animation: 'as-bar-x 3.8s linear forwards' }} />}
-          </div>
-        </div>
-      </div>
+      <ol className="divide-y divide-border border-y border-border">
+        {STEPS.map((s, i) => (
+          <li key={s.title} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setStep(i);
+                setPaused(true);
+              }}
+              aria-current={i === step}
+              className="grid w-full grid-cols-[40px_1fr] gap-2 py-4 text-left"
+            >
+              <span className={cn('text-xs font-semibold tabular-nums transition-colors', i === step ? 'text-foreground' : 'text-dim')}>{String(i + 1).padStart(2, '0')}</span>
+              <span>
+                <span className={cn('block text-sm font-semibold transition-colors', i === step ? 'text-foreground' : 'text-muted-foreground')}>{s.title}</span>
+                {i === step && <span className="as-fade mt-1.5 block max-w-xl text-sm leading-relaxed text-muted-foreground">{s.body}</span>}
+              </span>
+            </button>
+            {i === step && !paused && (
+              <span key={`bar-${step}`} className="absolute -bottom-px left-0 h-px bg-foreground/70" style={{ animation: 'as-bar-x 3.8s linear forwards' }} />
+            )}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
