@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { MAX_HEIGHT, MIN_HEIGHT, type PanelSpec } from './spec';
 import { getPanelType } from './registry';
 import { useWorkspace } from './WorkspaceContext';
+import { useAsk } from './AskContext';
 
 /** Keeps one broken module from taking the whole workspace down. */
 class PanelErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -104,6 +105,7 @@ interface PanelFrameProps {
  */
 export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
   const { active, dispatch, highlight, aiReview, noteUserTouch } = useWorkspace();
+  const { ask, prefill, busy } = useAsk();
   const type = getPanelType(panel.type);
   const ref = useRef<HTMLElement>(null);
   const isHighlighted = highlight?.panelId === panel.id;
@@ -133,7 +135,7 @@ export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
       style={{ gridColumn: fullRow ? '1 / -1' : undefined }}
       className="group min-w-0 scroll-mt-4"
     >
-      <header className="mb-2 flex h-7 items-center gap-2 px-1">
+      <header className="relative mb-2 flex h-7 items-center gap-2 px-1">
         <span className={cn(LABEL, 'tabular-nums text-[var(--chat-faint)]')}>{String(index + 1).padStart(2, '0')}</span>
         <h2 className={cn(LABEL, 'min-w-0 truncate text-[var(--chat-muted)]')}>{title}</h2>
         {symbol && !panel.title && (
@@ -150,7 +152,36 @@ export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
             Added by AI
           </span>
         )}
-        <div className="ml-auto flex items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        {/* Controls float over the label on hover, so titles keep their full width; page background --background */}
+        <div className="pointer-events-none absolute right-0 top-0 flex h-7 items-center gap-1 bg-background pl-2 opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
+          {/* Talk to the AI about this module. Pills use .chat-suggest-row from index.css. */}
+          {[
+            {
+              label: 'Explain',
+              run: () => {
+                const q = `Explain module ${index + 1} ("${title}"): what it shows, what stands out${active.goal ? ` and what it means for the question "${active.goal}"` : ''}.`;
+                if (!ask(q, { mode: 'guide', label: `Explain ${title}` })) prefill(q);
+              },
+            },
+            {
+              label: 'Dig deeper',
+              run: () => {
+                const q = `Dig deeper into module ${index + 1} ("${title}"): add the most useful follow-up modules right after it.`;
+                if (!ask(q, { mode: 'build', label: `Dig deeper into ${title}` })) prefill(q);
+              },
+            },
+            { label: 'Change', run: () => prefill(`Change module ${index + 1} ("${title}"): `) },
+          ].map((b) => (
+            <button
+              key={b.label}
+              type="button"
+              disabled={busy && b.label !== 'Change'}
+              onClick={b.run}
+              className="chat-suggest-row rounded-full px-2.5 py-0.5 text-[0.72rem] disabled:opacity-40"
+            >
+              {b.label}
+            </button>
+          ))}
           <DropdownMenu>
             <DropdownMenuTrigger className="chat-action-btn" aria-label={`Options for ${title}`}>
               <MoreHorizontal className="h-4 w-4" />

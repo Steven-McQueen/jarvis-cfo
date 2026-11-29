@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, Redo2, Undo2 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -12,9 +12,10 @@ import { WorkspaceComposer } from '@/workspace/WorkspaceComposer';
 import { WorkspaceGrid } from '@/workspace/WorkspaceGrid';
 import { WorkspaceRail } from '@/workspace/WorkspaceRail';
 import { WorkspaceProvider, useWorkspace } from '@/workspace/WorkspaceContext';
+import { AskContext, useAsk, type AskApi } from '@/workspace/AskContext';
 import { TEMPLATES } from '@/workspace/templates';
 import { CopilotReply } from '@/workspace/copilot/CopilotReply';
-import { useCopilot, type CopilotMode } from '@/workspace/copilot/useCopilot';
+import { useCopilot, type CopilotMode, type SendOptions } from '@/workspace/copilot/useCopilot';
 import { useComposerChatModels } from '@/hooks/useComposerChatModels';
 
 const MODEL_KEY = 'alphastream.copilot.model';
@@ -98,10 +99,17 @@ function WorkspaceTabs() {
           <Plus className="h-4 w-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="chat-model-menu w-64 p-1">
-          <DropdownMenuLabel className="px-2 py-1 text-[0.65rem] uppercase tracking-wider text-[var(--chat-faint)]">
-            New page from
+          <DropdownMenuItem
+            onSelect={() => createWorkspace('blank', 'New page')}
+            className="chat-model-menu-item flex-col items-start gap-0.5 rounded-md px-2 py-1.5"
+          >
+            <span className="text-[0.8125rem]">Ask the AI to build a page</span>
+            <span className="text-[0.7rem] text-[var(--chat-faint)]">Start from a question; the AI plans and builds it.</span>
+          </DropdownMenuItem>
+          <DropdownMenuLabel className="px-2 pb-1 pt-2 text-[0.65rem] uppercase tracking-wider text-[var(--chat-faint)]">
+            Or start from
           </DropdownMenuLabel>
-          {TEMPLATES.map((t) => (
+          {TEMPLATES.filter((t) => t.key !== 'blank').map((t) => (
             <DropdownMenuItem
               key={t.key}
               onSelect={() => createWorkspace(t.key)}
@@ -137,7 +145,9 @@ function timeAgo(iso: string): string {
 function PageHeading() {
   const { active } = useWorkspace();
   const n = active.panels.length;
+  if (!n && !active.goal) return null;
   const meta = [
+    active.goal ? 'Built with the AI' : null,
     `${n} ${n === 1 ? 'module' : 'modules'}`,
     active.focusSymbol ? `Following ${active.focusSymbol}` : null,
     `Edited ${timeAgo(active.updatedAt)}`,
@@ -145,13 +155,104 @@ function PageHeading() {
   return (
     <div className="mb-8">
       <h2 className="text-[1.7rem] leading-tight text-foreground" style={{ fontFamily: 'var(--font-serif)' }}>
-        {active.name}
+        {active.goal ?? active.name}
       </h2>
       {/* Meta line in the Intelligence faint tone: --chat-faint */}
       <p className="mt-1.5 text-[0.8125rem] text-[var(--chat-faint)]" style={{ fontFamily: 'var(--font-sans, Inter, system-ui, sans-serif)' }}>
         {meta.join(' \u00b7 ')}
       </p>
     </div>
+  );
+}
+
+
+const EXAMPLE_GOALS = [
+  'Is NVDA still worth owning at this price?',
+  'Compare the big cloud companies on growth and margins',
+  'What moved the market this week, and why?',
+  'Due diligence on AAPL before earnings',
+];
+
+/** A blank page: ask what the user wants to understand, the way the Intelligence chat opens. */
+function StartFromGoal({ onGoal }: { onGoal: (goal: string) => void }) {
+  return (
+    <div className="flex flex-col items-center px-2 pt-[12vh] text-center">
+      <h2 className="text-[1.7rem] leading-tight text-foreground" style={{ fontFamily: 'var(--font-serif)' }}>
+        What do you want to understand?
+      </h2>
+      {/* Intelligence empty-state tones: --chat-muted, --chat-faint */}
+      <p className="mt-2 max-w-[34rem] text-[0.875rem] text-[var(--chat-muted)]">
+        Ask a question below. The AI plans the page, pulls the data and builds the charts, tables and write-up
+        here while you watch. You can change or undo anything it does.
+      </p>
+      <div className="mt-6 flex max-w-[40rem] flex-wrap justify-center gap-2">
+        {EXAMPLE_GOALS.map((g) => (
+          <button key={g} type="button" onClick={() => onGoal(g)} className="chat-suggest-row rounded-full px-3 py-1.5 text-[0.8125rem]">
+            {g}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Next steps the AI offered; one click hands them back to it in Build mode. */
+function Suggestions() {
+  const { active, dismissSuggestion } = useWorkspace();
+  const { ask, prefill, busy } = useAsk();
+  const items = active.suggestions ?? [];
+  if (!items.length) return null;
+  return (
+    <div className="mt-8 space-y-2">
+      {items.map((sg) => (
+        // Dashed outline like a module that is not there yet: --chat-border, AI dot --chat-accent
+        <div key={sg.id} className="flex items-center gap-3 rounded-xl border border-dashed border-[var(--chat-border)] px-4 py-3 text-[0.8125rem]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: 'var(--chat-accent)' }} />
+          <span className="min-w-0 flex-1 text-[var(--chat-muted)]">
+            Suggested next: <span className="text-[var(--chat-text)]">{sg.label}</span>
+          </span>
+          <button type="button" onClick={() => dismissSuggestion(sg.id)} className="chat-suggest-row rounded-lg px-3 py-1 text-xs">
+            Not now
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              dismissSuggestion(sg.id);
+              if (!ask(sg.request, { mode: 'build' })) prefill(sg.request);
+            }}
+            className="rounded-lg px-3 py-1 text-xs font-medium disabled:opacity-40"
+            // Same green as the composer's send button: --chat-send, --chat-send-fg
+            style={{ background: 'var(--chat-send)', color: 'var(--chat-send-fg)' }}
+          >
+            Add
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Shown at the end of the page while the AI is adding to it. */
+function BuildingCard() {
+  const { busy, live } = useAsk();
+  if (!busy) return null;
+  return (
+    <div className="mt-8 rounded-xl border border-dashed border-[var(--chat-border-h)] px-4 py-4" role="status">
+      <p className="text-[0.65rem] uppercase tracking-[0.1em] text-[var(--chat-faint)]">Working</p>
+      <p className="mt-1 text-[0.8125rem] text-[var(--chat-muted)]">{live ?? 'Thinking'}...</p>
+      {/* Placeholder lines in the composer tone: --chat-surface-up */}
+      <div className="mt-3 h-2 w-2/3 animate-pulse rounded bg-[var(--chat-surface-up)]" />
+      <div className="mt-2 h-2 w-2/5 animate-pulse rounded bg-[var(--chat-surface-up)]" />
+    </div>
+  );
+}
+
+function goalPrompt(goal: string): string {
+  return (
+    `Build this page to answer: "${goal}". Start with a short section giving the answer in two or three ` +
+    'sentences, then add the evidence as charts, tables and key numbers, each with a one-line caption. ' +
+    'Finish by suggesting one or two next steps.'
   );
 }
 
@@ -164,10 +265,39 @@ function WorkspaceBody() {
     return saved === 'ask' || saved === 'guide' || saved === 'build' ? saved : 'guide';
   });
   const [replyOpen, setReplyOpen] = useState(true);
+  const [prefill, setPrefill] = useState<{ text: string; n: number } | null>(null);
   const validModel = modelId && models.some((m) => m.model_id === modelId) ? modelId : null;
   const copilot = useCopilot(validModel, mode);
+  const { active, setGoal } = useWorkspace();
+  const isBlank = !active.panels.length && !active.goal;
+
+  const askApi = useMemo<AskApi>(
+    () => ({
+      ask: (text: string, opts?: SendOptions) => {
+        if (!validModel) return false;
+        setReplyOpen(true);
+        copilot.send(text, opts);
+        return true;
+      },
+      prefill: (text: string) => setPrefill((p) => ({ text, n: (p?.n ?? 0) + 1 })),
+      busy: copilot.isGenerating,
+      live: copilot.activity,
+    }),
+    [validModel, copilot],
+  );
+
+  /** On a blank page, a question becomes the page's goal and the AI builds it. */
+  const startGoal = (goal: string) => {
+    if (!validModel) {
+      askApi.prefill(goal);
+      return;
+    }
+    setGoal(goal);
+    askApi.ask(goalPrompt(goal), { mode: 'build', label: 'Planned and built the page' });
+  };
 
   return (
+    <AskContext.Provider value={askApi}>
     <div className="relative flex h-full flex-col bg-background">
       {/* Header copied from the Intelligence Center: serif title, tabs on the right */}
       <div className="flex flex-shrink-0 items-center justify-between gap-4 border-b border-border/50 px-6 pb-3 pt-4">
@@ -184,9 +314,17 @@ function WorkspaceBody() {
           {/* The only scrolling area on the page */}
           <div className="min-h-0 flex-1 overflow-y-auto scrollbar-slim">
             <div className="mx-auto w-full max-w-[64rem] px-6 pb-10 pt-8">
-              <PageHeading />
-              <AiReviewBar />
-              <WorkspaceGrid />
+              {isBlank && !copilot.isGenerating ? (
+                <StartFromGoal onGoal={startGoal} />
+              ) : (
+                <>
+                  <PageHeading />
+                  <AiReviewBar />
+                  {active.panels.length > 0 && <WorkspaceGrid />}
+                  <BuildingCard />
+                  <Suggestions />
+                </>
+              )}
             </div>
           </div>
 
@@ -213,16 +351,16 @@ function WorkspaceBody() {
                 writePref(MODE_KEY, m);
               }}
               isGenerating={copilot.isGenerating}
-              onAsk={(text) => {
-                setReplyOpen(true);
-                copilot.send(text);
-              }}
+              onAsk={(text) => (isBlank ? startGoal(text) : askApi.ask(text))}
               onStop={copilot.stop}
+              placeholder={isBlank ? 'Ask a question, and the AI builds this page to answer it' : undefined}
+              prefill={prefill}
             />
           </div>
         </div>
       </div>
     </div>
+    </AskContext.Provider>
   );
 }
 

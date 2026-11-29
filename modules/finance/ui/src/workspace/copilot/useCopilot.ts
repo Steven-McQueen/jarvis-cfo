@@ -21,15 +21,31 @@ export interface CopilotMessage {
   actions?: { ok: boolean; label: string }[];
 }
 
-const DATA_TOOL_LABELS: Record<string, string> = {
-  search_symbol: 'Searching symbols',
-  get_company_snapshot: 'Fetching quote and profile',
-  get_fundamentals: 'Fetching fundamentals',
-  get_analyst_view: 'Fetching analyst view',
-  get_recent_news: 'Fetching news',
-  get_peers: 'Finding peers',
-  get_financial_statement: 'Fetching statements',
+/** What a data tool is doing (while it runs) and did (in the page's activity). */
+const DATA_TOOL_LABELS: Record<string, [string, string]> = {
+  search_symbol: ['Searching symbols', 'Looked up symbols'],
+  get_company_snapshot: ['Fetching quote and profile', 'Read quote and profile'],
+  get_fundamentals: ['Fetching fundamentals', 'Read fundamentals'],
+  get_analyst_view: ['Fetching analyst view', 'Read analyst estimates'],
+  get_recent_news: ['Fetching news', 'Read recent news'],
+  get_peers: ['Finding peers', 'Found peers'],
+  get_financial_statement: ['Fetching statements', 'Read financial statements'],
+  check_price_move: ['Checking the price move', 'Checked the price move'],
 };
+
+function dataLabel(name: string, args: Record<string, unknown>, done: boolean): string {
+  const [running, finished] = DATA_TOOL_LABELS[name] ?? ['Retrieving data', `Used ${name.replace(/_/g, ' ')}`];
+  const sym = typeof args.symbol === 'string' ? args.symbol : typeof args.ticker === 'string' ? args.ticker : '';
+  const base = done ? finished : running;
+  return sym ? `${base} for ${sym.toUpperCase()}` : base;
+}
+
+export interface SendOptions {
+  /** Use this mode for this message only (Explain asks, Dig deeper builds). */
+  mode?: CopilotMode;
+  /** Short wording for the page's activity log when the message itself is long. */
+  label?: string;
+}
 
 export function useCopilot(modelId: string | null, mode: CopilotMode) {
   const ws = useWorkspace();
@@ -55,7 +71,7 @@ export function useCopilot(modelId: string | null, mode: CopilotMode) {
   }, [stop]);
 
   const send = useCallback(
-    (text: string) => {
+    (text: string, opts: SendOptions = {}) => {
       const content = text.trim();
       if (!content || isGenerating) return;
       if (!modelId) {
@@ -75,7 +91,10 @@ export function useCopilot(modelId: string | null, mode: CopilotMode) {
       const current = wsRef.current;
       const screen = buildScreenContext(current.getActive(), current.workspaces, current.highlight?.panelId);
       const turn: BridgeTurn = { switched: false };
+      const pageId = current.getActive().id;
+      const runMode = opts.mode ?? mode;
       let pending: { name: string; arguments: Record<string, unknown> } | null = null;
+      current.logActivity({ kind: 'request', text: (opts.label ?? content).slice(0, 300), ok: true }, pageId);
 
       const patch = (fn: (m: CopilotMessage) => CopilotMessage) =>
         setMessages((prev) => prev.map((m) => (m.id === assistantId ? fn(m) : m)));
@@ -83,19 +102,23 @@ export function useCopilot(modelId: string | null, mode: CopilotMode) {
       const handle = (event: Record<string, unknown>) => {
         if (event.tool_call) {
           const call = event.tool_call as { name: string; arguments?: Record<string, unknown> };
-          if (call.name.startsWith('ui_')) {
-            pending = { name: call.name, arguments: call.arguments ?? {} };
-            setActivity('Working on your screen');
-          } else {
-            setActivity(DATA_TOOL_LABELS[call.name] ?? 'Retrieving data');
-          }
+          pending = { name: call.name, arguments: call.arguments ?? {} };
+          setActivity(call.name.startsWith('ui_') ? 'Working on the page' : dataLabel(call.name, call.arguments ?? {}, false));
         }
         if (event.tool_result) {
           const result = event.tool_result as { name: string; ok: boolean };
           if (pending && pending.name === result.name) {
-            if (result.ok) {
-              const done = applyUiToolCall(wsRef.current, turn, pending.name, pending.arguments);
-              patch((m) => ({ ...m, actions: [...(m.actions ?? []), done] }));
+            if (pending.name.startsWith('ui_')) {
+              if (result.ok) {
+                const done = applyUiToolCall(wsRef.current, turn, pending.name, pending.arguments);
+                patch((m) => ({ ...m, actions: [...(m.actions ?? []), done] }));
+                wsRef.current.logActivity({ kind: 'step', text: done.label, ok: done.ok }, pageId);
+              }
+            } else {
+              wsRef.current.logActivity(
+                { kind: 'step', text: dataLabel(pending.name, pending.arguments, true), ok: result.ok },
+                pageId,
+              );
             }
             pending = null;
           }
@@ -118,7 +141,7 @@ export function useCopilot(modelId: string | null, mode: CopilotMode) {
               contextLabel: `Workspace "${screen.workspace}"`,
               model_id: modelId,
               screen,
-              copilotMode: mode,
+              copilotMode: runMode,
             }),
             signal: controller.signal,
           });

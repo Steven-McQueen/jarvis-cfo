@@ -6,7 +6,7 @@
  * descriptions are written so they can be handed to the AI agent as-is in a
  * later stage: this list is the agent's menu of what it can put on screen.
  */
-import type { ComponentType } from 'react';
+import type { ComponentProps, ComponentType } from 'react';
 import { z } from 'zod';
 import { IndicesOverview } from '@/components/market/IndicesOverview';
 import { TodaysMarketInsight } from '@/components/finance/TodaysMarketInsight';
@@ -25,6 +25,9 @@ import { SymbolSchema, type PanelTypeRules } from './spec';
 import { StockQuotePanel } from './panels/StockQuotePanel';
 import { CompanyNewsPanel } from './panels/CompanyNewsPanel';
 import { NotePanel } from './panels/NotePanel';
+import { GeneratedChart } from './panels/GeneratedChart';
+import { GeneratedTable, MetricTiles } from './panels/GeneratedTable';
+import { ChartPropsSchema, MetricsPropsSchema, TablePropsSchema } from './generated';
 
 export interface PanelRenderProps {
   panelId: string;
@@ -45,6 +48,11 @@ export interface PanelType extends PanelTypeRules {
    * Every other panel grows with its content and the page scrolls.
    */
   fixedHeight?: boolean;
+  /**
+   * Composed by the AI from a description (tickers, fields, period). Not in
+   * the Add module menu or the command bar; the AI adds these with their own tools.
+   */
+  generated?: boolean;
   /** True when the component draws its own card; otherwise the workspace gives it one. */
   ownCard?: boolean;
   Component: ComponentType<PanelRenderProps>;
@@ -260,7 +268,56 @@ const PANEL_TYPES: PanelType[] = [
     propsSchema: z.object({ text: z.string().max(4000).default('') }).passthrough(),
     defaultW: 4,
     defaultH: 4,
-    Component: ({ panelId, props }) => <NotePanel panelId={panelId} text={typeof props.text === 'string' ? props.text : ''} />,
+    Component: ({ panelId, props }) => (
+      <NotePanel
+        panelId={panelId}
+        text={typeof props.text === 'string' ? props.text : ''}
+        sources={Array.isArray(props.sources) ? props.sources.filter((x): x is string => typeof x === 'string').slice(0, 8) : []}
+      />
+    ),
+  },
+  {
+    type: 'chart',
+    label: 'Chart',
+    description: 'A chart the AI composes: price or return history, or a statement or ratio history, for up to 5 tickers.',
+    aliases: [],
+    generated: true,
+    fixedHeight: true,
+    propsSchema: ChartPropsSchema,
+    defaultW: 12,
+    defaultH: 5,
+    Component: ({ props }) => {
+      const p = ChartPropsSchema.safeParse(props);
+      return p.success ? <GeneratedChart {...(p.data as ComponentProps<typeof GeneratedChart>)} /> : <p className="p-4 text-sm text-negative">This chart's settings are not valid.</p>;
+    },
+  },
+  {
+    type: 'table',
+    label: 'Table',
+    description: 'A comparison table the AI composes: tickers as rows, chosen fields as columns.',
+    aliases: [],
+    generated: true,
+    propsSchema: TablePropsSchema,
+    defaultW: 12,
+    defaultH: 4,
+    Component: ({ props }) => {
+      const p = TablePropsSchema.safeParse(props);
+      return p.success ? <GeneratedTable {...(p.data as ComponentProps<typeof GeneratedTable>)} /> : <p className="p-4 text-sm text-negative">This table's settings are not valid.</p>;
+    },
+  },
+  {
+    type: 'metrics',
+    label: 'Key numbers',
+    description: 'Number tiles for one ticker, chosen by the AI.',
+    aliases: [],
+    generated: true,
+    propsSchema: MetricsPropsSchema,
+    defaultW: 12,
+    defaultH: 3,
+    Component: ({ props }) => {
+      const p = MetricsPropsSchema.safeParse(props);
+      return p.success ? <MetricTiles {...(p.data as ComponentProps<typeof MetricTiles>)} /> : <p className="p-4 text-sm text-negative">These settings are not valid.</p>;
+    },
   },
 ];
 
@@ -269,6 +326,11 @@ const BY_ALIAS = new Map(PANEL_TYPES.flatMap((t) => t.aliases.map((a) => [a, t] 
 
 export function listPanelTypes(): PanelType[] {
   return PANEL_TYPES;
+}
+
+/** Modules a person can add by hand (the AI-composed kinds need a description). */
+export function listAddablePanelTypes(): PanelType[] {
+  return PANEL_TYPES.filter((t) => !t.generated);
 }
 
 export function getPanelType(type: string): PanelType | undefined {

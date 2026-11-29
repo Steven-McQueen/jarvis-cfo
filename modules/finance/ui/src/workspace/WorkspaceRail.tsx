@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type DragEvent } from 'react';
-import { Plus, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,8 +9,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { API_BASE_URL } from '@/config/api';
 import { cn } from '@/lib/utils';
-import { getPanelType, listPanelTypes } from './registry';
+import { getPanelType, listAddablePanelTypes } from './registry';
 import { useWorkspace } from './WorkspaceContext';
+import { useAsk } from './AskContext';
 
 /*
  * The Workspace's left rail, built like the Intelligence Center's chat
@@ -25,7 +26,7 @@ const ROW =
 
 function AddModule() {
   const { dispatch } = useWorkspace();
-  const types = listPanelTypes();
+  const types = listAddablePanelTypes();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={cn(ROW, 'font-medium')}>
@@ -56,6 +57,75 @@ function AddModule() {
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function clock(iso: string): string {
+  const d = new Date(iso);
+  const today = new Date().toDateString() === d.toDateString();
+  return today
+    ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
+const SHOWN_STEPS = 12;
+
+/** The page's goal and what the AI has done on it, newest at the bottom. */
+function GoalAndActivity() {
+  const { active } = useWorkspace();
+  const { busy, live } = useAsk();
+  const [all, setAll] = useState(false);
+  const entries = active.activity ?? [];
+  const shown = all ? entries : entries.slice(-SHOWN_STEPS);
+
+  return (
+    <>
+      {active.goal && (
+        <>
+          <p className={LABEL}>Goal</p>
+          <p className="px-3 text-[0.8125rem] leading-relaxed text-[var(--chat-text)]">{active.goal}</p>
+        </>
+      )}
+      {(entries.length > 0 || busy) && (
+        <section aria-label="What the AI did on this page">
+          <p className={LABEL}>Agent activity</p>
+          {entries.length > shown.length && (
+            <button type="button" onClick={() => setAll(true)} className="px-3 pb-1 text-[0.7rem] text-[var(--chat-faint)] hover:text-[var(--chat-text)]">
+              Show {entries.length - shown.length} earlier
+            </button>
+          )}
+          <ol className="space-y-1 px-3">
+            {shown.map((e, i) =>
+              e.kind === 'request' ? (
+                <li key={i} className="pt-1.5 text-[0.72rem] leading-snug text-[var(--chat-faint)]">
+                  <span className="tabular-nums">{clock(e.at)}</span> &middot; {e.text.length > 70 ? `${e.text.slice(0, 68)}...` : e.text}
+                </li>
+              ) : (
+                <li key={i} className="flex items-start gap-1.5 text-[0.75rem] leading-snug text-[var(--chat-muted)]">
+                  {e.ok ? (
+                    // Done steps in the gains colour (--positive); failed ones in --negative
+                    <Check className="mt-0.5 h-3 w-3 shrink-0 text-positive" />
+                  ) : (
+                    <X className="mt-0.5 h-3 w-3 shrink-0 text-negative" />
+                  )}
+                  <span className="min-w-0">{e.text}</span>
+                </li>
+              ),
+            )}
+            {busy && (
+              <li className="flex items-start gap-1.5 text-[0.75rem] leading-snug text-[var(--chat-text)]">
+                {/* Working indicator in the AI accent, --chat-accent */}
+                <span
+                  className="mt-0.5 h-3 w-3 shrink-0 animate-spin rounded-full border-[1.5px] border-t-transparent"
+                  style={{ borderColor: 'var(--chat-accent)', borderTopColor: 'transparent' }}
+                />
+                <span className="min-w-0">{live ?? 'Thinking'}...</span>
+              </li>
+            )}
+          </ol>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -220,6 +290,7 @@ export function WorkspaceRail({ className }: { className?: string }) {
       aria-label="Workspace modules"
     >
       <AddModule />
+      <GoalAndActivity />
       <OnThisPage />
       <FromScheduledJobs />
     </aside>

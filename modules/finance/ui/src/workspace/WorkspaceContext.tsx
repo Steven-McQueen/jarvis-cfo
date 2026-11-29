@@ -7,9 +7,21 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { z } from 'zod';
-import { applyAction, WorkspaceActionError, WorkspaceSchema, type WorkspaceAction, type WorkspaceSpec } from './spec';
+import {
+  applyAction,
+  MAX_ACTIVITY,
+  MAX_SUGGESTIONS,
+  newId,
+  WorkspaceActionError,
+  WorkspaceSchema,
+  type ActivityEntry,
+  type PageMeta,
+  type Suggestion,
+  type WorkspaceAction,
+  type WorkspaceSpec,
+} from './spec';
 import { getPanelType } from './registry';
-import { fromTemplate } from './templates';
+import { fromGoal, fromTemplate } from './templates';
 
 const STORAGE_KEY = 'alphastream.workspaces.v1';
 const HISTORY_LIMIT = 50;
@@ -43,7 +55,8 @@ type Msg =
   | { kind: 'create'; ws: WorkspaceSpec }
   | { kind: 'switch'; id: string }
   | { kind: 'delete'; id: string }
-  | { kind: 'restore_defaults' };
+  | { kind: 'restore_defaults' }
+  | { kind: 'meta'; id: string; patch: (ws: WorkspaceSpec) => Partial<PageMeta> };
 
 function defaults(): State {
   const workspaces = [fromTemplate('market'), fromTemplate('stock'), fromTemplate('earnings')];
@@ -77,6 +90,11 @@ function replaceActive(state: State, next: WorkspaceSpec): WorkspaceSpec[] {
   return state.workspaces.map((w) => (w.id === next.id ? next : w));
 }
 
+/** Undo and redo change the layout only; the page's goal, activity and suggestions stay current. */
+function keepMeta(snapshot: WorkspaceSpec, current: WorkspaceSpec): WorkspaceSpec {
+  return { ...snapshot, goal: current.goal, activity: current.activity, suggestions: current.suggestions };
+}
+
 function reducer(state: State, msg: Msg): State {
   const active = state.workspaces.find((w) => w.id === state.activeId) ?? state.workspaces[0];
   const hist = state.history[active.id] ?? { past: [], future: [] };
@@ -85,7 +103,8 @@ function reducer(state: State, msg: Msg): State {
     case 'apply':
       return {
         ...state,
-        workspaces: replaceActive(state, msg.next),
+        // Layout changes never carry the page's goal or activity; those only change through 'meta'.
+        workspaces: replaceActive(state, keepMeta(msg.next, active)),
         history: {
           ...state.history,
           [active.id]: { past: [...hist.past, active].slice(-HISTORY_LIMIT), future: [] },
@@ -97,7 +116,7 @@ function reducer(state: State, msg: Msg): State {
       if (!prev) return state;
       return {
         ...state,
-        workspaces: replaceActive(state, prev),
+        workspaces: replaceActive(state, keepMeta(prev, active)),
         history: { ...state.history, [active.id]: { past: hist.past.slice(0, -1), future: [active, ...hist.future] } },
       };
     }
@@ -106,7 +125,7 @@ function reducer(state: State, msg: Msg): State {
       if (!nextWs) return state;
       return {
         ...state,
-        workspaces: replaceActive(state, nextWs),
+        workspaces: replaceActive(state, keepMeta(nextWs, active)),
         history: { ...state.history, [active.id]: { past: [...hist.past, active], future: rest } },
       };
     }
@@ -122,6 +141,11 @@ function reducer(state: State, msg: Msg): State {
     }
     case 'restore_defaults':
       return { ...defaults(), log: state.log };
+    case 'meta':
+      return {
+        ...state,
+        workspaces: state.workspaces.map((w) => (w.id === msg.id ? { ...w, ...msg.patch(w) } : w)),
+      };
   }
 }
 
@@ -183,6 +207,14 @@ interface WorkspaceContextValue {
   /** Remember that the user is working in a panel, so the AI leaves it alone for a moment. */
   noteUserTouch: (panelId: string) => void;
   isInUse: (panelId: string) => boolean;
+  /** Start a new page from a question; the caller then asks the AI to build it. */
+  createFromGoal: (goal: string) => void;
+  /** Give the active page a goal (and a name from it) without touching its layout history. */
+  setGoal: (goal: string) => void;
+  /** Record what the AI did on the active page (not part of undo). */
+  logActivity: (entry: Omit<ActivityEntry, 'at'>, workspaceId?: string) => void;
+  addSuggestion: (s: Omit<Suggestion, 'id'>) => void;
+  dismissSuggestion: (id: string) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -257,7 +289,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const undoAiChanges = useCallback(() => {
     if (aiReview && aiReview.workspaceId === activeRef.current.id) {
-      const restored = { ...aiReview.before, updatedAt: new Date().toISOString() };
+      const restored = { ...keepMeta(aiReview.before, activeRef.current), updatedAt: new Date().toISOString() };
       send({ kind: 'apply', next: restored, entries: [] });
       activeRef.current = restored;
     }
@@ -294,6 +326,34 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       noteUserTouch: (panelId) => {
         touchRef.current = { panelId, at: Date.now() };
       },
+      createFromGoal: (goal) => {
+        const ws = fromGoal(goal);
+        activeRef.current = ws;
+        send({ kind: 'create', ws });
+      },
+      setGoal: (goal) => {
+        const named = fromGoal(goal);
+        send({ kind: 'meta', id: activeRef.current.id, patch: () => ({ goal: named.goal, name: named.name }) });
+        activeRef.current = { ...activeRef.current, goal: named.goal, name: named.name };
+      },
+      logActivity: (entry, workspaceId) =>
+        send({
+          kind: 'meta',
+          id: workspaceId ?? activeRef.current.id,
+          patch: (w) => ({ activity: [...(w.activity ?? []), { ...entry, at: new Date().toISOString() }].slice(-MAX_ACTIVITY) }),
+        }),
+      addSuggestion: (sg) =>
+        send({
+          kind: 'meta',
+          id: activeRef.current.id,
+          patch: (w) => ({ suggestions: [...(w.suggestions ?? []), { ...sg, id: newId('s') }].slice(-MAX_SUGGESTIONS) }),
+        }),
+      dismissSuggestion: (id) =>
+        send({
+          kind: 'meta',
+          id: activeRef.current.id,
+          patch: (w) => ({ suggestions: (w.suggestions ?? []).filter((x) => x.id !== id) }),
+        }),
       isInUse: (panelId) =>
         !!touchRef.current && touchRef.current.panelId === panelId && Date.now() - touchRef.current.at < USER_TOUCH_MS,
     }),

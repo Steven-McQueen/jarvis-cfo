@@ -4,7 +4,7 @@ import { ArrowUp, Square } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ModelSelector } from '@/components/chat/ModelSelector';
 import { COMMAND_HELP, parseCommand } from './commands';
-import { listPanelTypes } from './registry';
+import { listAddablePanelTypes } from './registry';
 import { useWorkspace } from './WorkspaceContext';
 import type { CopilotMode } from './copilot/useCopilot';
 
@@ -30,6 +30,9 @@ interface WorkspaceComposerProps {
   isGenerating: boolean;
   onAsk: (text: string) => void;
   onStop: () => void;
+  placeholder?: string;
+  /** Text to put in the box; a new n puts it there again. */
+  prefill?: { text: string; n: number } | null;
 }
 
 /**
@@ -37,7 +40,17 @@ interface WorkspaceComposerProps {
  * Commands (a ticker, a module name, HELP, UNDO) run at once; anything else
  * is a question or a request for the AI. Press / anywhere to focus it.
  */
-export function WorkspaceComposer({ modelId, onModelChange, mode, onModeChange, isGenerating, onAsk, onStop }: WorkspaceComposerProps) {
+export function WorkspaceComposer({
+  modelId,
+  onModelChange,
+  mode,
+  onModeChange,
+  isGenerating,
+  onAsk,
+  onStop,
+  placeholder,
+  prefill,
+}: WorkspaceComposerProps) {
   const ws = useWorkspace();
   const navigate = useNavigate();
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -60,6 +73,16 @@ export function WorkspaceComposer({ modelId, onModelChange, mode, onModeChange, 
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
+  useEffect(() => {
+    if (!prefill) return;
+    setValue(prefill.text);
+    const el = inputRef.current;
+    if (el) {
+      el.focus();
+      requestAnimationFrame(() => el.setSelectionRange(prefill.text.length, prefill.text.length));
+    }
+  }, [prefill]);
+
   // Feedback fades after a while so the composer stays quiet.
   useEffect(() => {
     if (!feedback) return;
@@ -80,7 +103,7 @@ export function WorkspaceComposer({ modelId, onModelChange, mode, onModeChange, 
     const words = value.trim().split(/\s+/);
     const word = words.length <= 2 ? (words.pop()?.toUpperCase() ?? '') : '';
     if (!word) return [];
-    return listPanelTypes()
+    return listAddablePanelTypes()
       .filter((t) => t.aliases.some((a) => a.startsWith(word)))
       .slice(0, 4)
       .map((t) => ({ alias: t.aliases.find((a) => a.startsWith(word)) ?? t.aliases[0], label: t.label }));
@@ -196,7 +219,7 @@ export function WorkspaceComposer({ modelId, onModelChange, mode, onModeChange, 
             </tbody>
           </table>
           <p className="mt-2 text-xs text-[var(--chat-faint)]">
-            Modules: {listPanelTypes().map((t) => t.aliases[0]).join(', ')}
+            Modules: {listAddablePanelTypes().map((t) => t.aliases[0]).join(', ')}
           </p>
         </div>
       )}
@@ -209,7 +232,7 @@ export function WorkspaceComposer({ modelId, onModelChange, mode, onModeChange, 
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
             rows={1}
-            placeholder="Type a ticker or a module, or ask the AI to build or explain something"
+            placeholder={placeholder ?? 'Type a ticker or a module, or ask the AI to build or explain something'}
             spellCheck={false}
             autoComplete="off"
             aria-label="Workspace command or question"

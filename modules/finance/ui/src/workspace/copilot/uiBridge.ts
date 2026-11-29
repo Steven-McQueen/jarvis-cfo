@@ -32,6 +32,10 @@ function panelIdAt(ws: Workspace, ref: unknown): string | null {
   return byId ? byId.id : null;
 }
 
+function text(v: unknown, max = 80): string | undefined {
+  return typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined;
+}
+
 function run(ws: Workspace, action: WorkspaceAction, label: string): BridgeResult {
   const r = ws.dispatch(action, 'ai');
   return r.ok ? { ok: true, label } : { ok: false, label: `${label} failed: ${r.error}` };
@@ -74,13 +78,67 @@ export function applyUiToolCall(
         {
           type: 'add_panel',
           panelType: 'note',
-          props: { text: String(args.text ?? '').slice(0, 4000) },
+          props: {
+            text: String(args.text ?? '').slice(0, 4000),
+            sources: Array.isArray(args.sources) ? args.sources.map((x) => String(x).slice(0, 80)).slice(0, 8) : undefined,
+          },
           title: typeof args.title === 'string' && args.title.trim() ? args.title.slice(0, 80) : undefined,
           w: typeof args.width === 'string' ? WIDTHS[args.width] : undefined,
           index: Number.isInteger(position) && position >= 1 ? position - 1 : undefined,
         },
-        `Added a note${typeof args.title === 'string' && args.title ? `: ${args.title}` : ''}`,
+        `Wrote a section${typeof args.title === 'string' && args.title ? `: ${args.title}` : ''}`,
       );
+    }
+    case 'ui_add_chart': {
+      const position = Number(args.position);
+      const symbols = Array.isArray(args.symbols) ? args.symbols.map((x) => String(x).toUpperCase()) : [String(args.symbols ?? '').toUpperCase()];
+      return run(
+        ws,
+        {
+          type: 'add_panel',
+          panelType: 'chart',
+          props: {
+            kind: args.kind,
+            symbols,
+            range: typeof args.range === 'string' ? args.range : undefined,
+            metric: typeof args.metric === 'string' ? args.metric : undefined,
+            period: typeof args.period === 'string' ? args.period : undefined,
+            caption: typeof args.caption === 'string' ? args.caption.slice(0, 300) : undefined,
+          },
+          title: text(args.title),
+          w: typeof args.width === 'string' ? WIDTHS[args.width] : undefined,
+          index: Number.isInteger(position) && position >= 1 ? position - 1 : undefined,
+        },
+        `Made a chart: ${text(args.title) ?? symbols.join(', ')}`,
+      );
+    }
+    case 'ui_add_table':
+    case 'ui_add_metrics': {
+      const position = Number(args.position);
+      const isTable = name === 'ui_add_table';
+      const caption = typeof args.caption === 'string' ? args.caption.slice(0, 300) : undefined;
+      const props = isTable
+        ? { symbols: Array.isArray(args.symbols) ? args.symbols.map((x) => String(x).toUpperCase()) : [], fields: args.fields, caption }
+        : { symbol: String(args.symbol ?? '').toUpperCase(), fields: args.fields, caption };
+      return run(
+        ws,
+        {
+          type: 'add_panel',
+          panelType: isTable ? 'table' : 'metrics',
+          props,
+          title: text(args.title),
+          w: typeof args.width === 'string' ? WIDTHS[args.width] : undefined,
+          index: Number.isInteger(position) && position >= 1 ? position - 1 : undefined,
+        },
+        `Made ${isTable ? 'a table' : 'key numbers'}: ${text(args.title) ?? ''}`.trim(),
+      );
+    }
+    case 'ui_suggest_next': {
+      const label = text(args.label, 120);
+      const request = text(args.request, 500);
+      if (!label || !request) return { ok: false, label: 'Skipped an empty suggestion' };
+      ws.addSuggestion({ label, request });
+      return { ok: true, label: `Suggested: ${label}` };
     }
     case 'ui_open_workspace': {
       const target = ws.workspaces.find((w) => w.name.toLowerCase() === String(args.name ?? '').toLowerCase());
