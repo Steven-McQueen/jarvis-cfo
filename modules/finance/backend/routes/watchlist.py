@@ -115,6 +115,10 @@ def _fetch_metrics_for_ticker(ticker: str) -> dict:
                     change_1d = q.get("changesPercentage")
                     volume = q.get("volume") or volume
                     market_cap = q.get("marketCap") or market_cap
+                    # Re-derive P/E from the live price when a stored EPS exists.
+                    eps = stock.get("eps") if stock else None
+                    if stale and eps and eps > 0:
+                        pe_ratio = price / eps
         except Exception as e:
             print(f"[WATCHLIST] quote fallback error for {ticker}: {e}")
 
