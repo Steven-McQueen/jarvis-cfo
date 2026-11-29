@@ -199,7 +199,7 @@ function StockSearch() {
           onChange={(e) => handleSearch(e.target.value)}
           onFocus={() => results.length > 0 && setShowDropdown(true)}
           placeholder="Search for stocks, crypto, and more..."
-          className="h-7 w-56 rounded-full border border-secondary bg-muted/80 pl-8 pr-3 text-xs text-foreground placeholder:text-dim focus:outline-none focus:border-secondary transition-colors"
+          className="h-7 w-40 xl:w-56 rounded-full border border-secondary bg-muted/80 pl-8 pr-3 text-xs text-foreground placeholder:text-dim focus:outline-none focus:border-secondary transition-colors"
         />
       </div>
 
@@ -303,7 +303,8 @@ export function SecondaryNav() {
               to={tab.path}
               data-active={active}
               className={cn(
-                'relative flex items-center h-full px-3 text-[13px] font-normal transition-colors',
+                // Tighter tab padding below xl so all ten tabs fit next to the search box
+                'relative flex items-center h-full px-2 xl:px-3 text-[13px] font-normal whitespace-nowrap transition-colors',
                 active ? 'text-foreground' : 'text-dim hover:text-soft'
               )}
             >
