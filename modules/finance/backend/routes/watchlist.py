@@ -113,17 +113,17 @@ def _fetch_metrics_for_ticker(ticker: str) -> dict:
                 if q.get("price"):
                     stored_price = price
                     price = q.get("price")
-                    # A stale row's P/E was computed at the old price; earnings are
-                    # unchanged, so rescale it to the live price.
-                    if stale and pe_ratio and stored_price:
-                        pe_ratio = pe_ratio * price / stored_price
                     change_1d = q.get("changesPercentage")
                     volume = q.get("volume") or volume
                     market_cap = q.get("marketCap") or market_cap
-                    # Re-derive P/E from the live price when a stored EPS exists.
+                    # A stale row's P/E was computed at the old price. Re-derive it
+                    # from the stored EPS when there is one; otherwise earnings are
+                    # unchanged, so rescale the stored P/E to the live price.
                     eps = stock.get("eps") if stock else None
                     if stale and eps and eps > 0:
                         pe_ratio = price / eps
+                    elif stale and pe_ratio and stored_price:
+                        pe_ratio = pe_ratio * price / stored_price
         except Exception as e:
             print(f"[WATCHLIST] quote fallback error for {ticker}: {e}")
 
