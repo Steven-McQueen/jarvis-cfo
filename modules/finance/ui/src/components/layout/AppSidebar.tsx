@@ -11,6 +11,7 @@ import {
   Settings,
   Sun,
   Moon,
+  BookOpen,
 } from 'lucide-react';
 import { useWatchlist } from '@/contexts/WatchlistContext';
 import { useMarket } from '@/contexts/MarketContext';
@@ -212,6 +213,14 @@ export function AppSidebar() {
           <Settings className="h-4 w-4" />
           <span>Settings</span>
             </Link>
+
+        <Link
+          to="/welcome"
+          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-all duration-100 hover:bg-muted hover:text-sidebar-foreground"
+        >
+          <BookOpen className="h-4 w-4" />
+          <span>How it works</span>
+        </Link>
 
         <button
           type="button"
