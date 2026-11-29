@@ -35,6 +35,10 @@ git clone https://github.com/Steven-McQueen/jarvis-cfo
 powershell -ExecutionPolicy Bypass -File scripts\install-host.ps1
 ```
 
+## Sharing a database with someone else
+
+Inside AlphaStream Intelligence there is no finance login. Each installation acts as its own user, with an id kept in `finance-local-user` next to `credentials.toml` (`~/.openjarvis`), so two people who point their finance backends at the same database each keep their own watchlist and chats. Set `JARVIS_CFO_LOCAL_USER_ID` to use a specific id, for example an old account's. The standalone AlphaStream app keeps its Supabase sign-in, where each account has its own watchlist.
+
 ## Ports
 
 | Service | Port |

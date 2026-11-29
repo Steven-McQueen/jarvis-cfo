@@ -199,7 +199,7 @@ function StockSearch() {
           onChange={(e) => handleSearch(e.target.value)}
           onFocus={() => results.length > 0 && setShowDropdown(true)}
           placeholder="Search for stocks, crypto, and more..."
-          className="h-7 w-56 rounded-full border border-secondary bg-muted/80 pl-8 pr-3 text-xs text-foreground placeholder:text-dim focus:outline-none focus:border-secondary transition-colors"
+          className="h-7 w-40 2xl:w-56 rounded-full border border-secondary bg-muted/80 pl-8 pr-3 text-xs text-foreground placeholder:text-dim focus:outline-none focus:border-secondary transition-colors"
         />
       </div>
 
@@ -292,9 +292,9 @@ export function SecondaryNav() {
   }, [currentPath]);
 
   return (
-    <nav className="flex items-center justify-between h-9 px-5 border-b border-border bg-background">
+    <nav className="flex items-center justify-between gap-4 h-9 px-5 border-b border-border bg-background">
       {/* Tab Links */}
-      <div ref={tabsRef} className="relative flex items-center gap-0 h-full">
+      <div ref={tabsRef} className="relative flex items-center gap-0 h-full min-w-0 overflow-x-auto overflow-y-hidden scrollbar-none">
         {NAV_TABS.map((tab) => {
           const active = isActive(tab.path);
           return (
@@ -303,7 +303,8 @@ export function SecondaryNav() {
               to={tab.path}
               data-active={active}
               className={cn(
-                'relative flex items-center h-full px-3 text-[13px] font-normal transition-colors',
+                // Tighter tab padding below 2xl so all ten tabs fit next to the search box
+                'relative flex items-center h-full px-2 2xl:px-3 text-[13px] font-normal whitespace-nowrap transition-colors',
                 active ? 'text-foreground' : 'text-dim hover:text-soft'
               )}
             >
@@ -323,10 +324,11 @@ export function SecondaryNav() {
       </div>
 
       {/* Right side: Sentiment + Search + Market Status */}
-      <div className="flex items-center gap-4">
-        <SentimentIndicator />
+      <div className="flex items-center gap-4 shrink-0">
+        {/* Narrow windows keep the tabs and search; these come back when there is room */}
+        <div className="hidden 2xl:flex"><SentimentIndicator /></div>
         <StockSearch />
-        <MarketStatusBadge />
+        <div className="hidden 2xl:flex"><MarketStatusBadge /></div>
       </div>
     </nav>
   );
