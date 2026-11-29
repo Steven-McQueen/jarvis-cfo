@@ -541,6 +541,14 @@ def create_app(
         except Exception as exc:
             logger.debug("Webhook routes init skipped: %s", exc)
 
+    # Jarvis CFO: in-app update check (GET /v1/app-update, POST /v1/app-update/apply).
+    try:
+        from openjarvis.server.app_update import create_app_update_router
+
+        app.include_router(create_app_update_router())
+    except Exception as exc:
+        logger.warning("App update routes not mounted: %s", exc)
+
     # Jarvis CFO: AlphaStream finance app at /finance, its API at /finance-api.
     # Registered before the SPA catch-all below so those paths are not swallowed.
     try:

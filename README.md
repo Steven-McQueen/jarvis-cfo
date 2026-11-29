@@ -2,7 +2,7 @@
 
 One local AI workspace and AI CFO, built on OpenJarvis (Apache-2.0, Stanford SAIL) as the assistant and app shell, with Finance as the first module, with Banking and Accounting to follow. The AI runs on your own computer; cloud models and cloud data sources are opt-in.
 
-Architecture proposal: see `docs/ARCHITECTURE.md`.
+Architecture proposal: see `docs/ARCHITECTURE.md`. Install and update on Windows: see `docs/INSTALL.md`.
 
 ## Layout
 

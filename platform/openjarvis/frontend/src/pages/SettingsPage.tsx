@@ -36,6 +36,7 @@ import {
   type InferenceSource,
   type MemoryStats,
 } from '../lib/api';
+import { AppUpdate } from '../components/AppUpdate'; // Jarvis CFO: in-app update
 import { isAutoUpdateDisabled, setAutoUpdateDisabled } from '../components/Desktop/UpdateChecker';
 
 const CLOUD_KEY_STATUS_CHANGED = 'openjarvis-cloud-key-status-changed';
@@ -1004,6 +1005,7 @@ export function SettingsPage() {
               <p className="mb-2">
                 <span className="font-semibold" style={{ color: 'var(--color-text)' }}>AlphaStream Intelligence</span> — your local AI CFO.
               </p>
+              <AppUpdate />
               {/* Jarvis CFO: keep the upstream attribution (Apache-2.0) */}
               <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
                 Built on OpenJarvis (Apache-2.0), part of Intelligence Per Watt, a research initiative at Stanford SAIL.

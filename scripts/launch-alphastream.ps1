@@ -1,6 +1,7 @@
 # Opens AlphaStream Intelligence: starts the finance backend and the app server
 # if they are not running yet, then opens the app in its own window.
 # Used by the desktop shortcut that install-shortcuts.ps1 creates.
+param([switch]$NoWindow)   # start the servers only (used at login)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $oj = Join-Path $root "platform\openjarvis"
@@ -27,6 +28,8 @@ if (-not (Test-Port 8000)) {
         Start-Sleep -Seconds 2
     }
 }
+
+if ($NoWindow) { exit 0 }
 
 $browsers = @(
     "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
