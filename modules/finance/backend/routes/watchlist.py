@@ -2,13 +2,47 @@
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from fastapi import APIRouter, HTTPException
+import asyncio
+from typing import List
 
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+
+from database import watchlist_store
 from database.db_manager import db
+from middleware.supabase_auth import get_current_user_id
 from services.fmp_client import fmp_client
 from services.price_history_importer import compute_return_from_eod
 
 router = APIRouter(prefix="/api/watchlist")
+
+
+class WatchlistBody(BaseModel):
+    tickers: List[str]
+
+
+def _require_store() -> None:
+    if not watchlist_store.is_db_available() or not watchlist_store.ensure_schema():
+        raise HTTPException(status_code=503, detail="Watchlist storage is not available (no database)")
+
+
+@router.get("")
+async def get_saved_watchlist(user_id: str = Depends(get_current_user_id)):
+    """The signed-in user's saved watchlist.
+
+    ``saved`` is false when they have never saved one (the UI then seeds it).
+    """
+    _require_store()
+    tickers = await asyncio.to_thread(watchlist_store.get_tickers, user_id)
+    return {"saved": tickers is not None, "tickers": tickers or []}
+
+
+@router.put("")
+async def put_saved_watchlist(body: WatchlistBody, user_id: str = Depends(get_current_user_id)):
+    """Replace the signed-in user's watchlist with the given ordered tickers."""
+    _require_store()
+    tickers = await asyncio.to_thread(watchlist_store.save_tickers, user_id, body.tickers)
+    return {"saved": True, "tickers": tickers}
 
 # In-memory cache for watchlist metrics (TTL 5 min)
 _metrics_cache: dict = {}
