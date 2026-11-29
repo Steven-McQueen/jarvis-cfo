@@ -96,3 +96,25 @@ def mtime() -> float:
         return p.stat().st_mtime if p else 0.0
     except OSError:
         return 0.0
+
+
+def cloud_key(name: str) -> str:
+    """A cloud-model key saved in Jarvis Settings (Cloud Models), read fresh on every call.
+
+    Settings writes these to cloud-keys.env next to credentials.toml. The process
+    environment (or backend/.env) is the fallback, so a key saved while the
+    backend is running works without a restart.
+    """
+    file = _home_dir() / "cloud-keys.env"
+    try:
+        for raw in file.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            value = value.strip().strip("\"'")
+            if key.strip() == name and value:
+                return value
+    except OSError:
+        pass
+    return os.environ.get(name, "")
