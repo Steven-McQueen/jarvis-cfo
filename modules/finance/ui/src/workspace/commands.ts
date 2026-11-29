@@ -27,7 +27,7 @@ export type CommandResult =
   | { kind: 'restore_defaults'; message: string }
   | { kind: 'navigate'; path: string; message: string }
   | { kind: 'help' }
-  | { kind: 'error'; message: string };
+  | { kind: 'error'; message: string; /** Not command-shaped: probably a question for the copilot. */ plainLanguage?: boolean };
 
 const PAGES: Record<string, string> = {
   OVERVIEW: '/',
@@ -173,6 +173,8 @@ export function parseCommand(input: string, ws: WorkspaceSpec, all: WorkspaceSpe
 
   return {
     kind: 'error',
-    message: `"${text}" is not a command. Type HELP for the list. Plain-language requests to the AI come in the next stage.`,
+    message: `"${text}" is not a command. Type HELP for the list.`,
+    // Three or more words, or a question mark, reads as a sentence rather than a typo.
+    plainLanguage: words.length >= 3 || text.includes('?'),
   };
 }

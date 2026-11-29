@@ -5,7 +5,7 @@
  * Saved in this browser's localStorage for now. The spec format is the same
  * one the backend will store once workspaces move server side.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { z } from 'zod';
 import { applyAction, WorkspaceActionError, WorkspaceSchema, type WorkspaceAction, type WorkspaceSpec } from './spec';
 import { getPanelType } from './registry';
@@ -130,6 +130,23 @@ export interface DispatchResult {
   error?: string;
 }
 
+/** A panel the AI is pointing at, with its note. */
+export interface Highlight {
+  panelId: string;
+  note: string;
+}
+
+/** AI changes since the user last chose Keep or Undo. */
+export interface AiReview {
+  workspaceId: string;
+  before: WorkspaceSpec;
+  panelIds: string[];
+  count: number;
+}
+
+/** How long a panel counts as "in use" after the user touched it. */
+const USER_TOUCH_MS = 5000;
+
 interface WorkspaceContextValue {
   workspaces: WorkspaceSpec[];
   active: WorkspaceSpec;
@@ -144,6 +161,16 @@ interface WorkspaceContextValue {
   switchWorkspace: (id: string) => void;
   deleteWorkspace: (id: string) => void;
   restoreDefaults: () => void;
+  /** Latest workspace, also between renders (the AI applies several actions in a row). */
+  getActive: () => WorkspaceSpec;
+  highlight: Highlight | null;
+  setHighlight: (h: Highlight | null) => void;
+  aiReview: AiReview | null;
+  keepAiChanges: () => void;
+  undoAiChanges: () => void;
+  /** Remember that the user is working in a panel, so the AI leaves it alone for a moment. */
+  noteUserTouch: (panelId: string) => void;
+  isInUse: (panelId: string) => boolean;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -152,6 +179,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [state, send] = useReducer(reducer, undefined, load);
   const active = state.workspaces.find((w) => w.id === state.activeId) ?? state.workspaces[0];
   const hist = state.history[active.id];
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const touchRef = useRef<{ panelId: string; at: number } | null>(null);
+  const [highlight, setHighlight] = useState<Highlight | null>(null);
+  const [aiReview, setAiReview] = useState<AiReview | null>(null);
+
+  // A review belongs to one workspace; switching away keeps the changes.
+  useEffect(() => {
+    if (aiReview && aiReview.workspaceId !== active.id) setAiReview(null);
+    if (highlight && !active.panels.some((p) => p.id === highlight.panelId)) setHighlight(null);
+  }, [active, aiReview, highlight]);
 
   useEffect(() => {
     try {
@@ -168,19 +206,43 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     (action: WorkspaceAction | WorkspaceAction[], source: ActionSource = 'user'): DispatchResult => {
       const actions = Array.isArray(action) ? action : [action];
       if (!actions.length) return { ok: true };
+      const current = activeRef.current;
       try {
-        let next = active;
+        let next = current;
         for (const a of actions) next = applyAction(next, a, getPanelType);
-        const entries = actions.map((a) => ({ at: next.updatedAt, source, workspaceId: active.id, action: a }));
+        const entries = actions.map((a) => ({ at: next.updatedAt, source, workspaceId: current.id, action: a }));
         send({ kind: 'apply', next, entries });
+        activeRef.current = next;
+        if (source === 'ai') {
+          const before = new Set(current.panels.map((p) => p.id));
+          const touched = next.panels
+            .filter((p) => !before.has(p.id))
+            .map((p) => p.id)
+            .concat(actions.flatMap((a) => ('panelId' in a ? [a.panelId] : [])));
+          setAiReview((r) =>
+            r && r.workspaceId === current.id
+              ? { ...r, panelIds: [...new Set([...r.panelIds, ...touched])], count: r.count + actions.length }
+              : { workspaceId: current.id, before: current, panelIds: touched, count: actions.length },
+          );
+        }
         return { ok: true };
       } catch (e) {
         if (e instanceof WorkspaceActionError) return { ok: false, error: e.message };
         throw e;
       }
     },
-    [active],
+    [],
   );
+
+  const undoAiChanges = useCallback(() => {
+    if (aiReview && aiReview.workspaceId === activeRef.current.id) {
+      const restored = { ...aiReview.before, updatedAt: new Date().toISOString() };
+      send({ kind: 'apply', next: restored, entries: [] });
+      activeRef.current = restored;
+    }
+    setAiReview(null);
+    setHighlight(null);
+  }, [aiReview]);
 
   const value = useMemo<WorkspaceContextValue>(
     () => ({
@@ -196,8 +258,19 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       switchWorkspace: (id) => send({ kind: 'switch', id }),
       deleteWorkspace: (id) => send({ kind: 'delete', id }),
       restoreDefaults: () => send({ kind: 'restore_defaults' }),
+      getActive: () => activeRef.current,
+      highlight,
+      setHighlight,
+      aiReview,
+      keepAiChanges: () => setAiReview(null),
+      undoAiChanges,
+      noteUserTouch: (panelId) => {
+        touchRef.current = { panelId, at: Date.now() };
+      },
+      isInUse: (panelId) =>
+        !!touchRef.current && touchRef.current.panelId === panelId && Date.now() - touchRef.current.at < USER_TOUCH_MS,
     }),
-    [state.workspaces, state.log, active, hist, dispatch],
+    [state.workspaces, state.log, active, hist, dispatch, highlight, aiReview, undoAiChanges],
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

@@ -15,7 +15,7 @@ interface Feedback {
  * Terminal-style command line. Press / anywhere on the workspace to focus it.
  * Up and down arrows walk through earlier commands.
  */
-export function CommandBar() {
+export function CommandBar({ onAsk }: { onAsk?: (text: string) => void }) {
   const ws = useWorkspace();
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -93,6 +93,12 @@ export function CommandBar() {
         navigate(result.path);
         break;
       case 'error':
+        // Plain language goes to the copilot; command mistakes stay here to be fixed.
+        if (result.plainLanguage && onAsk) {
+          onAsk(input);
+          setFeedback({ ok: true, text: 'Sent to the copilot.' });
+          break;
+        }
         setFeedback({ ok: false, text: result.message });
         return; // keep the text so it can be fixed
     }
@@ -140,7 +146,7 @@ export function CommandBar() {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Type a ticker (AAPL), a panel (HEATMAP) or HELP. Press / to focus."
+          placeholder={onAsk ? "A ticker (AAPL), a panel (HEATMAP), HELP, or ask the copilot anything. Press / to focus." : "Type a ticker (AAPL), a panel (HEATMAP) or HELP. Press / to focus."}
           spellCheck={false}
           autoComplete="off"
           aria-label="Command bar"

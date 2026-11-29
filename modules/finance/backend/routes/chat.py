@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
@@ -27,6 +27,9 @@ class ChatRequest(BaseModel):
     chatMode: Optional[str] = None
     model_id: Optional[str] = None
     agent: Optional[str] = None
+    # Workspace copilot: what is on screen, and how much the AI may do with it.
+    screen: Optional[Dict[str, Any]] = None
+    copilotMode: Optional[Literal["ask", "guide", "build"]] = None
 
 
 @router.post("/chat")
@@ -40,6 +43,8 @@ async def chat_endpoint(body: ChatRequest):
             chat_mode=body.chatMode,
             model_id=body.model_id,
             agent_slug=body.agent,
+            screen=body.screen,
+            copilot_mode=body.copilotMode,
         ):
             yield event
 

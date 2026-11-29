@@ -1,4 +1,4 @@
-import { Component, type DragEvent, type ErrorInfo, type ReactNode } from 'react';
+import { Component, useEffect, useRef, type DragEvent, type ErrorInfo, type ReactNode } from 'react';
 import { GripVertical, MoreHorizontal, X } from 'lucide-react';
 import {
   DropdownMenu,
@@ -51,23 +51,39 @@ interface PanelFrameProps {
 }
 
 export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart, onDragOver, onDrop, onDragEnd }: PanelFrameProps) {
-  const { active, dispatch } = useWorkspace();
+  const { active, dispatch, highlight, setHighlight, aiReview, noteUserTouch } = useWorkspace();
   const type = getPanelType(panel.type);
+  const ref = useRef<HTMLElement>(null);
+  const isHighlighted = highlight?.panelId === panel.id;
+
+  // Bring the panel the AI points at into view.
+  useEffect(() => {
+    if (isHighlighted) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [isHighlighted, highlight]);
+
   if (!type) return null;
 
   const pinned = typeof panel.props.symbol === 'string' ? (panel.props.symbol as string) : null;
   const symbol = type.usesSymbol ? pinned ?? active.focusSymbol : null;
   const title = panel.title ?? type.label;
   const { Component: Body } = type;
+  const highlighted = isHighlighted;
+  const aiChanged = !!aiReview?.panelIds.includes(panel.id);
 
   return (
     <section
+      ref={ref}
       data-panel-id={panel.id}
       onDragOver={(e) => onDragOver(e, index)}
       onDrop={(e) => onDrop(e, index)}
+      onPointerDown={() => noteUserTouch(panel.id)}
+      onWheel={() => noteUserTouch(panel.id)}
       style={{
         gridColumn: stacked ? 'span 12' : `span ${panel.w}`,
         height: panel.h * ROW_UNIT,
+        // The copilot's accent (--chat-accent in index.css) marks what the AI points at or changed.
+        outline: highlighted || aiChanged ? `2px ${highlighted ? 'solid' : 'dashed'} var(--chat-accent)` : undefined,
+        outlineOffset: highlighted || aiChanged ? 2 : undefined,
       }}
       className={cn(
         // Surfaces: --card, --border and --ring tokens from index.css
@@ -86,11 +102,18 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
           <GripVertical className="h-4 w-4" />
         </span>
         <span className="font-mono text-[11px] text-muted-foreground">{index + 1}</span>
-        <h2 className="truncate text-sm font-medium text-foreground">{title}</h2>
+        <h2 className="min-w-0 truncate text-sm font-medium text-foreground">{title}</h2>
+        {aiChanged && (
+          <span className="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide" style={{ color: 'var(--chat-accent)' }}>
+            AI
+          </span>
+        )}
         {symbol && !panel.title && (
-          <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-secondary-foreground">
+          <span
+            title={pinned ? `Pinned to ${symbol}` : `Follows the focus ticker (${symbol})`}
+            className="shrink-0 whitespace-nowrap rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-secondary-foreground"
+          >
             {symbol}
-            {!pinned && ' (focus)'}
           </span>
         )}
         <div className="ml-auto flex items-center">
@@ -172,6 +195,20 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
           </button>
         </div>
       </header>
+      {highlighted && highlight?.note && (
+        <div className="flex items-start gap-2 border-b border-border bg-muted px-3 py-2 text-xs text-foreground">
+          <span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{ background: 'var(--chat-accent)' }} />
+          <p className="flex-1">{highlight.note}</p>
+          <button
+            type="button"
+            onClick={() => setHighlight(null)}
+            className="text-muted-foreground hover:text-foreground"
+            aria-label="Dismiss note"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
       <div className="min-h-0 flex-1 overflow-auto">
         <PanelErrorBoundary key={`${panel.type}:${symbol ?? ''}`}>
           <Body props={panel.props} focusSymbol={active.focusSymbol} />

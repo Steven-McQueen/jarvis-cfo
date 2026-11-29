@@ -292,6 +292,14 @@ _SPECS: List[ToolSpec] = [
 _REGISTRY: Dict[str, ToolSpec] = {spec.name: spec for spec in _SPECS}
 
 
+def register(specs: Iterable[ToolSpec]) -> None:
+    """Add tools defined elsewhere (for example the workspace UI tools)."""
+    for spec in specs:
+        if spec.name not in _REGISTRY:
+            _SPECS.append(spec)
+        _REGISTRY[spec.name] = spec
+
+
 def get_specs(names: Optional[Iterable[str]] = None) -> List[ToolSpec]:
     """All tool specs, or just the named subset (preserving registry order)."""
     if names is None:
