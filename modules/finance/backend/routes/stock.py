@@ -8,6 +8,7 @@ from database.db_manager import db
 from dto.stock import stock_to_detail
 from services.fmp_client import fmp_client
 from services.refresh_scheduler import is_market_hours
+from services.stock_enrichment import enrich_detail
 from services.universe_importer import fetch_and_cache_single_stock
 
 router = APIRouter(prefix="/api/stock")
@@ -42,7 +43,12 @@ def get_stock(ticker: str, fresh: bool = False):
         except Exception:
             pass
 
-        return stock_to_detail(stock, age_seconds)
+        detail = stock_to_detail(stock, age_seconds)
+        try:
+            enrich_detail(detail)
+        except Exception as e:
+            print(f"[STOCK] Enrichment failed for {symbol}: {e}")
+        return detail
     except HTTPException:
         raise
     except Exception as e:
