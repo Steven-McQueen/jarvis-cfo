@@ -3,7 +3,7 @@ import { ArrowUp, Check, GripHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
 import { AnalystConsensus, EarningsComparison, FinancialReports } from './ReportPanels';
-import { CandleChart } from './CandleChart';
+import { PerformanceChart } from './PerformanceChart';
 import { CompareTable } from './CompareTable';
 import { NewsCard } from './NewsCard';
 import { AMD_CANDLES, NVDA_CANDLES, RANGES, stats } from './sampleData';
@@ -112,10 +112,10 @@ export function CopilotDemo({ active }: { active: boolean }) {
                   </Block>
 
                   <Block i={2}>
-                    <Frame title="NVDA price" source="price feed" delay={0}>
-                      <CandleChart range={range} onRange={(i) => setRangeIdx(i)} built={built} />
+                    <Frame title="NVDA vs AMD" source="price feed" delay={0}>
+                      <PerformanceChart range={range} onRange={(i) => setRangeIdx(i)} built={built} />
                     </Frame>
-                    <p className="mt-2 text-[11px] text-dim">Figure 1. Daily candles with a 50-day weighted moving average. Hover for any day.</p>
+                    <p className="mt-2 text-[11px] text-dim">Figure 1. Both stocks rebased to 0% at the start of the range. Hover for any day.</p>
                   </Block>
 
                   <Block i={3}>
