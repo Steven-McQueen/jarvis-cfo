@@ -199,7 +199,7 @@ function StockSearch() {
           onChange={(e) => handleSearch(e.target.value)}
           onFocus={() => results.length > 0 && setShowDropdown(true)}
           placeholder="Search for stocks, crypto, and more..."
-          className="h-7 w-40 xl:w-56 rounded-full border border-secondary bg-muted/80 pl-8 pr-3 text-xs text-foreground placeholder:text-dim focus:outline-none focus:border-secondary transition-colors"
+          className="h-7 w-40 2xl:w-56 rounded-full border border-secondary bg-muted/80 pl-8 pr-3 text-xs text-foreground placeholder:text-dim focus:outline-none focus:border-secondary transition-colors"
         />
       </div>
 
@@ -303,8 +303,8 @@ export function SecondaryNav() {
               to={tab.path}
               data-active={active}
               className={cn(
-                // Tighter tab padding below xl so all ten tabs fit next to the search box
-                'relative flex items-center h-full px-2 xl:px-3 text-[13px] font-normal whitespace-nowrap transition-colors',
+                // Tighter tab padding below 2xl so all ten tabs fit next to the search box
+                'relative flex items-center h-full px-2 2xl:px-3 text-[13px] font-normal whitespace-nowrap transition-colors',
                 active ? 'text-foreground' : 'text-dim hover:text-soft'
               )}
             >
@@ -326,7 +326,7 @@ export function SecondaryNav() {
       {/* Right side: Sentiment + Search + Market Status */}
       <div className="flex items-center gap-4 shrink-0">
         {/* Narrow windows keep the tabs and search; these come back when there is room */}
-        <div className="hidden xl:flex"><SentimentIndicator /></div>
+        <div className="hidden 2xl:flex"><SentimentIndicator /></div>
         <StockSearch />
         <div className="hidden 2xl:flex"><MarketStatusBadge /></div>
       </div>

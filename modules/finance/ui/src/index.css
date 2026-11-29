@@ -185,13 +185,6 @@
     @apply border-border;
   }
 
-  /* Density: compact. Used when the finance app is shown inside
-     AlphaStream Intelligence (set in main.tsx). Every rem-based size
-     (Tailwind spacing and text) scales down with the root font size. */
-  html.density-compact {
-    font-size: 87.5%;
-  }
-
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;

@@ -5,6 +5,10 @@ import { useEffect, useState } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { getBase } from '../lib/api';
 
+// Jarvis CFO: the finance app is laid out for wide screens, so it is shown
+// scaled down, the same as browser zoom at this factor (0.65 = 65%).
+const FINANCE_SCALE = 0.65;
+
 export function FinancePage() {
   const src = `${getBase()}/finance-app/`;
   const [status, setStatus] = useState<'checking' | 'ok' | 'down'>('checking');
@@ -44,13 +48,21 @@ export function FinancePage() {
           <Loader2 size={12} className="animate-spin" /> Connecting to Finance
         </div>
       )}
-      <iframe
-        key={reloadKey}
-        title="Finance"
-        src={src}
-        className="flex-1 w-full border-0"
-        allow="clipboard-read; clipboard-write; fullscreen"
-      />
+      <div className="relative flex-1 min-h-0 overflow-hidden">
+        <iframe
+          key={reloadKey}
+          title="Finance"
+          src={src}
+          className="absolute top-0 left-0 border-0"
+          style={{
+            width: `${100 / FINANCE_SCALE}%`,
+            height: `${100 / FINANCE_SCALE}%`,
+            transform: `scale(${FINANCE_SCALE})`,
+            transformOrigin: '0 0',
+          }}
+          allow="clipboard-read; clipboard-write; fullscreen"
+        />
+      </div>
     </div>
   );
 }
