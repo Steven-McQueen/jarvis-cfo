@@ -12,7 +12,7 @@ interface WatchlistContextType {
 const WatchlistContext = createContext<WatchlistContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'watchlist';
-const DEFAULT_WATCHLIST = ['ASML', 'NVDA', 'MSFT', 'AMZN'];
+const DEFAULT_WATCHLIST: string[] = [];
 
 function readLocal(): string[] | null {
   try {
