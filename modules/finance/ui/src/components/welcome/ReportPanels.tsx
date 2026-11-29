@@ -82,3 +82,30 @@ export function FinancialReports() {
     </div>
   );
 }
+
+const CONSENSUS = [
+  { t: 'NVDA', buy: 88, hold: 10, sell: 2, target: '+14%' },
+  { t: 'AMD', buy: 71, hold: 25, sell: 4, target: '+9%' },
+];
+
+/** Analyst consensus: share of Buy, Hold and Sell ratings, and implied move to the mean target. */
+export function AnalystConsensus() {
+  return (
+    <div className="space-y-4 px-4 pb-4 pt-3">
+      {CONSENSUS.map((c, i) => (
+        <div key={c.t}>
+          <div className="mb-1.5 flex items-center justify-between text-xs">
+            <span className="font-semibold text-foreground">{c.t}</span>
+            <span className="text-muted-foreground">Mean target <span className="font-semibold tabular-nums text-foreground">{c.target}</span></span>
+          </div>
+          <div className="flex h-2 overflow-hidden rounded-full bg-muted">
+            {[[c.buy, 'hsl(var(--positive))'], [c.hold, 'hsl(var(--warning))'], [c.sell, 'hsl(var(--negative))']].map(([w, col], k) => (
+              <div key={k} className="as-grow h-full" style={{ width: `${w}%`, background: col as string, ['--delay' as string]: `${0.3 + i * 0.15 + k * 0.1}s` }} />
+            ))}
+          </div>
+          <div className="mt-1.5 flex gap-4 text-[11px] text-dim tabular-nums"><span>Buy {c.buy}%</span><span>Hold {c.hold}%</span><span>Sell {c.sell}%</span></div>
+        </div>
+      ))}
+    </div>
+  );
+}

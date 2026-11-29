@@ -53,3 +53,6 @@
 .as-tilt { transform: perspective(1100px) rotateY(-11deg) rotateX(5deg); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
 .as-ghost { -webkit-text-stroke: 1px hsl(var(--foreground) / 0.07); color: transparent; }
 @media (prefers-reduced-motion: reduce) { .as-tilt { transition: none; } }
+@keyframes as-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.as-grow { transform-origin: left; transform: scaleX(0); animation: as-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards; }
+@media (prefers-reduced-motion: reduce) { .as-grow { animation-duration: 0.01s; } }
