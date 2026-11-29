@@ -117,6 +117,22 @@ def _h_executives(symbol: str) -> Any:
     return {"symbol": symbol.upper(), "executives": fmp_client.get_key_executives(symbol.upper())}
 
 
+def _h_price_move(symbol: str, threshold_pct: float = 5.0) -> Any:
+    """Cheap yes/no check for scheduled jobs: did the stock move at least this much today?"""
+    quote = fmp_client.get_quote(symbol.upper())
+    if not quote:
+        return {"symbol": symbol.upper(), "error": "no quote found"}
+    change = quote.get("changesPercentage")
+    limit = abs(float(threshold_pct or 5.0))
+    return {
+        "symbol": symbol.upper(),
+        "price": quote.get("price"),
+        "change_percent_today": change,
+        "threshold_percent": limit,
+        "triggered": change is not None and abs(change) >= limit,
+    }
+
+
 # --------------------------------------------------------------------------- #
 # Registry
 # --------------------------------------------------------------------------- #
@@ -286,6 +302,26 @@ _SPECS: List[ToolSpec] = [
             "required": ["symbol"],
         },
         handler=_h_executives,
+    ),
+    ToolSpec(
+        name="check_price_move",
+        description=(
+            "Check whether a stock has moved at least a given percent today, up "
+            "or down. Returns the price, today's change and a triggered true/false. "
+            "Meant for scheduled jobs that should only act on a big move."
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "symbol": _string("Stock ticker, e.g. 'NVDA'"),
+                "threshold_pct": {
+                    "type": "number",
+                    "description": "Minimum move in percent to count as triggered (default 5).",
+                },
+            },
+            "required": ["symbol"],
+        },
+        handler=_h_price_move,
     ),
 ]
 

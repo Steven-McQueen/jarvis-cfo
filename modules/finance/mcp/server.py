@@ -9,7 +9,9 @@ Run by OpenJarvis as a subprocess, configured in
 ``config/openjarvis-mcp-servers.example.json``. It needs the finance
 backend's Python environment and its ``backend/.env`` (FMP_API_KEY etc.).
 
-Read-only: every tool only fetches data. Nothing here trades, pays or writes.
+Every finance tool only fetches data. The one extra tool, post_to_workspace,
+leaves a short note in the Workspace inbox for the user to pin or dismiss.
+Nothing here trades or pays.
 """
 
 from __future__ import annotations
@@ -87,6 +89,38 @@ except Exception as exc:  # e.g. FMP_API_KEY missing from backend/.env
 
 server: Server = Server("alphastream-finance")
 
+_POST_TOOL = types.Tool(
+    name="post_to_workspace",
+    description=(
+        "Leave a short Markdown note in the user's AlphaStream Workspace, for "
+        "example the result of a scheduled check. The user sees it in an inbox "
+        "and decides whether to pin it as a note. Use for findings worth "
+        "reading, not for routine status."
+    ),
+    inputSchema={
+        "type": "object",
+        "properties": {
+            "title": {"type": "string", "description": "Short title, at most 80 characters."},
+            "text": {"type": "string", "description": "The note, Markdown, at most 4000 characters."},
+        },
+        "required": ["title", "text"],
+    },
+)
+
+
+def _post_to_workspace(arguments: dict) -> str:
+    import json
+
+    from services import workspace_inbox
+
+    try:
+        item = workspace_inbox.add_item(
+            str(arguments.get("title", "")), str(arguments.get("text", "")), source="scheduled job"
+        )
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+    return json.dumps({"ok": True, "id": item["id"]})
+
 
 @server.list_tools()
 async def list_tools() -> list[types.Tool]:
@@ -99,13 +133,15 @@ async def list_tools() -> list[types.Tool]:
             inputSchema=spec.parameters,
         )
         for spec in finance_tools.get_specs()
-    ]
+    ] + [_POST_TOOL]
 
 
 @server.call_tool()
 async def call_tool(name: str, arguments: dict | None) -> list[types.TextContent]:
     if finance_tools is None:
         return [types.TextContent(type="text", text=f'{{"error": "finance tools unavailable: {_IMPORT_ERROR}"}}')]
+    if name == "post_to_workspace":
+        return [types.TextContent(type="text", text=await asyncio.to_thread(_post_to_workspace, arguments or {}))]
     # execute_tool never raises; it returns a JSON string, with an "error"
     # key on failure. The FMP client is blocking, so run it in a thread.
     _refresh_keys()
