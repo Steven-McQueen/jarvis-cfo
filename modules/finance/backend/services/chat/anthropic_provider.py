@@ -5,13 +5,20 @@ from __future__ import annotations
 import logging
 from typing import AsyncIterator, Dict, List
 
-from config import ANTHROPIC_API_KEY
+import jarvis_credentials
+from config import ANTHROPIC_API_KEY as _ENV_ANTHROPIC_KEY
 
 logger = logging.getLogger(__name__)
 
 
+def _api_key() -> str:
+    """Key saved in Jarvis Settings first, then the backend environment."""
+    return jarvis_credentials.cloud_key("ANTHROPIC_API_KEY") or _ENV_ANTHROPIC_KEY
+
+
 def _get_client():
-    if not ANTHROPIC_API_KEY:
+    api_key = _api_key()
+    if not api_key:
         raise RuntimeError("ANTHROPIC_API_KEY is not configured")
     try:
         from anthropic import AsyncAnthropic
@@ -19,7 +26,7 @@ def _get_client():
         raise RuntimeError(
             "anthropic package is not installed. Run: pip install anthropic"
         ) from exc
-    return AsyncAnthropic(api_key=ANTHROPIC_API_KEY)
+    return AsyncAnthropic(api_key=api_key)
 
 
 def chat(
@@ -34,16 +41,16 @@ def chat(
         raise RuntimeError(
             "anthropic package is not installed. Run: pip install anthropic"
         ) from exc
-    if not ANTHROPIC_API_KEY:
+    api_key = _api_key()
+    if not api_key:
         raise RuntimeError("ANTHROPIC_API_KEY is not configured")
 
-    client = Anthropic(api_key=ANTHROPIC_API_KEY)
+    client = Anthropic(api_key=api_key)
     response = client.messages.create(
         model=api_model_name,
         max_tokens=4096,
         system=system_prompt,
         messages=_to_anthropic_messages(messages),
-        temperature=0.7,
     )
     parts = []
     for block in response.content:
@@ -74,7 +81,6 @@ async def stream_chat(
         max_tokens=4096,
         system=system_prompt,
         messages=anthropic_messages,
-        temperature=0.7,
     ) as stream:
         async for text in stream.text_stream:
             if text:

@@ -30,7 +30,9 @@ def _provider_has_api_key(provider_display: str) -> bool:
     if provider_display == "openai":
         return bool(OPENAI_API_KEY)
     if provider_display == "anthropic":
-        return bool(ANTHROPIC_API_KEY)
+        import jarvis_credentials
+
+        return bool(jarvis_credentials.cloud_key("ANTHROPIC_API_KEY") or ANTHROPIC_API_KEY)
     if provider_display == "moonshot":
         return bool(MOONSHOT_API_KEY)
     if provider_display == "deepseek":
@@ -172,8 +174,32 @@ def _local_models() -> Dict[str, ModelSpec]:
     }
 
 
+# Claude models offered whenever an Anthropic key is saved (Jarvis Settings >
+# Cloud Models). Kept in code so they reach installs whose model catalog was
+# seeded earlier; anything stored in the catalog under the same id wins.
+_CLAUDE_MODELS = (
+    ("claude-fable-5-2", "claude-fable-5-2", "Claude Fable 5.2"),
+    ("claude-opus-5-5", "claude-opus-5-5", "Claude Opus 5.5"),
+    ("claude-sonnet-5-5", "claude-sonnet-5-5", "Claude Sonnet 5.5"),
+    ("claude-haiku-5-5", "claude-haiku-5-5", "Claude Haiku 5.5"),
+)
+
+
+def _claude_models() -> Dict[str, ModelSpec]:
+    return {
+        model_id: ModelSpec(
+            model_id=model_id,
+            provider="anthropic",
+            api_model_name=api_name,
+            display_label=label,
+            provider_display="anthropic",
+        )
+        for model_id, api_name, label in _CLAUDE_MODELS
+    }
+
+
 def _get_models() -> Dict[str, ModelSpec]:
-    return {**_load_runtime_models(), **_local_models()}
+    return {**_claude_models(), **_load_runtime_models(), **_local_models()}
 
 
 def resolve_model(model_id: Optional[str]) -> ModelSpec:
