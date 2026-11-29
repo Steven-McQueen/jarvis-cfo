@@ -286,6 +286,22 @@ class TestJarvisSystem:
         tools = system._build_tools(["nonexistent_tool_xyz"])
         assert tools == []
 
+    def test_build_tools_resolves_mcp_tool(self):
+        # Jarvis CFO: scheduled tasks name finance tools that come from an MCP server.
+        mcp_tool = MagicMock()
+        mcp_tool.spec.name = "get_fundamentals"
+        system = JarvisSystem(
+            config=JarvisConfig(),
+            bus=EventBus(),
+            engine=MagicMock(),
+            engine_key="mock",
+            model="test",
+            mcp_tools=[mcp_tool],
+        )
+        assert system._build_tools(["get_fundamentals", "nonexistent_tool_xyz"]) == [
+            mcp_tool
+        ]
+
 
 class TestSystemBuilder:
     def test_builder_fluent_api(self):

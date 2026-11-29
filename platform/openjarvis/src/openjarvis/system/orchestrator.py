@@ -368,6 +368,18 @@ class QueryOrchestrator:
                     )
                 elif ToolRegistry.contains(name):
                     tools.append(ToolRegistry.create(name))
+                else:
+                    # Jarvis CFO: tools from MCP servers (the finance tools) are
+                    # not in the registry; without this a scheduled task that
+                    # names them ran with no tools at all.
+                    match = next(
+                        (t for t in s.mcp_tools if t.spec.name == name),
+                        None,
+                    )
+                    if match is not None:
+                        tools.append(match)
+                    else:
+                        logger.warning("Unknown tool %r requested", name)
             except Exception as exc:
                 logger.warning("Failed to build tool %r: %s", name, exc)
         return tools
