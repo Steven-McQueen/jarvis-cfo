@@ -5,9 +5,8 @@ import { useEffect, useState } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { getBase } from '../lib/api';
 
-// `page` opens the finance app on one of its own pages, e.g. "watchlist".
-export function FinancePage({ page = '' }: { page?: string }) {
-  const src = `${getBase()}/finance-app/${page}`;
+export function FinancePage() {
+  const src = `${getBase()}/finance-app/`;
   const [status, setStatus] = useState<'checking' | 'ok' | 'down'>('checking');
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -46,8 +45,8 @@ export function FinancePage({ page = '' }: { page?: string }) {
         </div>
       )}
       <iframe
-        key={`${page}:${reloadKey}`}
-        title={page ? `Finance ${page}` : 'Finance'}
+        key={reloadKey}
+        title="Finance"
         src={src}
         className="flex-1 w-full border-0"
         allow="clipboard-read; clipboard-write; fullscreen"

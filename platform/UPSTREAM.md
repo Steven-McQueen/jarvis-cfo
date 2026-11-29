@@ -23,7 +23,7 @@ commit above and applies that diff here with a three-way merge, then updates thi
 - `src/openjarvis/tools/spotify_control.py` (new) and `tools/__init__.py`: a `spotify` tool (play, pause, skip, volume, shuffle, queue, devices, transfer, now playing, recent) that uses the Spotify connector's tokens and refreshes them.
 - `src/openjarvis/server/finance_mount.py` (new) and `server/app.py`: the server serves the AlphaStream UI build at `/finance-app/` and forwards `/finance-api/` to the finance backend on 8001 (event streams, such as chat answers, are relayed as they arrive).
 - `src/openjarvis/server/middleware.py`: `/finance-app` and `/finance-api` responses may be framed by Jarvis and load web resources (market data, logos, sign-in).
-- `frontend/src/pages/FinancePage.tsx` (new), `App.tsx`, `components/Sidebar/Sidebar.tsx`: **Finance** in the sidebar shows the finance app, and **Watchlist** opens it on its watchlist page.
+- `frontend/src/pages/FinancePage.tsx` (new), `App.tsx`, `components/Sidebar/Sidebar.tsx`: **Finance** in the sidebar shows the finance app.
 - `frontend/src/styles/jarvis-cfo-theme.css` (new), `main.tsx`: AlphaStream colours and fonts over the OpenJarvis palette.
 - `frontend/vite.config.ts`: the offline service worker leaves `/finance-app` and `/finance-api` to the server.
 - `frontend/src-tauri/tauri.conf.json`: the desktop app may frame the local server (for the Finance page).
