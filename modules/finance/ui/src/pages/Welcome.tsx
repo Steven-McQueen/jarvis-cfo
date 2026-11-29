@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Lock, HardDrive, Eye } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
 import { HeroStream } from '@/components/welcome/HeroStream';
 import { TiltPreview } from '@/components/welcome/TiltPreview';
@@ -9,6 +9,7 @@ import { CopilotDemo } from '@/components/welcome/CopilotDemo';
 import { ModelChoice } from '@/components/welcome/ModelChoice';
 import { Automations } from '@/components/welcome/Automations';
 import { Modules } from '@/components/welcome/Modules';
+import { Principles } from '@/components/welcome/Principles';
 import { useInView } from '@/hooks/useInView';
 import { markWelcomeSeen } from '@/lib/onboarding';
 import '@/styles/onboarding.css';
@@ -16,7 +17,8 @@ import '@/styles/onboarding.css';
 function Section({ id, index, kicker, title, lead, children }: { id: string; index: string; kicker: string; title: string; lead: string; children: (seen: boolean) => React.ReactNode }) {
   const [ref, seen] = useInView<HTMLElement>(0.15);
   return (
-    <section id={id} ref={ref} data-pending={!seen} className="as-reveal border-t border-border">
+    <section id={id} ref={ref} data-pending={!seen} className="as-reveal relative">
+      <div className="as-hair absolute inset-x-0 top-0 h-px bg-border" aria-hidden="true" />
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[280px_1fr] lg:gap-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-dim">
@@ -24,7 +26,7 @@ function Section({ id, index, kicker, title, lead, children }: { id: string; ind
             <span className="mx-2 text-border">/</span>
             {kicker}
           </p>
-          <h2 className="font-page-heading mt-4 text-[28px] font-semibold leading-[1.15] text-foreground">{title}</h2>
+          <h2 className="as-head font-page-heading mt-4 text-[28px] font-semibold leading-[1.15] text-foreground">{title}</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{lead}</p>
         </div>
         <div className="min-w-0">{children(seen)}</div>
@@ -32,12 +34,6 @@ function Section({ id, index, kicker, title, lead, children }: { id: string; ind
     </section>
   );
 }
-
-const PRINCIPLES = [
-  { icon: HardDrive, title: 'Local first', body: 'Your data and models live on your computer. Cloud is something you switch on, never the default.' },
-  { icon: Eye, title: 'Numbers with sources', body: 'Figures come from tools, not from a model\'s memory, and each result shows where it came from.' },
-  { icon: Lock, title: 'You stay in control', body: 'The co-pilot can read and build. It cannot trade or move money, and you can undo what it adds.' },
-];
 
 export default function Welcome() {
   const navigate = useNavigate();
@@ -137,17 +133,7 @@ export default function Welcome() {
       </Section>
 
       <Section id="principles" index="06" kicker="Our rules" title="Built to be trusted with your money questions." lead="Three rules the whole platform follows.">
-        {() => (
-          <div className="grid gap-4 md:grid-cols-3">
-            {PRINCIPLES.map((p) => (
-              <div key={p.title} className="rounded-lg border border-border bg-card p-6">
-                <p.icon className="mb-4 h-5 w-5 text-foreground" strokeWidth={1.5} />
-                <h3 className="font-semibold text-foreground">{p.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
-              </div>
-            ))}
-          </div>
-        )}
+        {() => <Principles />}
       </Section>
 
       <section className="border-t border-border">

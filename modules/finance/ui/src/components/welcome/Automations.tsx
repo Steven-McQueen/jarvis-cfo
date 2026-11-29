@@ -1,39 +1,150 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BellRing, Newspaper, Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const ITEMS = [
-  { time: '07:30', icon: Newspaper, title: 'Morning brief', body: 'Overnight moves, your holdings and the day\'s earnings, written up before you wake.' },
-  { time: 'Live', icon: BellRing, title: 'Price and risk alerts', body: 'Tell the co-pilot what matters once. It watches and speaks up when a line is crossed.' },
-  { time: 'On send', icon: Send, title: 'Delivered where you are', body: 'Briefs and alerts can arrive in the app or on Telegram, locked to you only.' },
+const LOOP_MS = 18000;
+
+interface Ev {
+  at: number;
+  label: string;
+  icon: typeof Newspaper;
+  title: string;
+  text: string;
+}
+
+const EVENTS: Ev[] = [
+  {
+    at: 7.5,
+    label: '07:30',
+    icon: Newspaper,
+    title: 'Morning brief',
+    text: 'Overnight: US futures +0.4%. NVDA +1.2% pre-market. Your holdings are set to open +0.6%. AMD reports after the close.',
+  },
+  {
+    at: 12.7,
+    label: '12:40',
+    icon: BellRing,
+    title: 'Risk alert',
+    text: 'NVDA is down 3.1% in the last hour, past the 3% line you set. It sits 8.4% below its one-year high.',
+  },
+  {
+    at: 18,
+    label: '18:00',
+    icon: Send,
+    title: 'Evening digest',
+    text: 'Portfolio +0.3% today. AMD beat estimates by 4.1%. The full write-up is waiting in your Workspace.',
+  },
 ];
 
+const CHARS_PER_HOUR = 46;
+
+function fmt(t: number) {
+  const h = Math.floor(t) % 24;
+  const m = Math.floor((t % 1) * 60);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
 export function Automations({ active }: { active: boolean }) {
-  const [i, setI] = useState(0);
+  const [t, setT] = useState(0);
+  const raf = useRef(0);
+
   useEffect(() => {
     if (!active) return;
-    const t = setInterval(() => setI((x) => (x + 1) % ITEMS.length), 2800);
-    return () => clearInterval(t);
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      setT(24);
+      return;
+    }
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = ((now - start) % (LOOP_MS + 2200)) / LOOP_MS;
+      setT(Math.min(1, p) * 24);
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf.current);
   }, [active]);
 
+  const hours = Array.from({ length: 25 }, (_, i) => i);
+
   return (
-    <div className="relative grid gap-4 md:grid-cols-3">
-      <div className="pointer-events-none absolute left-6 right-6 top-[30px] hidden h-px bg-border md:block" aria-hidden="true">
-        <div className="h-full bg-foreground/60 transition-all duration-700" style={{ width: `${(i / (ITEMS.length - 1)) * 100}%` }} />
-      </div>
-      {ITEMS.map((it, idx) => (
-        <div key={it.title} className={cn('relative rounded-lg border p-5 transition-all duration-500', idx === i ? 'border-foreground/50 bg-card -translate-y-0.5' : 'border-border')}>
-          <div className={cn('mb-4 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 bg-background', idx <= i ? 'border-foreground/60' : 'border-border')}>
-            <span className={cn('h-1.5 w-1.5 rounded-full', idx <= i ? 'bg-primary' : 'bg-border')} />
-          </div>
-          <div className="mb-2 flex items-center gap-2">
-            <it.icon className={cn('h-5 w-5', idx === i ? 'text-foreground' : 'text-dim')} strokeWidth={1.5} />
-            <span className="font-semibold text-foreground">{it.title}</span>
-            <span className="ml-auto font-mono text-xs text-muted-foreground">{it.time}</span>
-          </div>
-          <p className="text-sm leading-relaxed text-muted-foreground">{it.body}</p>
+    <div className="space-y-6">
+      {/* Schedule rail */}
+      <div className="rounded-lg border border-border bg-card p-5">
+        <div className="mb-4 flex items-center justify-between text-xs">
+          <span className="font-semibold uppercase tracking-[0.14em] text-dim">Today, on schedule</span>
+          <span className="font-mono tabular-nums text-foreground">{fmt(t)}</span>
         </div>
-      ))}
+        <div className="relative h-16">
+          <div className="absolute inset-x-0 top-7 h-px bg-border" />
+          <div className="absolute left-0 top-7 h-px bg-foreground/60" style={{ width: `${(t / 24) * 100}%` }} />
+          {hours.map((h) => (
+            <div key={h} className="absolute top-7" style={{ left: `${(h / 24) * 100}%` }}>
+              <div className={cn('w-px bg-border', h % 6 === 0 ? 'h-2.5' : 'h-1.5')} />
+              {h % 6 === 0 && <span className="absolute left-1/2 top-4 -translate-x-1/2 text-[10px] tabular-nums text-dim">{String(h).padStart(2, '0')}</span>}
+            </div>
+          ))}
+          {EVENTS.map((ev) => {
+            const fired = t >= ev.at;
+            const near = t >= ev.at && t < ev.at + 0.9;
+            return (
+              <div key={ev.label} className="absolute top-0 -translate-x-1/2" style={{ left: `${(ev.at / 24) * 100}%` }}>
+                <div
+                  className={cn(
+                    'relative flex h-6 w-6 items-center justify-center rounded-full border bg-background transition-all duration-500',
+                    fired ? 'border-foreground/60 text-foreground' : 'border-border text-dim',
+                    near && 'scale-110',
+                  )}
+                >
+                  <ev.icon className="h-3 w-3" strokeWidth={1.6} />
+                  {near && <span className="as-node-pulse pointer-events-none absolute inset-0 rounded-full border border-foreground/40" />}
+                </div>
+                <div className={cn('mx-auto h-4 w-px transition-colors duration-500', fired ? 'bg-foreground/50' : 'bg-border')} />
+              </div>
+            );
+          })}
+          <div className="absolute top-5 -translate-x-1/2" style={{ left: `${(t / 24) * 100}%` }}>
+            <div className="h-5 w-px bg-primary" />
+            <div className="-ml-[3px] -mt-0.5 h-[7px] w-[7px] rounded-full bg-primary" />
+          </div>
+        </div>
+      </div>
+
+      {/* Delivered messages */}
+      <div className="grid gap-4 md:grid-cols-[1fr_220px]">
+        <div className="rounded-lg border border-border bg-card p-5">
+          <div className="mb-4 flex items-center justify-between text-xs">
+            <span className="font-semibold uppercase tracking-[0.14em] text-dim">Delivered to you</span>
+            <span className="text-dim">Telegram, locked to you only</span>
+          </div>
+          <div className="min-h-[300px] space-y-3">
+            {EVENTS.map((ev) => {
+              if (t < ev.at) return null;
+              const n = Math.min(ev.text.length, Math.floor((t - ev.at) * CHARS_PER_HOUR));
+              const typing = n < ev.text.length;
+              return (
+                <div key={ev.label} className="as-pop rounded-lg border border-border bg-background p-3.5">
+                  <div className="mb-1.5 flex items-center gap-2 text-xs">
+                    <ev.icon className="h-3.5 w-3.5 text-foreground" strokeWidth={1.6} />
+                    <span className="font-semibold text-foreground">{ev.title}</span>
+                    <span className="ml-auto font-mono tabular-nums text-dim">{ev.label}</span>
+                  </div>
+                  <p className="text-[13px] leading-relaxed text-muted-foreground">
+                    {ev.text.slice(0, n)}
+                    {typing && <span className="as-caret ml-px inline-block h-3 w-px translate-y-0.5 bg-foreground" />}
+                  </p>
+                </div>
+              );
+            })}
+            {t < EVENTS[0].at && <p className="pt-6 text-center text-xs text-dim">Quiet until the first routine runs.</p>}
+          </div>
+        </div>
+        <div className="space-y-3 text-[13px] leading-relaxed text-muted-foreground">
+          <p><span className="font-semibold text-foreground">You set it once.</span> A time, a line you care about, a place to receive it.</p>
+          <p><span className="font-semibold text-foreground">It speaks up rarely.</span> Silence means nothing crossed your lines.</p>
+          <p className="text-xs text-dim">Sample schedule and sample numbers.</p>
+        </div>
+      </div>
     </div>
   );
 }
