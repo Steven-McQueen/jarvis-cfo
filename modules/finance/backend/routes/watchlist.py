@@ -111,7 +111,12 @@ def _fetch_metrics_for_ticker(ticker: str) -> dict:
             if q:
                 name = name or q.get("name")
                 if q.get("price"):
+                    stored_price = price
                     price = q.get("price")
+                    # A stale row's P/E was computed at the old price; earnings are
+                    # unchanged, so rescale it to the live price.
+                    if stale and pe_ratio and stored_price:
+                        pe_ratio = pe_ratio * price / stored_price
                     change_1d = q.get("changesPercentage")
                     volume = q.get("volume") or volume
                     market_cap = q.get("marketCap") or market_cap
