@@ -40,9 +40,15 @@ class _RedactingStream:
 
 class RedactingFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
+        # Mask the message and its arguments in place. The arguments must keep
+        # their count: uvicorn's access log formats five of them itself.
         try:
-            record.msg = redact(record.getMessage())
-            record.args = ()
+            if isinstance(record.msg, str):
+                record.msg = redact(record.msg)
+            if isinstance(record.args, tuple):
+                record.args = tuple(redact(a) if isinstance(a, str) else a for a in record.args)
+            elif isinstance(record.args, dict):
+                record.args = {k: redact(v) if isinstance(v, str) else v for k, v in record.args.items()}
         except Exception:
             pass
         return True
