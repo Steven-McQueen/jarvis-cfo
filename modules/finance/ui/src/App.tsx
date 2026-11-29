@@ -28,7 +28,6 @@ import Settings from "./pages/Settings";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import News from "./pages/News";
-import Workspace from "./pages/Workspace";
 import Politicians from "./pages/Politicians";
 import NotFound from "./pages/NotFound";
 import { WatchlistProvider } from "./contexts/WatchlistContext";
@@ -103,16 +102,8 @@ const App = () => {
                     </ProtectedRoute>
                   }
                 />
-                <Route
-                  path="/workspace"
-                  element={
-                    <ProtectedRoute>
-                      <AppLayout>
-                        <Workspace />
-                      </AppLayout>
-                    </ProtectedRoute>
-                  }
-                />
+                {/* The Workspace became the Report tab of the Intelligence Center. */}
+                <Route path="/workspace" element={<Navigate to="/intelligence" replace />} />
                 <Route
                   path="/news"
                   element={

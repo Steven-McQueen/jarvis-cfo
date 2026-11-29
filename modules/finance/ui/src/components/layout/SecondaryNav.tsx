@@ -8,7 +8,6 @@ import { cn } from '@/lib/utils';
 
 const NAV_TABS = [
   { path: '/', label: 'Overview' },
-  { path: '/workspace', label: 'Workspace' },
   { path: '/news', label: 'News' },
   { path: '/intelligence', label: 'Intelligence' },
   { path: '/screener', label: 'Screener' },

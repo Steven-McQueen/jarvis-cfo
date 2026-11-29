@@ -9,14 +9,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { CommandBar } from '@/workspace/CommandBar';
-import { WorkspaceGrid } from '@/workspace/WorkspaceGrid';
-import { InboxBar } from '@/workspace/InboxBar';
-import { WorkspaceProvider, useWorkspace } from '@/workspace/WorkspaceContext';
-import { listPanelTypes } from '@/workspace/registry';
-import { TEMPLATES } from '@/workspace/templates';
-import { CopilotDock } from '@/workspace/copilot/CopilotDock';
-import { useCopilot, type CopilotMode } from '@/workspace/copilot/useCopilot';
+import { CommandBar } from './CommandBar';
+import { ReportDocument } from './ReportDocument';
+import { InboxBar } from './InboxBar';
+import { WorkspaceProvider, useWorkspace } from './WorkspaceContext';
+import { listPanelTypes } from './registry';
+import { TEMPLATES } from './templates';
+import { CopilotDock } from './copilot/CopilotDock';
+import { useCopilot, type CopilotMode } from './copilot/useCopilot';
 import { useComposerChatModels } from '@/hooks/useComposerChatModels';
 
 const MODEL_KEY = 'alphastream.copilot.model';
@@ -71,7 +71,7 @@ function AiReviewBar() {
   );
 }
 
-function WorkspaceTabs() {
+function ReportTabs() {
   const { workspaces, active, switchWorkspace, createWorkspace, dispatch, undo, redo, canUndo, canRedo } = useWorkspace();
 
   return (
@@ -98,12 +98,12 @@ function WorkspaceTabs() {
         <DropdownMenu>
           <DropdownMenuTrigger
             className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-            aria-label="New workspace"
+            aria-label="New report"
           >
             <Plus className="h-4 w-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-64">
-            <DropdownMenuLabel>New workspace</DropdownMenuLabel>
+            <DropdownMenuLabel>New report</DropdownMenuLabel>
             {TEMPLATES.map((t) => (
               <DropdownMenuItem key={t.key} onSelect={() => createWorkspace(t.key)} className="flex-col items-start">
                 <span>{t.name}</span>
@@ -116,7 +116,7 @@ function WorkspaceTabs() {
       <div className="flex items-center gap-1">
         <DropdownMenu>
           <DropdownMenuTrigger className="rounded-md border border-border px-3 py-1.5 text-sm text-foreground hover:bg-accent hover:text-accent-foreground">
-            Add panel
+            Add module
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="max-h-96 w-72 overflow-y-auto">
             {listPanelTypes().map((t, i) => (
@@ -160,8 +160,7 @@ function WorkspaceTabs() {
   );
 }
 
-function WorkspaceBody() {
-  const { active } = useWorkspace();
+function ReportBody() {
   const { models } = useComposerChatModels();
   // No built-in default model: the user picks one, and the choice is remembered.
   const [modelId, setModelId] = useState<string | null>(() => readPref(MODEL_KEY));
@@ -180,9 +179,9 @@ function WorkspaceBody() {
   };
 
   return (
-    <div className="flex flex-col gap-3 py-4 xl:flex-row">
-      <div className="min-w-0 flex-1 space-y-3">
-        <WorkspaceTabs />
+    <div className="flex h-full min-h-0 flex-col overflow-y-auto xl:flex-row xl:overflow-hidden">
+      <div className="min-w-0 flex-1 space-y-4 px-6 py-4 xl:overflow-y-auto">
+        <ReportTabs />
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <CommandBar onAsk={ask} />
@@ -200,18 +199,14 @@ function WorkspaceBody() {
             </button>
           )}
         </div>
-        {active.focusSymbol && (
-          <p className="text-xs text-muted-foreground">
-            Focus: <span className="font-mono text-foreground">{active.focusSymbol}</span>. Quote, chart and news panels
-            without their own ticker follow it.
-          </p>
-        )}
         <AiReviewBar />
         <InboxBar />
-        <WorkspaceGrid />
+        <div className="pt-4">
+          <ReportDocument />
+        </div>
       </div>
       {open && (
-        <div className="xl:sticky xl:top-4 xl:h-[calc(100vh-10rem)] xl:w-80 xl:shrink-0">
+        <div className="h-[28rem] px-6 pb-4 xl:h-auto xl:w-80 xl:shrink-0 xl:overflow-hidden xl:px-3 xl:py-4 xl:pl-0">
           <CopilotDock
             models={models}
             modelId={validModel}
@@ -243,14 +238,14 @@ function WorkspaceBody() {
 }
 
 /**
- * Workspace: a terminal made of panels. The user arranges it by hand or with
- * the command bar; every change is a workspace action, the same vocabulary
- * the AI agent will use to show and build things in a later stage.
+ * The report: a document the user and the copilot build together. Every
+ * change is a workspace action (the same vocabulary the AI uses), so the
+ * user can undo, rearrange and edit anything the copilot adds.
  */
-export default function Workspace() {
+export function ReportView() {
   return (
     <WorkspaceProvider>
-      <WorkspaceBody />
+      <ReportBody />
     </WorkspaceProvider>
   );
 }

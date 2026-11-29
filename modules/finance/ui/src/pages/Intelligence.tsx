@@ -9,13 +9,15 @@ import {
   generateThreadTitle,
 } from "@/contexts/ChatHistoryContext";
 import { cn } from "@/lib/utils";
-import { Brain, Database, Network } from "lucide-react";
+import { Brain, Database, FileText, Network } from "lucide-react";
 import { SchemaView } from "@/components/atlas/SchemaView";
 import { AgentsView } from "@/components/atlas/AgentsView";
+import { ReportView } from "@/workspace/ReportView";
 
-type TabKey = "agent" | "database" | "agents";
+type TabKey = "report" | "agent" | "database" | "agents";
 
 const TABS: { key: TabKey; label: string; icon: typeof Brain }[] = [
+  { key: "report", label: "Report", icon: FileText },
   { key: "agent", label: "Assistant", icon: Brain },
   { key: "database", label: "Database Overview", icon: Database },
   { key: "agents", label: "Agents", icon: Network },
@@ -29,9 +31,10 @@ const AGENT_PROMPTS = [
 ];
 
 export default function Intelligence() {
-  const [activeTab, setActiveTab] = useState<TabKey>("agent");
   const [searchParams, setSearchParams] = useSearchParams();
   const threadIdParam = searchParams.get("thread");
+  // The report is the home of this section. A link to a saved conversation opens the assistant.
+  const [activeTab, setActiveTab] = useState<TabKey>(threadIdParam ? "agent" : "report");
 
   const { createThread, saveMessage, loadThread, refreshThreads } =
     useChatHistory();
@@ -152,6 +155,8 @@ export default function Intelligence() {
       </div>
 
       <div className="flex-1 min-h-0">
+        {activeTab === "report" && <ReportView />}
+
         {activeTab === "agent" && (
           <div className="flex h-full">
             <ChatHistorySidebar />

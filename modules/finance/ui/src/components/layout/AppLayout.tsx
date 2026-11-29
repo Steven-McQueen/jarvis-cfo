@@ -9,7 +9,6 @@ import { JARVIS_LOCAL_MODE } from '@/config/localMode';
 
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'AlphaStream',
-  '/workspace': 'Workspace',
   '/intelligence': 'Intelligence',
   '/market': 'Market',
   '/screener': 'Screener',
