@@ -66,7 +66,15 @@ def _fetch_metrics_for_ticker(ticker: str) -> dict:
 
     stock = db.get_stock(ticker)
 
-    # Try to get metrics from cached stock data first (fast path)
+    def _pct(v):
+        # FMP returns ratios as fractions (0.31); the page shows percent.
+        return None if v is None else v * 100
+
+    name = stock.get("name") if stock else None
+    sector = stock.get("sector") if stock else None
+    industry = stock.get("industry") if stock else None
+    price = stock.get("price") if stock else None
+    change_1d = stock.get("change_1d") if stock else None
     pe_ratio = stock.get("pe_ratio") if stock else None
     roe = stock.get("roe") if stock else None
     gross_margin = stock.get("gross_margin") if stock else None
@@ -74,46 +82,82 @@ def _fetch_metrics_for_ticker(ticker: str) -> dict:
     beta = stock.get("beta") if stock else None
     volume = stock.get("volume") if stock else None
     market_cap = stock.get("market_cap") if stock else None
+    image = None
 
-    # If key metrics missing, fetch from FMP (slow path)
-    needs_fmp = (roe is None and gross_margin is None and net_margin is None)
-    if needs_fmp:
+    # Stocks outside the stored universe (e.g. ASML) have no row: take the live quote.
+    if not stock or price is None or change_1d is None:
         try:
-            metrics = fmp_client.get_key_metrics(ticker, period="annual", limit=1)
-            if metrics and len(metrics) > 0:
-                roe = roe or metrics[0].get("returnOnEquity")
-
-            ratios = fmp_client.get_ratios(ticker, period="annual", limit=1)
-            if ratios and len(ratios) > 0:
-                r = ratios[0]
-                gross_margin = gross_margin or r.get("grossProfitMargin")
-                net_margin = net_margin or r.get("netProfitMargin")
-                pe_ratio = pe_ratio or r.get("priceToEarningsRatio")
-
-            profile = fmp_client.get_company_profile(ticker)
-            if profile and len(profile) > 0:
-                p = profile[0]
-                beta = beta or p.get("beta")
-                if not volume:
-                    volume = p.get("volAvg")
+            q = fmp_client.get_quote(ticker)
+            if q:
+                name = name or q.get("name")
+                price = price if price is not None else q.get("price")
+                change_1d = change_1d if change_1d is not None else q.get("changesPercentage")
+                volume = volume or q.get("volume")
+                market_cap = market_cap or q.get("marketCap")
         except Exception as e:
-            print(f"[WATCHLIST] FMP fallback error for {ticker}: {e}")
+            print(f"[WATCHLIST] quote fallback error for {ticker}: {e}")
+
+    # Fill any still-missing ratio from FMP (three small calls, run in parallel).
+    def _profile():
+        return fmp_client.get_company_profile(ticker)
+
+    def _metrics():
+        return fmp_client.get_key_metrics(ticker, period="annual", limit=1)
+
+    def _ratios():
+        return fmp_client.get_ratios(ticker, period="annual", limit=1)
+
+    need_ratios = None in (pe_ratio, gross_margin, net_margin)
+    jobs = {"profile": _profile}
+    if roe is None:
+        jobs["metrics"] = _metrics
+    if need_ratios:
+        jobs["ratios"] = _ratios
+    out = {}
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        futs = {k: ex.submit(f) for k, f in jobs.items()}
+        for k, f in futs.items():
+            try:
+                out[k] = f.result()
+            except Exception as e:
+                print(f"[WATCHLIST] FMP {k} error for {ticker}: {e}")
+    prof = (out.get("profile") or [None])[0] or {}
+    name = name or prof.get("companyName")
+    sector = sector or prof.get("sector")
+    industry = industry or prof.get("industry")
+    image = prof.get("image")
+    beta = beta if beta is not None else prof.get("beta")
+    volume = volume or prof.get("averageVolume") or prof.get("volAvg")
+    market_cap = market_cap or prof.get("marketCap") or prof.get("mktCap")
+    price = price if price is not None else prof.get("price")
+    met = (out.get("metrics") or [None])[0] or {}
+    if roe is None:
+        roe = _pct(met.get("returnOnEquity"))
+    rat = (out.get("ratios") or [None])[0] or {}
+    if gross_margin is None:
+        gross_margin = _pct(rat.get("grossProfitMargin"))
+    if net_margin is None:
+        net_margin = _pct(rat.get("netProfitMargin"))
+    if pe_ratio is None:
+        pe_ratio = rat.get("priceToEarningsRatio")
 
     change_1w = compute_return_from_eod(ticker, window_days=7)
 
     result = {
         "ticker": ticker,
-        "name": stock.get("name") if stock else ticker,
-        "sector": stock.get("sector") if stock else None,
-        "industry": stock.get("industry") if stock else None,
-        "change1D": stock.get("change_1d") if stock else None,
+        "name": name or ticker,
+        "sector": sector,
+        "industry": industry,
+        "image": image,
+        "change1D": change_1d,
         "change1W": change_1w,
-        "price": stock.get("price") if stock else None,
+        "price": price,
         "marketCap": market_cap,
         "peRatio": pe_ratio,
         "roe": roe,
         "grossMargin": gross_margin,
         "netMargin": net_margin,
+        "netProfitMargin": net_margin,
         "beta": beta,
         "volume": volume,
     }
@@ -135,7 +179,7 @@ def get_watchlist_prices(tickers: str):
 
         # Fetch all tickers concurrently
         results = []
-        with ThreadPoolExecutor(max_workers=min(len(ticker_list), 8)) as executor:
+        with ThreadPoolExecutor(max_workers=max(1, min(len(ticker_list), 8))) as executor:
             future_to_ticker = {
                 executor.submit(_fetch_metrics_for_ticker, t): t
                 for t in ticker_list
@@ -156,3 +200,27 @@ def get_watchlist_prices(tickers: str):
     except Exception as exc:
         print(f"Error in get_watchlist_prices: {exc}")
         raise HTTPException(status_code=500, detail=str(exc))
+
+
+@router.get("/search")
+def search_watchlist_symbols(q: str, limit: int = 10):
+    """Find any listed stock (not only the S&P 500) to add to the watchlist."""
+    q = q.strip()
+    if not q:
+        return []
+    found: list = []
+    try:
+        for r in db.search_symbols(q, limit=limit):
+            found.append({"ticker": r.get("ticker"), "name": r.get("name")})
+    except Exception as e:
+        print(f"[WATCHLIST] symbol search error: {e}")
+    if len(found) < limit:
+        try:
+            seen = {f["ticker"] for f in found}
+            for r in fmp_client.search_symbol(q, limit=limit):
+                sym = r.get("symbol")
+                if sym and sym not in seen:
+                    found.append({"ticker": sym, "name": r.get("name")})
+        except Exception as e:
+            print(f"[WATCHLIST] FMP search error: {e}")
+    return found[:limit]

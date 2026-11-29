@@ -36,34 +36,41 @@ export default function WatchlistPage() {
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [stockLogos, setStockLogos] = useState<Record<string, string>>({});
-  const [stockMetrics, setStockMetrics] = useState<Record<string, {
-    beta?: number;
-    roe?: number;
-    grossMargin?: number;
-    netMargin?: number;
-  }>>({});
+  const [searchHits, setSearchHits] = useState<Array<{ ticker: string; name: string }>>([]);
 
+  // Load only the watched tickers (any listed stock, not just the S&P 500 universe).
+  const watchKey = watchlist.join(",");
   useEffect(() => {
+    if (!watchKey) {
+      setStocks([]);
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
     const fetchStocks = async () => {
       try {
-        setLoading(true);
-        const response = await fetch(`${API_BASE_URL}/api/universe/core`);
+        const response = await fetch(`${API_BASE_URL}/api/watchlist/prices?tickers=${encodeURIComponent(watchKey)}`);
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         const data = await response.json();
+        if (cancelled) return;
         setStocks(data);
+        setLastUpdated(new Date());
         setError(null);
       } catch (err) {
         console.error("Error fetching stocks:", err);
-        setError("Failed to load stocks. Ensure the backend is running on port 8000.");
+        if (!cancelled) setError("Failed to load stocks. Ensure the backend is running.");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchStocks();
     const interval = setInterval(fetchStocks, 5 * 60 * 1000);
-    return () => clearInterval(interval);
-  }, []);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [watchKey]);
 
   // Subscribe to stock updates from StockDetailSheet
   // When user closes the detail sheet, update that stock's price in our list
@@ -125,55 +132,37 @@ export default function WatchlistPage() {
     });
   }, [watchlistStocks, sortColumn, sortDirection]);
 
-  // Fetch logos and metrics for watchlist stocks
+  // Logos come with the watchlist prices response.
   useEffect(() => {
-    const fetchProfileData = async () => {
-      const newLogos: Record<string, string> = {};
-      const newMetrics: Record<string, { beta?: number; roe?: number; grossMargin?: number; netMargin?: number }> = {};
-      
-      for (const ticker of watchlist) {
-        if (stockLogos[ticker] && stockMetrics[ticker]) continue;
-        try {
-          const res = await fetch(`${API_BASE_URL}/api/stock/${ticker}/profile`);
-          if (res.ok) {
-            const profile = await res.json();
-            if (profile.image && !stockLogos[ticker]) {
-              newLogos[ticker] = profile.image;
-            }
-            // Extract metrics from profile (FMP profile includes these)
-            if (!stockMetrics[ticker]) {
-              newMetrics[ticker] = {
-                beta: profile.beta,
-                // Note: FMP profile doesn't include margins/ROE directly
-                // These would need key-metrics endpoint, but beta is in profile
-              };
-            }
-          }
-        } catch {
-          // Ignore errors
-        }
-      }
-      if (Object.keys(newLogos).length > 0) {
-        setStockLogos(prev => ({ ...prev, ...newLogos }));
-      }
-      if (Object.keys(newMetrics).length > 0) {
-        setStockMetrics(prev => ({ ...prev, ...newMetrics }));
-      }
-    };
-    fetchProfileData();
-  }, [watchlist, stockLogos, stockMetrics]);
+    const logos: Record<string, string> = {};
+    for (const st of stocks as Array<Stock & { image?: string }>) {
+      if (st.image) logos[st.ticker] = st.image;
+    }
+    if (Object.keys(logos).length > 0) setStockLogos((prev) => ({ ...prev, ...logos }));
+  }, [stocks]);
 
-  // Filter stocks for search
-  const searchResults = useMemo(() => {
-    if (!searchQuery.trim()) return [];
-    const query = searchQuery.toLowerCase();
-    return stocks
-      .filter(s => 
-        !watchlist.includes(s.ticker) && 
-        (s.ticker.toLowerCase().includes(query) || s.name.toLowerCase().includes(query))
-      )
-      .slice(0, 10);
-  }, [stocks, searchQuery, watchlist]);
+  // Search any listed stock to add (debounced).
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q) {
+      setSearchHits([]);
+      return;
+    }
+    const handle = setTimeout(async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/watchlist/search?q=${encodeURIComponent(q)}`);
+        if (res.ok) setSearchHits(await res.json());
+      } catch {
+        setSearchHits([]);
+      }
+    }, 250);
+    return () => clearTimeout(handle);
+  }, [searchQuery]);
+
+  const searchResults = useMemo(
+    () => searchHits.filter((h) => !watchlist.includes(h.ticker)).slice(0, 10),
+    [searchHits, watchlist]
+  );
 
   if (loading) {
     return (
@@ -288,9 +277,7 @@ export default function WatchlistPage() {
                     {stock.netProfitMargin ? `${stock.netProfitMargin.toFixed(1)}%` : "N/A"}
                   </td>
                   <td className="px-4 py-3 text-sm text-right text-soft">
-                    {(stock.beta || stockMetrics[stock.ticker]?.beta) 
-                      ? (stock.beta || stockMetrics[stock.ticker]?.beta)?.toFixed(2) 
-                      : "N/A"}
+                    {stock.beta ? stock.beta.toFixed(2) : "N/A"}
                   </td>
                   <td className="px-4 py-3 text-sm text-right text-soft">
                     {((stock.volume ?? 0) / 1_000_000).toFixed(2)}M
