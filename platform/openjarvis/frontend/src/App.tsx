@@ -199,6 +199,8 @@ export default function App() {
           <Route path="agents" element={<AgentsPage />} />
           <Route path="logs" element={<LogsPage />} />
           <Route path="finance" element={<FinancePage />} />
+          {/* Jarvis CFO: Watchlist opens the finance app on its watchlist page */}
+          <Route path="watchlist" element={<FinancePage page="watchlist" />} />
         </Route>
       </Routes>
       <Toaster position="bottom-right" />

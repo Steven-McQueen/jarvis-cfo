@@ -17,6 +17,7 @@ import {
   ScrollText,
   Database,
   LineChart,
+  Star,
 } from 'lucide-react';
 import { ConversationList } from './ConversationList';
 import { AlphaStreamMark } from '../AlphaStreamMark';
@@ -57,6 +58,8 @@ export function Sidebar() {
     { path: '/', icon: MessageSquare, label: 'Chat' },
     // Jarvis CFO: Finance (AlphaStream) section
     { path: '/finance', icon: LineChart, label: 'Finance' },
+    // Jarvis CFO: the finance app's watchlist, one click from the menu
+    { path: '/watchlist', icon: Star, label: 'Watchlist' },
     { path: '/dashboard', icon: BarChart3, label: 'Dashboard' },
     { path: '/data-sources', icon: Database, label: 'Data Sources' },
     { path: '/agents', icon: Bot, label: 'Agents' },
