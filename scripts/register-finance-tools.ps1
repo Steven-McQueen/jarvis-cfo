@@ -24,5 +24,5 @@ if ($text -match '(?m)^\[tools\.mcp\]') {
     Copy-Item $cfg "$cfg.bak-$stamp"
     $path = $serversFile -replace '\\', '/'
     [System.IO.File]::AppendAllText($cfg, "`n[tools.mcp]`nenabled = true`nservers = `"$path`"`n", $utf8NoBom)
-    Write-Host "Added [tools.mcp] to $cfg (backup: $cfg.bak-$stamp). Restart OpenJarvis to load the tools."
+    Write-Host "Added [tools.mcp] to $cfg (backup: $cfg.bak-$stamp). Restart AlphaStream Intelligence to load the tools."
 }

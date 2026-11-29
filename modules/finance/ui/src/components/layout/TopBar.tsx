@@ -1,3 +1,4 @@
+import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
 import { Link } from 'react-router-dom';
 import { useMarket } from '@/contexts/MarketContext';
 import { Badge } from '@/components/ui/badge';
@@ -20,10 +21,10 @@ export function TopBar({ title, onCommandPaletteOpen }: TopBarProps) {
         {/* Brand */}
         <Link to="/" className="flex items-center gap-2 text-foreground mr-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sidebar-accent border border-border">
-            <Hexagon className="h-4 w-4 text-primary" strokeWidth={1.5} />
+            <AlphaStreamMark className="h-4 w-4 text-primary" />
           </div>
           <span className="text-sm font-semibold" style={{ fontFamily: 'var(font-widget-heading)' }}>
-            AlphaStream Finance
+            AlphaStream Intelligence
           </span>
         </Link>
 

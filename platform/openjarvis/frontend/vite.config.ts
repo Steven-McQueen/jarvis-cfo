@@ -25,15 +25,17 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'OpenJarvis',
-        short_name: 'Jarvis',
-        description: 'On-device AI assistant',
+        // Jarvis CFO: AlphaStream Intelligence branding
+        name: 'AlphaStream Intelligence',
+        short_name: 'AlphaStream',
+        description: 'Your local AI CFO',
         theme_color: '#161618',
         background_color: '#161618',
         display: 'standalone',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

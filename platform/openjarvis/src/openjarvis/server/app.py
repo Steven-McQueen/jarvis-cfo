@@ -247,8 +247,8 @@ def create_app(
     )
 
     app = FastAPI(
-        title="OpenJarvis API",
-        description="OpenAI-compatible API server for OpenJarvis",
+        title="AlphaStream Intelligence API",
+        description="OpenAI-compatible API server for AlphaStream Intelligence (built on OpenJarvis)",
         version="0.1.0",
     )
 

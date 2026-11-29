@@ -484,7 +484,7 @@ export function SettingsPage() {
         <div className="flex flex-col gap-4">
           {/* Appearance */}
           <Section title="Appearance">
-            <SettingRow label="Theme" description="Choose how OpenJarvis looks">
+            <SettingRow label="Theme" description="Choose how AlphaStream Intelligence looks">
               <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-bg-secondary)' }}>
                 {themeOptions.map((opt) => {
                   const isActive = settings.theme === opt.value;
@@ -701,7 +701,7 @@ export function SettingsPage() {
               <ApiKeyInput keyName="NEWS_API_KEY" placeholder="NewsAPI key" toolName="finance" serverStored />
             </SettingRow>
             <div className="text-xs mt-2 px-1" style={{ color: 'var(--color-text-tertiary)' }}>
-              Used by the Jarvis finance tools (right away) and the Finance section (after Jarvis restarts).
+              Used by the finance tools in chat (right away) and the Finance section (after the app restarts).
             </div>
           </Section>
 
@@ -1002,10 +1002,11 @@ export function SettingsPage() {
           <Section title="About">
             <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
               <p className="mb-2">
-                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>OpenJarvis</span> — Programming abstractions for on-device AI.
+                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>AlphaStream Intelligence</span> — your local AI CFO.
               </p>
+              {/* Jarvis CFO: keep the upstream attribution (Apache-2.0) */}
               <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
-                Part of Intelligence Per Watt, a research initiative at Stanford SAIL.
+                Built on OpenJarvis (Apache-2.0), part of Intelligence Per Watt, a research initiative at Stanford SAIL.
               </p>
               <div className="flex gap-3 mt-3 text-xs">
                 <a
