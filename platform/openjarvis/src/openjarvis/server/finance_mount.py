@@ -17,7 +17,7 @@ import os
 import pathlib
 import httpx
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 
 logger = logging.getLogger(__name__)
 
@@ -78,18 +78,23 @@ def mount_finance(app: FastAPI) -> None:
         headers = {
             k: v for k, v in request.headers.items() if k.lower() not in _HOP_HEADERS
         }
+        # Jarvis CFO: chat answers are a stream (text/event-stream) and a local
+        # model can take minutes, so streams are passed through as they arrive,
+        # with a long read timeout, instead of being buffered.
+        client = httpx.AsyncClient(timeout=httpx.Timeout(120.0, read=900.0))
         try:
-            # A client per request keeps this safe across event loops; the
-            # backend is on localhost so there is no connection setup cost.
-            async with httpx.AsyncClient(timeout=120.0) as client:
-                upstream = await client.request(
+            upstream = await client.send(
+                client.build_request(
                     request.method,
                     url,
                     params=request.query_params,
                     headers=headers,
                     content=await request.body(),
-                )
+                ),
+                stream=True,
+            )
         except httpx.HTTPError as exc:
+            await client.aclose()
             logger.warning("Finance backend unreachable at %s: %s", url, exc)
             return Response(
                 content='{"detail": "The finance backend is not running."}',
@@ -101,8 +106,23 @@ def mount_finance(app: FastAPI) -> None:
             for k, v in upstream.headers.items()
             if k.lower() not in _HOP_HEADERS
         }
+        if upstream.headers.get("content-type", "").startswith("text/event-stream"):
+            async def relay():
+                try:
+                    async for chunk in upstream.aiter_raw():
+                        yield chunk
+                finally:
+                    await upstream.aclose()
+                    await client.aclose()
+
+            return StreamingResponse(relay(), status_code=upstream.status_code, headers=out_headers)
+        try:
+            content = await upstream.aread()
+        finally:
+            await upstream.aclose()
+            await client.aclose()
         return Response(
-            content=upstream.content,
+            content=content,
             status_code=upstream.status_code,
             headers=out_headers,
         )

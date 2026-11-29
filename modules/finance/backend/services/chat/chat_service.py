@@ -13,7 +13,7 @@ import logging
 from typing import AsyncIterator, List, Dict, Optional
 
 from config import CHAT_AGENTIC_ENABLED
-from services.chat import agent_loop, tools
+from services.chat import agent_loop, tools, ui_tools
 from services.chat.agents import registry as agent_registry
 from services.chat.agents.selector import select_agent
 from services.chat.grounding import build_grounding_block
@@ -81,6 +81,7 @@ def _build_system_prompt(
     chat_mode: Optional[str] = None,
     grounding_block: Optional[str] = None,
     tools_guidance: Optional[str] = None,
+    screen_block: Optional[str] = None,
 ) -> str:
     parts: list[str] = []
     if context_label:
@@ -89,6 +90,8 @@ def _build_system_prompt(
         parts.append(f"Chat mode: {chat_mode}.")
     if tools_guidance:
         parts.append(tools_guidance)
+    if screen_block:
+        parts.append(screen_block)
     if grounding_block:
         parts.append(grounding_block)
     context_block = "\n\n".join(parts)
@@ -169,6 +172,33 @@ async def stream_chat(
     chat_mode: Optional[str] = None,
     model_id: Optional[str] = None,
     agent_slug: Optional[str] = None,
+    screen: Optional[Dict] = None,
+    copilot_mode: Optional[str] = None,
+) -> AsyncIterator[str]:
+    """Stream one chat answer; see ``_stream_chat``.
+
+    ``screen`` comes from the Workspace page: what is on screen. With
+    ``copilot_mode`` "guide" or "build" the model also gets the workspace UI
+    tools (``ui_tools``), whose calls the page applies from the event stream.
+    """
+    token = ui_tools.begin(screen)
+    try:
+        async for event in _stream_chat(
+            messages, context_label, chat_mode, model_id, agent_slug, screen, copilot_mode
+        ):
+            yield event
+    finally:
+        ui_tools.end(token)
+
+
+async def _stream_chat(
+    messages: List[Dict[str, str]],
+    context_label: Optional[str],
+    chat_mode: Optional[str],
+    model_id: Optional[str],
+    agent_slug: Optional[str],
+    screen: Optional[Dict],
+    copilot_mode: Optional[str],
 ) -> AsyncIterator[str]:
     """Yield SSE events: ``{"token"|"tool_call"|"tool_result"}`` then ``{"done": true}``.
 
@@ -191,11 +221,11 @@ async def stream_chat(
     agent = agent_registry.resolve_agent(agent_slug)
     spec = resolve_model(model_id or agent.suggested_model_id)
     agent_tools = [t for t in agent.tool_names if tools.has_tools([t])]
-    use_tools = (
-        CHAT_AGENTIC_ENABLED
-        and agent.grounding_mode == "tools"
-        and bool(agent_tools)
-    )
+    if agent.grounding_mode != "tools":
+        agent_tools = []
+    ui_names = ui_tools.tool_names_for_mode(copilot_mode) if screen else []
+    screen_block = ui_tools.screen_prompt(screen, copilot_mode) if screen else None
+    use_tools = CHAT_AGENTIC_ENABLED and bool(agent_tools or ui_names)
     logger.info(
         "[CHAT] agent=%s mode=%s model_id=%r -> %s/%s tools=%d",
         agent.slug, agent.grounding_mode, model_id,
@@ -209,12 +239,13 @@ async def stream_chat(
         system_prompt = _build_system_prompt(
             agent.persona, context_label, chat_mode,
             tools_guidance=_tools_guidance(agent_tools),
+            screen_block=screen_block,
         )
         emitted = False
         try:
             async for event in agent_loop.run_agent(
                 spec.provider, spec.api_model_name, system_prompt, cleaned,
-                tool_names=list(agent_tools),
+                tool_names=list(agent_tools) + ui_names,
             ):
                 emitted = True
                 yield _sse_event(event)
@@ -237,7 +268,8 @@ async def stream_chat(
     # Inject path: grounding_mode "inject", agentic disabled, or tools fallback.
     grounding_block = await _safe_grounding(cleaned, context_label)
     system_prompt = _build_system_prompt(
-        agent.persona, context_label, chat_mode, grounding_block=grounding_block
+        agent.persona, context_label, chat_mode, grounding_block=grounding_block,
+        screen_block=screen_block,
     )
     provider = get_provider_module(spec.provider)
 
