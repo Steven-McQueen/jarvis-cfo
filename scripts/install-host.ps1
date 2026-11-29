@@ -10,10 +10,13 @@ $oj = Join-Path $root "platform\openjarvis"
 
 function Step($msg) { Write-Host ""; Write-Host "== $msg" }
 # The web app needs npm 11. Use the installed npm when it is 11, else fetch it once.
-$script:npmIs11 = ((npm -v) -match '^11\.')
+$script:npmIs11 = ((npm.cmd -v) -match '^11\.')
+# npm.cmd/npx.cmd, not npm: PowerShell names are case-insensitive, so "npm" inside
+# the Npm function would call the function itself. The .cmd shims also avoid
+# execution-policy blocks on npm.ps1.
 function Npm {
     param([Parameter(ValueFromRemainingArguments = $true)][string[]]$NpmArgs)
-    if ($script:npmIs11) { & npm @NpmArgs } else { & npx.cmd -y npm@11 @NpmArgs }
+    if ($script:npmIs11) { & npm.cmd @NpmArgs } else { & npx.cmd -y npm@11 @NpmArgs }
     if ($LASTEXITCODE -ne 0) { throw "npm $($NpmArgs -join ' ') failed" }
 }
 
