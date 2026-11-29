@@ -138,9 +138,9 @@ export function CommandBar({ onAsk }: { onAsk?: (text: string) => void }) {
 
   return (
     <div className="relative">
-      {/* Command line: --card, --border, --ring and --primary tokens from index.css */}
-      <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 focus-within:ring-2 focus-within:ring-ring">
-        <ChevronRight className="h-4 w-4 shrink-0 text-primary" />
+      {/* Same input surface as the Intelligence composer (.chat-composer in index.css) */}
+      <div className="chat-composer flex items-center gap-2 px-4">
+        <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--chat-faint)' }} />
         <input
           ref={inputRef}
           value={value}
@@ -150,16 +150,17 @@ export function CommandBar({ onAsk }: { onAsk?: (text: string) => void }) {
           spellCheck={false}
           autoComplete="off"
           aria-label="Command bar"
-          className="h-10 w-full bg-transparent font-mono text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+          className="h-11 w-full bg-transparent text-[0.9375rem] placeholder:text-[var(--chat-faint)] focus:outline-none"
+          style={{ color: 'var(--chat-text)' }}
         />
         {suggestions.length > 0 && (
           <div className="hidden shrink-0 items-center gap-1 md:flex">
             {suggestions.map((s) => (
-              <span key={s.alias} className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-secondary-foreground">
+              <span key={s.alias} className="chat-suggest-row rounded-md px-1.5 py-0.5 text-[11px]">
                 {s.alias}
               </span>
             ))}
-            <span className="text-[11px] text-muted-foreground">Tab</span>
+            <span className="text-[11px]" style={{ color: 'var(--chat-faint)' }}>Tab</span>
           </div>
         )}
       </div>
@@ -167,12 +168,12 @@ export function CommandBar({ onAsk }: { onAsk?: (text: string) => void }) {
         <p className={cn('mt-1 px-1 text-xs', feedback.ok ? 'text-muted-foreground' : 'text-negative')}>{feedback.text}</p>
       )}
       {showHelp && (
-        <div className="absolute left-0 right-0 top-12 z-20 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg">
+        <div className="chat-model-menu absolute left-0 right-0 top-14 z-20 rounded-xl p-3">
           <table className="w-full text-sm">
             <tbody>
               {COMMAND_HELP.map(([cmd, what]) => (
                 <tr key={cmd}>
-                  <td className="whitespace-nowrap py-1 pr-4 font-mono text-xs text-primary">{cmd}</td>
+                  <td className="whitespace-nowrap py-1 pr-4 font-mono text-xs" style={{ color: 'var(--chat-accent)' }}>{cmd}</td>
                   <td className="py-1 text-muted-foreground">{what}</td>
                 </tr>
               ))}

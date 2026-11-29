@@ -86,23 +86,23 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
         outlineOffset: highlighted || aiChanged ? 2 : undefined,
       }}
       className={cn(
-        // Surfaces: --card, --border and --ring tokens from index.css
-        'flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card',
+        // Same surface as the Intelligence Center: --chat-surface and --chat-border in index.css
+        'group flex min-w-0 flex-col overflow-hidden rounded-xl border border-[var(--chat-border)] bg-[var(--chat-surface)]',
         dragOver && 'ring-2 ring-ring',
       )}
     >
-      <header className="flex h-9 shrink-0 items-center gap-2 border-b border-border px-2">
+      <header className="flex h-10 shrink-0 items-center gap-2 border-b border-[var(--chat-border)] px-3">
         <span
           draggable
           onDragStart={(e) => onDragStart(e, panel.id)}
           onDragEnd={onDragEnd}
           title="Drag to move"
-          className="cursor-grab text-muted-foreground active:cursor-grabbing"
+          className="cursor-grab text-[var(--chat-faint)] opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 active:cursor-grabbing"
         >
           <GripVertical className="h-4 w-4" />
         </span>
-        <span className="font-mono text-[11px] text-muted-foreground">{index + 1}</span>
-        <h2 className="min-w-0 truncate text-sm font-medium text-foreground">{title}</h2>
+        <span className="text-[0.7rem] text-[var(--chat-faint)]">{index + 1}</span>
+        <h2 className="min-w-0 truncate text-[0.8125rem] font-medium text-[var(--chat-text)]">{title}</h2>
         {aiChanged && (
           <span className="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide" style={{ color: 'var(--chat-accent)' }}>
             AI
@@ -111,23 +111,24 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
         {symbol && !panel.title && (
           <span
             title={pinned ? `Pinned to ${symbol}` : `Follows the focus ticker (${symbol})`}
-            className="shrink-0 whitespace-nowrap rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-secondary-foreground"
+            className="shrink-0 whitespace-nowrap rounded-md border border-[var(--chat-border)] px-1.5 py-0.5 text-[0.7rem] text-[var(--chat-muted)]"
           >
             {symbol}
           </span>
         )}
-        <div className="ml-auto flex items-center">
+        <div className="ml-auto flex items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
           <DropdownMenu>
             <DropdownMenuTrigger
-              className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              className="chat-action-btn"
               aria-label="Panel options"
             >
               <MoreHorizontal className="h-4 w-4" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="chat-model-menu w-48">
               <DropdownMenuLabel>Width</DropdownMenuLabel>
               {PANEL_WIDTHS.map((w) => (
                 <DropdownMenuItem
+                  className="chat-model-menu-item"
                   key={w}
                   disabled={w === panel.w}
                   onSelect={() => dispatch({ type: 'resize_panel', panelId: panel.id, w })}
@@ -137,12 +138,14 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
               ))}
               <DropdownMenuSeparator />
               <DropdownMenuItem
+                  className="chat-model-menu-item"
                 disabled={panel.h >= MAX_HEIGHT}
                 onSelect={() => dispatch({ type: 'resize_panel', panelId: panel.id, h: panel.h + 1 })}
               >
                 Taller
               </DropdownMenuItem>
               <DropdownMenuItem
+                  className="chat-model-menu-item"
                 disabled={panel.h <= MIN_HEIGHT}
                 onSelect={() => dispatch({ type: 'resize_panel', panelId: panel.id, h: panel.h - 1 })}
               >
@@ -150,12 +153,14 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
+                  className="chat-model-menu-item"
                 disabled={index === 0}
                 onSelect={() => dispatch({ type: 'move_panel', panelId: panel.id, toIndex: index - 1 })}
               >
                 Move earlier
               </DropdownMenuItem>
               <DropdownMenuItem
+                  className="chat-model-menu-item"
                 disabled={index === count - 1}
                 onSelect={() => dispatch({ type: 'move_panel', panelId: panel.id, toIndex: index + 1 })}
               >
@@ -166,6 +171,7 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
                   <DropdownMenuSeparator />
                   {pinned ? (
                     <DropdownMenuItem
+                  className="chat-model-menu-item"
                       onSelect={() =>
                         dispatch({ type: 'update_panel', panelId: panel.id, props: { symbol: undefined }, title: null })
                       }
@@ -174,6 +180,7 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
                     </DropdownMenuItem>
                   ) : (
                     <DropdownMenuItem
+                  className="chat-model-menu-item"
                       onSelect={() =>
                         dispatch({ type: 'update_panel', panelId: panel.id, props: { symbol: active.focusSymbol } })
                       }
@@ -188,7 +195,7 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
           <button
             type="button"
             onClick={() => dispatch({ type: 'remove_panel', panelId: panel.id })}
-            className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            className="chat-action-btn"
             aria-label={`Close ${title}`}
           >
             <X className="h-4 w-4" />

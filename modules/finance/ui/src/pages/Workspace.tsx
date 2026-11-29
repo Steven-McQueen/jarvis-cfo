@@ -75,8 +75,8 @@ function WorkspaceTabs() {
   const { workspaces, active, switchWorkspace, createWorkspace, dispatch, undo, redo, canUndo, canRedo } = useWorkspace();
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" role="tablist">
+    <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+      <div className="flex min-w-0 items-center gap-1 overflow-x-auto" role="tablist">
         {workspaces.map((w) => (
           <button
             key={w.id}
@@ -85,11 +85,11 @@ function WorkspaceTabs() {
             aria-selected={w.id === active.id}
             onClick={() => switchWorkspace(w.id)}
             className={cn(
-              // Tabs: --primary, --muted-foreground and --accent tokens from index.css
-              'whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition-colors',
+              // Same tab style as the Intelligence Center header: --muted and --muted-foreground tokens from index.css
+              'whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
               w.id === active.id
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                ? 'bg-muted text-foreground'
+                : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
             )}
           >
             {w.name}
@@ -97,7 +97,7 @@ function WorkspaceTabs() {
         ))}
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             aria-label="New workspace"
           >
             <Plus className="h-4 w-4" />
@@ -115,7 +115,7 @@ function WorkspaceTabs() {
       </div>
       <div className="flex items-center gap-1">
         <DropdownMenu>
-          <DropdownMenuTrigger className="rounded-md border border-border px-3 py-1.5 text-sm text-foreground hover:bg-accent hover:text-accent-foreground">
+          <DropdownMenuTrigger className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground">
             Add panel
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="max-h-96 w-72 overflow-y-auto">
@@ -141,7 +141,7 @@ function WorkspaceTabs() {
           disabled={!canUndo}
           aria-label="Undo"
           title="Undo"
-          className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-40"
+          className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground disabled:opacity-40"
         >
           <Undo2 className="h-4 w-4" />
         </button>
@@ -151,7 +151,7 @@ function WorkspaceTabs() {
           disabled={!canRedo}
           aria-label="Redo"
           title="Redo"
-          className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-40"
+          className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted/60 hover:text-foreground disabled:opacity-40"
         >
           <Redo2 className="h-4 w-4" />
         </button>
@@ -180,9 +180,16 @@ function WorkspaceBody() {
   };
 
   return (
-    <div className="flex flex-col gap-3 py-4 xl:flex-row">
-      <div className="min-w-0 flex-1 space-y-3">
+    <div className="relative flex h-full flex-col bg-background">
+      {/* Header copied from the Intelligence Center: serif title, tabs on the right */}
+      <div className="flex flex-shrink-0 items-center justify-between gap-4 border-b border-border/50 px-6 pb-3 pt-4">
+        <h1 className="shrink-0 text-lg font-semibold text-foreground" style={{ fontFamily: 'var(--font-serif)' }}>
+          Workspace
+        </h1>
         <WorkspaceTabs />
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4 xl:flex-row xl:overflow-hidden">
+      <div className="min-w-0 flex-1 space-y-3 xl:overflow-y-auto">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <CommandBar onAsk={ask} />
@@ -194,7 +201,7 @@ function WorkspaceBody() {
                 setOpen(true);
                 writePref(OPEN_KEY, 'true');
               }}
-              className="flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-sm text-foreground hover:bg-accent"
+              className="chat-suggest-row flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm"
             >
               <Sparkles className="h-4 w-4" style={{ color: 'var(--chat-accent)' }} /> Copilot
             </button>
@@ -211,7 +218,7 @@ function WorkspaceBody() {
         <WorkspaceGrid />
       </div>
       {open && (
-        <div className="xl:sticky xl:top-4 xl:h-[calc(100vh-10rem)] xl:w-80 xl:shrink-0">
+        <div className="h-[28rem] xl:h-auto xl:w-80 xl:shrink-0 xl:overflow-hidden">
           <CopilotDock
             models={models}
             modelId={validModel}
@@ -238,6 +245,7 @@ function WorkspaceBody() {
           />
         </div>
       )}
+      </div>
     </div>
   );
 }
