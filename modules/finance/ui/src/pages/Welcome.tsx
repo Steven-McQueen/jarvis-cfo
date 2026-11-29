@@ -32,8 +32,12 @@ const PRINCIPLES = [
 export default function Welcome() {
   const navigate = useNavigate();
   useEffect(() => {
+    const previousTitle = document.title;
     document.title = 'Welcome | AlphaStream Intelligence';
     markWelcomeSeen(); // the tour auto-opens only on the first visit
+    return () => {
+      document.title = previousTitle;
+    };
   }, []);
 
   const start = () => {
