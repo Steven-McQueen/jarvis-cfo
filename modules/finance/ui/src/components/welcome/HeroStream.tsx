@@ -62,7 +62,7 @@ export function HeroStream() {
         if (p.t > 1.05) { p.t = -0.02; p.lane = Math.floor(Math.random() * LANES); }
         const [x1, y1] = pos(p.lane, p.t, time);
         const fade = Math.min(1, Math.max(0, p.t * 4)) * Math.min(1, (1.05 - p.t) * 5);
-        ctx.strokeStyle = col(0.12 + 0.55 * fade * (0.5 + p.hue * 0.5));
+        ctx.strokeStyle = col(0.07 + 0.34 * fade * (0.5 + p.hue * 0.5));
         ctx.lineWidth = p.size;
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
       }

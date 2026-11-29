@@ -9,7 +9,7 @@ export function NewsCard() {
         <span>2 hours ago</span>
         <span className="ml-auto flex gap-1.5">
           {['NVDA', 'AMD'].map((t) => <span key={t} className="rounded border border-border px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
-          <span className="rounded border border-primary/40 px-1.5 py-0.5 text-primary">Sentiment: mixed</span>
+          <span className="rounded border border-border px-1.5 py-0.5 text-muted-foreground">Sentiment: mixed</span>
         </span>
       </div>
       <h4 className="font-page-heading mt-3 text-[19px] font-semibold leading-snug text-foreground">Data-centre buyers split orders between two accelerator vendors as supply loosens</h4>

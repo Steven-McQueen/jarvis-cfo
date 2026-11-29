@@ -77,7 +77,7 @@ export default function Welcome() {
         <HeroStream />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
         <div className="pointer-events-none absolute -bottom-6 left-1/2 w-full -translate-x-1/2 select-none whitespace-nowrap text-center text-[11.5vw] font-semibold leading-none tracking-[0.08em] as-ghost" style={{ fontFamily: 'var(--font-page-heading)' }} aria-hidden="true">ALPHASTREAM</div>
-        <div className="pointer-events-none absolute left-1/2 top-[58%] h-[900px] w-[1500px] -translate-x-1/2 rounded-[50%] border-t border-primary/30" style={{ boxShadow: '0 -40px 120px -40px hsl(var(--primary) / 0.28)' }} aria-hidden="true" />
+        <div className="pointer-events-none absolute left-1/2 top-[58%] h-[900px] w-[1500px] -translate-x-1/2 rounded-[50%] border-t border-foreground/10" aria-hidden="true" />
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-24 pt-24 sm:pt-32 lg:grid-cols-[1.15fr_1fr]">
           <div>

@@ -47,8 +47,8 @@ export function CompareTable({ ret, vol, dd, range }: { ret: [number, number]; v
     <div>
       <div className="grid grid-cols-[minmax(110px,1.1fr)_1fr_1fr] items-center gap-x-4 border-b border-border px-4 py-2.5 text-xs">
         <span />
-        <span className="flex items-center gap-1.5 font-semibold text-foreground"><i className="h-1.5 w-1.5 rounded-full bg-primary" />NVDA</span>
-        <span className="flex items-center gap-1.5 font-semibold text-foreground"><i className="h-1.5 w-1.5 rounded-full" style={{ background: 'hsl(var(--accent-cyan-text))' }} />AMD</span>
+        <span className="flex items-center gap-1.5 font-semibold text-foreground"><i className="h-1.5 w-1.5 rounded-full bg-foreground" />NVDA</span>
+        <span className="flex items-center gap-1.5 font-semibold text-foreground"><i className="h-1.5 w-1.5 rounded-full" style={{ background: 'hsl(var(--foreground) / 0.45)' }} />AMD</span>
       </div>
       {groups.map((g) => (
         <div key={g.title}>
@@ -65,15 +65,15 @@ export function CompareTable({ ret, vol, dd, range }: { ret: [number, number]; v
                   {win && <i className="h-1 w-1 rounded-full bg-primary" aria-label="leads" />}
                 </div>
                 <div className="mt-1 h-[3px] overflow-hidden rounded-full bg-muted">
-                  <div className="as-grow h-full rounded-full" style={{ width: `${Math.max(4, (Math.abs(v) / Math.abs(max)) * 100)}%`, background: win ? color : 'hsl(var(--muted-foreground) / 0.45)', ['--delay' as string]: `${0.4 + i * 0.05}s` }} />
+                  <div className="as-grow h-full rounded-full" style={{ width: `${Math.max(4, (Math.abs(v) / Math.abs(max)) * 100)}%`, background: win ? color : 'hsl(var(--muted-foreground) / 0.3)', ['--delay' as string]: `${0.4 + i * 0.05}s` }} />
                 </div>
               </div>
             );
             return (
               <div key={r.label} className="grid grid-cols-[minmax(110px,1.1fr)_1fr_1fr] items-center gap-x-4 border-b border-border/60 px-4 py-2 text-xs last:border-0">
                 <span className="text-muted-foreground">{r.label}</span>
-                {cell(r.a, aWin, 'hsl(var(--primary))')}
-                {cell(r.b, bWin, 'hsl(var(--accent-cyan-text))')}
+                {cell(r.a, aWin, 'hsl(var(--foreground) / 0.8)')}
+                {cell(r.b, bWin, 'hsl(var(--foreground) / 0.8)')}
               </div>
             );
           })}

@@ -117,7 +117,7 @@ export function CandleChart({ range, onRange, built }: { range: Range; onRange: 
             {mode === 'candle' ? (
               data.map((c, i) => {
                 const upc = c.c >= c.o;
-                const col = upc ? 'hsl(var(--positive))' : 'hsl(var(--negative))';
+                const col = upc ? 'hsl(var(--positive) / 0.78)' : 'hsl(var(--negative) / 0.78)';
                 return (
                   <g key={i}>
                     <line x1={x(i)} x2={x(i)} y1={y(c.h)} y2={y(c.l)} stroke={col} strokeWidth="1" />
@@ -131,7 +131,7 @@ export function CandleChart({ range, onRange, built }: { range: Range; onRange: 
                 <path d={linePath} fill="none" stroke="hsl(var(--primary))" strokeWidth="1.8" strokeLinejoin="round" />
               </>
             )}
-            <path d={maPath} fill="none" stroke="hsl(var(--accent-blue-text))" strokeWidth="1.4" strokeDasharray="5 4" />
+            <path d={maPath} fill="none" stroke="hsl(var(--foreground) / 0.6)" strokeWidth="1.3" strokeDasharray="5 4" />
           </g>
           {built && (
             <g style={{ opacity: 0, animation: 'as-fade 0.5s ease 1.7s forwards' }}>
@@ -149,7 +149,7 @@ export function CandleChart({ range, onRange, built }: { range: Range; onRange: 
             {([['Open', cur.o], ['High', cur.h], ['Low', cur.l], ['Close', cur.c]] as const).map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4"><span className="text-muted-foreground">{k}</span><span className="tabular-nums text-foreground">{money(v)}</span></div>
             ))}
-            {ma[idx] != null && <div className="mt-1 flex justify-between gap-4"><span style={{ color: 'hsl(var(--accent-blue-text))' }}>WMA 50</span><span className="tabular-nums text-foreground">{money(ma[idx] as number)}</span></div>}
+            {ma[idx] != null && <div className="mt-1 flex justify-between gap-4"><span className="text-muted-foreground">WMA 50</span><span className="tabular-nums text-foreground">{money(ma[idx] as number)}</span></div>}
           </div>
         )}
       </div>

@@ -28,7 +28,7 @@ export function TiltPreview() {
       <div
         ref={ref}
         className="as-tilt overflow-hidden rounded-xl border border-border bg-card/90 shadow-2xl backdrop-blur"
-        style={{ boxShadow: '0 40px 90px -30px hsl(var(--primary) / 0.25), 0 20px 50px -20px rgb(0 0 0 / 0.6)' }}
+        style={{ boxShadow: '0 40px 90px -30px rgb(0 0 0 / 0.7), 0 20px 50px -20px rgb(0 0 0 / 0.6)' }}
       >
         <div className="flex items-center gap-2 border-b border-border px-4 py-2.5 text-[11px] text-dim">
           <span className="font-semibold text-foreground">Workspace</span> / NVDA vs AMD
@@ -50,7 +50,7 @@ export function TiltPreview() {
                 <rect key={`v${i}`} x={x(i) - cw / 2} width={cw} y={H - (c.v / maxV) * 26} height={(c.v / maxV) * 26} fill="hsl(var(--muted-foreground))" opacity="0.22" />
               ))}
               {data.map((c, i) => {
-                const col = c.c >= c.o ? 'hsl(var(--positive))' : 'hsl(var(--negative))';
+                const col = c.c >= c.o ? 'hsl(var(--positive) / 0.78)' : 'hsl(var(--negative) / 0.78)';
                 return (
                   <g key={i}>
                     <line x1={x(i)} x2={x(i)} y1={y(c.h)} y2={y(c.l)} stroke={col} strokeWidth="0.9" />
@@ -58,12 +58,12 @@ export function TiltPreview() {
                   </g>
                 );
               })}
-              <path d={maPath} fill="none" stroke="hsl(var(--accent-blue-text))" strokeWidth="1.3" strokeDasharray="4 3" />
+              <path d={maPath} fill="none" stroke="hsl(var(--foreground) / 0.6)" strokeWidth="1.3" strokeDasharray="4 3" />
             </g>
           </svg>
           <ul className="mt-3 space-y-1 font-mono text-[10.5px] text-muted-foreground">
             {['get_prices  NVDA, AMD  1y', 'get_earnings  actual vs estimate', 'compute_risk  drawdown'].map((t) => (
-              <li key={t} className="flex items-center gap-2"><Check className="h-3 w-3 text-primary" />{t}</li>
+              <li key={t} className="flex items-center gap-2"><Check className="h-3 w-3 text-muted-foreground" />{t}</li>
             ))}
           </ul>
         </div>

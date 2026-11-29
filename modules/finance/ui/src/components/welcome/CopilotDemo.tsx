@@ -34,7 +34,7 @@ function Block({ i, children, className }: { i: number; children: React.ReactNod
 const H = ({ children }: { children: React.ReactNode }) => <h3 className="font-page-heading mt-8 text-[19px] font-semibold text-foreground">{children}</h3>;
 const P = ({ children }: { children: React.ReactNode }) => <p className="text-[14.5px] leading-[1.7] text-muted-foreground">{children}</p>;
 const B = ({ children }: { children: React.ReactNode }) => <strong className="font-semibold text-foreground">{children}</strong>;
-const Cite = ({ n }: { n: number }) => <sup className="ml-0.5 cursor-default text-[10px] font-medium text-primary">[{n}]</sup>;
+const Cite = ({ n }: { n: number }) => <sup className="ml-0.5 cursor-default text-[10px] font-medium text-dim">[{n}]</sup>;
 
 /** The Workspace co-pilot answering one question: a chat reply that mixes prose with live, interactive panels. Sample data only. */
 export function CopilotDemo({ active }: { active: boolean }) {
@@ -88,7 +88,7 @@ export function CopilotDemo({ active }: { active: boolean }) {
               <ul className="space-y-1 font-mono text-[11.5px]">
                 {TOOLS.map((tl, i) => (
                   <li key={tl} className={cn('flex items-center gap-2 transition-opacity duration-300', i < tool || built ? 'text-muted-foreground opacity-100' : i === tool ? 'text-foreground opacity-100' : 'opacity-0')}>
-                    {i < tool || built ? <Check className="h-3 w-3 text-primary" /> : <span className="h-3 w-3 animate-spin rounded-full border border-dim border-t-transparent" />}
+                    {i < tool || built ? <Check className="h-3 w-3 text-muted-foreground" /> : <span className="h-3 w-3 animate-spin rounded-full border border-dim border-t-transparent" />}
                     {tl}
                   </li>
                 ))}

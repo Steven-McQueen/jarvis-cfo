@@ -37,7 +37,7 @@ function EarningsDots({ ticker, color }: { ticker: 'NVDA' | 'AMD'; color: string
           const beat = act[i] >= est[i];
           const surprise = (act[i] / est[i] - 1) * 100;
           const d = `${i * 0.12 + 0.2}s`;
-          const col = beat ? 'hsl(var(--primary))' : 'hsl(var(--negative))';
+          const col = beat ? 'hsl(var(--positive) / 0.85)' : 'hsl(var(--negative) / 0.85)';
           return (
             <g key={q}>
               <line x1={x(i)} x2={x(i)} y1={y(est[i])} y2={y(act[i])} stroke={col} strokeOpacity="0.45" strokeWidth="1.5" className="as-fade" style={{ ['--delay' as string]: d }} />
@@ -64,8 +64,8 @@ export function EarningsComparison() {
         <span className="ml-auto text-dim">EPS, surprise % under each quarter</span>
       </div>
       <div className="grid md:grid-cols-2 md:divide-x md:divide-border">
-        <EarningsDots ticker="NVDA" color="hsl(var(--primary))" />
-        <EarningsDots ticker="AMD" color="hsl(var(--accent-cyan-text))" />
+        <EarningsDots ticker="NVDA" color="hsl(var(--foreground))" />
+        <EarningsDots ticker="AMD" color="hsl(var(--foreground) / 0.45)" />
       </div>
     </div>
   );
@@ -146,7 +146,7 @@ export function AnalystConsensus() {
             <span className="text-muted-foreground">Mean target <span className="font-semibold tabular-nums text-foreground">{c.target}</span></span>
           </div>
           <div className="flex h-2 overflow-hidden rounded-full bg-muted">
-            {[[c.buy, 'hsl(var(--positive))'], [c.hold, 'hsl(var(--warning))'], [c.sell, 'hsl(var(--negative))']].map(([w, col], k) => (
+            {[[c.buy, 'hsl(var(--foreground) / 0.75)'], [c.hold, 'hsl(var(--muted-foreground) / 0.45)'], [c.sell, 'hsl(var(--negative) / 0.75)']].map(([w, col], k) => (
               <div key={k} className="as-grow h-full" style={{ width: `${w}%`, background: col as string, ['--delay' as string]: `${0.3 + i * 0.15 + k * 0.1}s` }} />
             ))}
           </div>
