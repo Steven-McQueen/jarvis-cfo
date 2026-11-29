@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { Routes, Route } from 'react-router';
+import { Routes, Route, Navigate } from 'react-router';
 import { Layout } from './components/Layout';
 import { ChatPage } from './pages/ChatPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -10,6 +10,18 @@ import { DataSourcesPage } from './pages/DataSourcesPage';
 import { LogsPage } from './pages/LogsPage';
 // Jarvis CFO: AlphaStream finance app inside Jarvis
 import { FinancePage } from './pages/FinancePage';
+
+// Jarvis CFO: a first-time visitor lands on the Finance app, whose splash and welcome tour
+// run there. The finance app is served from this same origin, so it shares this storage flag.
+function HomeRoute() {
+  let welcomed = true;
+  try {
+    welcomed = localStorage.getItem('alphastream.welcomed') === '1';
+  } catch {
+    welcomed = true;
+  }
+  return welcomed ? <ChatPage /> : <Navigate to="/finance" replace />;
+}
 import { CommandPalette } from './components/CommandPalette';
 import { SetupScreen } from './components/SetupScreen';
 import { Toaster } from './components/ui/sonner';
@@ -191,7 +203,7 @@ export default function App() {
       <UpdateChecker />
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<ChatPage />} />
+          <Route index element={<HomeRoute />} />
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="get-started" element={<GetStartedPage />} />
