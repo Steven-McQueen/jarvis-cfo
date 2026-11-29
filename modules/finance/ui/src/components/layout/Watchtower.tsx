@@ -32,8 +32,22 @@ function formatRelativeTime(dateStr: string): string {
   return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 }
 
+const WATCHTOWER_KEY = 'alphastream.watchtower.collapsed';
+const WATCHTOWER_MIN_WIDTH = 1280;
+
 export function Watchtower() {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  // Starts collapsed when the window is too narrow for it; the choice is remembered.
+  const [isCollapsed, setIsCollapsedState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(WATCHTOWER_KEY);
+      if (saved !== null) return saved === '1';
+    } catch { /* storage unavailable */ }
+    return typeof window !== 'undefined' && window.innerWidth < WATCHTOWER_MIN_WIDTH;
+  });
+  const setIsCollapsed = (value: boolean) => {
+    setIsCollapsedState(value);
+    try { localStorage.setItem(WATCHTOWER_KEY, value ? '1' : '0'); } catch { /* ignore */ }
+  };
   const { 
     indices, 
     sectorPerformance, 

@@ -292,9 +292,9 @@ export function SecondaryNav() {
   }, [currentPath]);
 
   return (
-    <nav className="flex items-center justify-between h-9 px-5 border-b border-border bg-background">
+    <nav className="flex items-center justify-between gap-4 h-9 px-5 border-b border-border bg-background">
       {/* Tab Links */}
-      <div ref={tabsRef} className="relative flex items-center gap-0 h-full">
+      <div ref={tabsRef} className="relative flex items-center gap-0 h-full min-w-0 overflow-x-auto overflow-y-hidden scrollbar-none">
         {NAV_TABS.map((tab) => {
           const active = isActive(tab.path);
           return (
@@ -323,10 +323,11 @@ export function SecondaryNav() {
       </div>
 
       {/* Right side: Sentiment + Search + Market Status */}
-      <div className="flex items-center gap-4">
-        <SentimentIndicator />
+      <div className="flex items-center gap-4 shrink-0">
+        {/* Narrow windows keep the tabs and search; these come back when there is room */}
+        <div className="hidden xl:flex"><SentimentIndicator /></div>
         <StockSearch />
-        <MarketStatusBadge />
+        <div className="hidden 2xl:flex"><MarketStatusBadge /></div>
       </div>
     </nav>
   );
