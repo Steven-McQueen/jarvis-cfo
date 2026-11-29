@@ -7,6 +7,7 @@ so the .env file is only a fallback for running AlphaStream on its own.
 from __future__ import annotations
 
 import os
+import uuid
 from pathlib import Path
 from typing import Dict, Optional
 
@@ -31,6 +32,43 @@ def credentials_path() -> Optional[Path]:
         if p.exists():
             return p
     return None
+
+
+def _home_dir() -> Path:
+    """The OpenJarvis data folder this machine uses (where credentials.toml lives or would live)."""
+    path = credentials_path()
+    if path is not None:
+        return path.parent
+    if os.environ.get("OPENJARVIS_HOME"):
+        return Path(os.environ["OPENJARVIS_HOME"]).expanduser()
+    return Path.home() / ".openjarvis"
+
+
+# Used only if the per-machine id cannot be stored.
+_FALLBACK_LOCAL_USER_ID = "00000000-0000-4000-8000-00000000c0f0"
+
+
+def local_user_id() -> str:
+    """The user id this installation acts as when there is no sign-in.
+
+    ``JARVIS_CFO_LOCAL_USER_ID`` wins (use it to keep data saved under an
+    existing account id). Otherwise each installation gets its own random id,
+    stored in ``finance-local-user`` next to credentials.toml, so two people
+    who share one database each get their own watchlist and chats.
+    """
+    env = os.environ.get("JARVIS_CFO_LOCAL_USER_ID", "").strip()
+    if env:
+        return env
+    file = _home_dir() / "finance-local-user"
+    try:
+        if file.exists():
+            return str(uuid.UUID(file.read_text().strip()))
+        file.parent.mkdir(parents=True, exist_ok=True)
+        new_id = str(uuid.uuid4())
+        file.write_text(new_id + "\n")
+        return new_id
+    except (OSError, ValueError):
+        return _FALLBACK_LOCAL_USER_ID
 
 
 def read_finance_keys() -> Dict[str, str]:

@@ -199,7 +199,6 @@ export default function App() {
           <Route path="agents" element={<AgentsPage />} />
           <Route path="logs" element={<LogsPage />} />
           <Route path="finance" element={<FinancePage />} />
-          <Route path="finance/*" element={<FinancePage />} />
         </Route>
       </Routes>
       <Toaster position="bottom-right" />

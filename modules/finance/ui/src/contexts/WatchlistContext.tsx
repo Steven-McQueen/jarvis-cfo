@@ -13,9 +13,6 @@ const WatchlistContext = createContext<WatchlistContextType | undefined>(undefin
 
 const STORAGE_KEY = 'watchlist';
 const DEFAULT_WATCHLIST = ['ASML', 'NVDA', 'MSFT', 'AMZN'];
-// When the finance app runs inside AlphaStream Intelligence, the menu shows the
-// same list and listens for this message to stay up to date.
-const MESSAGE_TYPE = 'alphastream-watchlist';
 
 function readLocal(): string[] | null {
   try {
@@ -33,16 +30,6 @@ function writeLocal(list: string[]) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
   } catch {
     /* storage unavailable */
-  }
-}
-
-function notifyParent(list: string[]) {
-  try {
-    if (window.parent !== window) {
-      window.parent.postMessage({ type: MESSAGE_TYPE, tickers: list }, window.location.origin);
-    }
-  } catch {
-    /* not embedded */
   }
 }
 
@@ -78,7 +65,6 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
       setWatchlist(next);
       writeLocal(next);
       saveToServer(next);
-      notifyParent(next);
     },
     [saveToServer],
   );
@@ -98,10 +84,8 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
           listRef.current = data.tickers;
           setWatchlist(data.tickers);
           writeLocal(data.tickers);
-          notifyParent(data.tickers);
         } else {
           saveToServer(listRef.current);
-          notifyParent(listRef.current);
         }
       } catch {
         /* backend unreachable or no database: stay on the browser copy */

@@ -51,14 +51,13 @@ SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
 
 # Jarvis CFO: inside Jarvis there is no separate finance login. When
 # JARVIS_CFO_LOCAL_MODE is on, requests without a token that come from this
-# machine (the Jarvis proxy) act as one local user. Set
-# JARVIS_CFO_LOCAL_USER_ID to your old Supabase user id to keep chats and
-# AI settings saved under it. Off by default, so standalone AlphaStream keeps
-# its Supabase login.
+# machine (the Jarvis proxy) act as one local user. Each installation has its
+# own user id (see jarvis_credentials.local_user_id), so people sharing a
+# database keep separate watchlists and chats. Set JARVIS_CFO_LOCAL_USER_ID to
+# an existing account id to keep data saved under it. Off by default, so
+# standalone AlphaStream keeps its Supabase login.
 JARVIS_CFO_LOCAL_MODE = os.getenv("JARVIS_CFO_LOCAL_MODE", "false").lower() in ("1", "true", "yes")
-JARVIS_CFO_LOCAL_USER_ID = os.getenv(
-    "JARVIS_CFO_LOCAL_USER_ID", "00000000-0000-4000-8000-00000000c0f0"
-).strip()
+JARVIS_CFO_LOCAL_USER_ID = jarvis_credentials.local_user_id() if JARVIS_CFO_LOCAL_MODE else ""
 
 # ============================================================================
 # DATABASE CONFIGURATION (Supabase PostgreSQL)

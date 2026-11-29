@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import { ConversationList } from './ConversationList';
 import { AlphaStreamMark } from '../AlphaStreamMark';
-import { WatchlistSection } from './WatchlistSection';
 import { useAppStore } from '../../lib/store';
 
 export function Sidebar() {
@@ -208,15 +207,10 @@ export function Sidebar() {
             <ConversationList searchQuery={searchQuery} />
           </div>
 
-          {/* Jarvis CFO: favorite stocks, shown from the finance watchlist */}
-          <WatchlistSection />
-
           {/* Bottom nav */}
           <nav className="px-2 pb-3 pt-2 flex flex-col gap-0.5" style={{ borderTop: '1px solid var(--color-border)' }}>
             {navItems.map((item) => {
-              const isActive = item.path === '/finance'
-                ? location.pathname === '/finance' || location.pathname.startsWith('/finance/')
-                : location.pathname === item.path;
+              const isActive = location.pathname === item.path;
               return (
                 <button
                   key={item.path}

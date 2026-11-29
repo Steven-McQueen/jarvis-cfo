@@ -2,7 +2,6 @@
 // the Jarvis server serves at /finance-app (see server/finance_mount.py), so it
 // lives inside the Jarvis window and uses the keys from Settings > Finance.
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { getBase } from '../lib/api';
 
@@ -11,16 +10,9 @@ import { getBase } from '../lib/api';
 const FINANCE_SCALE = 0.65;
 
 export function FinancePage() {
+  const src = `${getBase()}/finance-app/`;
   const [status, setStatus] = useState<'checking' | 'ok' | 'down'>('checking');
   const [reloadKey, setReloadKey] = useState(0);
-  // /finance/watchlist opens that page inside the finance app, and
-  // /finance?stock=NVDA opens that stock's detail (used by the menu's Watchlist).
-  const location = useLocation();
-  const sub = location.pathname.replace(/^\/finance\/?/, '');
-  const stock = new URLSearchParams(location.search).get('stock');
-  const src = `${getBase()}/finance-app/${sub}${stock ? `?stock=${encodeURIComponent(stock)}` : ''}`;
-  // A new navigation with ?stock= reloads the frame even for the same URL.
-  const frameKey = `${reloadKey}-${stock ? location.key : ''}`;
 
   useEffect(() => {
     let cancelled = false;
@@ -58,7 +50,7 @@ export function FinancePage() {
       )}
       <div className="relative flex-1 min-h-0 overflow-hidden">
         <iframe
-          key={frameKey}
+          key={reloadKey}
           title="Finance"
           src={src}
           className="absolute top-0 left-0 border-0"
