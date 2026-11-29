@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import asyncio
+from datetime import datetime, timedelta, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -84,16 +85,36 @@ def _fetch_metrics_for_ticker(ticker: str) -> dict:
     market_cap = stock.get("market_cap") if stock else None
     image = None
 
+    # Stored rows outside the S&P 500 store ratios as fractions; S&P rows use percent.
+    if stock and not stock.get("is_sp500"):
+        roe = _pct(roe)
+        gross_margin = _pct(gross_margin)
+        net_margin = _pct(net_margin)
+
+    # Stale rows (older than a day) are not trusted for price and change.
+    stale = False
+    if stock:
+        lu = stock.get("last_updated")
+        try:
+            if isinstance(lu, str):
+                lu = datetime.fromisoformat(lu.replace("Z", "+00:00"))
+            if lu.tzinfo is None:
+                lu = lu.replace(tzinfo=timezone.utc)
+            stale = (datetime.now(timezone.utc) - lu) > timedelta(days=1)
+        except Exception:
+            stale = True
+
     # Stocks outside the stored universe (e.g. ASML) have no row: take the live quote.
-    if not stock or price is None or change_1d is None:
+    if not stock or price is None or change_1d is None or stale:
         try:
             q = fmp_client.get_quote(ticker)
             if q:
                 name = name or q.get("name")
-                price = price if price is not None else q.get("price")
-                change_1d = change_1d if change_1d is not None else q.get("changesPercentage")
-                volume = volume or q.get("volume")
-                market_cap = market_cap or q.get("marketCap")
+                if q.get("price"):
+                    price = q.get("price")
+                    change_1d = q.get("changesPercentage")
+                    volume = q.get("volume") or volume
+                    market_cap = q.get("marketCap") or market_cap
         except Exception as e:
             print(f"[WATCHLIST] quote fallback error for {ticker}: {e}")
 
