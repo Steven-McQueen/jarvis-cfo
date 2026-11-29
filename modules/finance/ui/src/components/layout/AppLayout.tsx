@@ -8,6 +8,7 @@ import { CommandPalette } from '@/components/layout/CommandPalette';
 
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'AlphaStream',
+  '/workspace': 'Workspace',
   '/intelligence': 'Intelligence',
   '/market': 'Market',
   '/screener': 'Screener',
