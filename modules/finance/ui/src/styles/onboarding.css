@@ -56,3 +56,6 @@
 @keyframes as-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .as-grow { transform-origin: left; transform: scaleX(0); animation: as-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards; }
 @media (prefers-reduced-motion: reduce) { .as-grow { animation-duration: 0.01s; } }
+@keyframes as-reveal-w { to { width: 330px; } }
+.as-reveal-w { animation: as-reveal-w 2s cubic-bezier(0.65, 0, 0.35, 1) 0.9s forwards; }
+@media (prefers-reduced-motion: reduce) { .as-reveal-w { animation-duration: 0.01s; } }
