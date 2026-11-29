@@ -11,6 +11,7 @@ import {
 import { cn } from '@/lib/utils';
 import { CommandBar } from '@/workspace/CommandBar';
 import { WorkspaceGrid } from '@/workspace/WorkspaceGrid';
+import { InboxBar } from '@/workspace/InboxBar';
 import { WorkspaceProvider, useWorkspace } from '@/workspace/WorkspaceContext';
 import { listPanelTypes } from '@/workspace/registry';
 import { TEMPLATES } from '@/workspace/templates';
@@ -206,6 +207,7 @@ function WorkspaceBody() {
           </p>
         )}
         <AiReviewBar />
+        <InboxBar />
         <WorkspaceGrid />
       </div>
       {open && (

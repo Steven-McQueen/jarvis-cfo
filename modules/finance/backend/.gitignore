@@ -5,3 +5,5 @@ venv/
 data/sp500_fallback.json 
 data/*.db
 data/*.sqlite
+data/workspace_inbox.json
+data/workspace_inbox.tmp

@@ -21,6 +21,7 @@ from services.universe_importer import bootstrap_sp500_stocks, ensure_full_symbo
 
 # ── Route modules ────────────────────────────────────────────────────────────
 from routes.health import router as health_router
+from routes.workspace import router as workspace_router
 from routes.live import router as live_router
 from routes.screener import router as screener_router
 from routes.universe import router as universe_router
@@ -65,6 +66,7 @@ app.add_middleware(
 
 # ── Include routers ──────────────────────────────────────────────────────────
 app.include_router(health_router)
+app.include_router(workspace_router)
 app.include_router(live_router)
 app.include_router(screener_router)
 app.include_router(universe_router)
