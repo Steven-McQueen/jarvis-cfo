@@ -2,6 +2,10 @@
 import jarvis_credentials
 jarvis_credentials.apply()
 
+# Jarvis CFO: mask API keys in everything the backend prints or logs
+import log_redaction
+log_redaction.install()
+
 # AlphaStream API Backend — thin entrypoint
 # All route logic lives in routes/*. This file creates the app, adds
 # middleware, includes routers, and handles the startup event.
