@@ -1,0 +1,51 @@
+/* Splash and Welcome animations. Colours come from the AlphaStream tokens in index.css. */
+
+@keyframes as-draw { to { stroke-dashoffset: 0; } }
+@keyframes as-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes as-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes as-pop { 0% { opacity: 0; transform: scale(0.85) translateY(8px); } 100% { opacity: 1; transform: none; } }
+@keyframes as-pulse-ring { 0% { transform: scale(0.6); opacity: 0.7; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes as-flow { to { stroke-dashoffset: -24; } }
+@keyframes as-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes as-scan { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@keyframes as-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes as-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes as-splash-out { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
+@keyframes as-glow { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.65; } }
+
+.as-grid-bg {
+  background-image:
+    linear-gradient(to right, hsl(var(--border) / 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--border) / 0.35) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+}
+
+.as-glow {
+  background: radial-gradient(closest-side, hsl(var(--primary) / 0.28), transparent);
+  animation: as-glow 4s ease-in-out infinite;
+}
+
+.as-draw { stroke-dasharray: var(--len, 200); stroke-dashoffset: var(--len, 200); animation: as-draw var(--dur, 1.2s) cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) forwards; }
+.as-flow-line { stroke-dasharray: 4 8; animation: as-flow 1.1s linear infinite; }
+.as-rise { opacity: 0; animation: as-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards; }
+.as-fade { opacity: 0; animation: as-fade 0.8s ease var(--delay, 0s) forwards; }
+.as-pop { opacity: 0; animation: as-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) forwards; }
+.as-float { animation: as-float 5s ease-in-out infinite; }
+.as-ring { transform-origin: center; transform-box: fill-box; animation: as-pulse-ring 2.2s ease-out infinite; }
+.as-caret { animation: as-blink 1s steps(1) infinite; }
+.as-bar { transform-origin: bottom; animation: as-bar 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both; }
+.as-splash-out { animation: as-splash-out 0.55s ease forwards; }
+.as-scan::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.35), transparent); animation: as-scan 1.4s ease-in-out infinite; }
+
+/* Scroll reveal: content is visible by default; hidden only once JS marks the section as pending. */
+.as-reveal[data-pending='true'] { opacity: 0; transform: translateY(24px); }
+.as-reveal { transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .as-draw, .as-rise, .as-fade, .as-pop, .as-bar { animation-duration: 0.01s; animation-delay: 0s; }
+  .as-flow-line, .as-float, .as-ring, .as-glow, .as-scan::after, .as-caret { animation: none; }
+  .as-reveal { transition: none; }
+}
+@keyframes as-bar-x { from { width: 0; } to { width: 100%; } }

@@ -2,7 +2,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { useCallback, useState } from "react";
+import { SplashScreen } from "@/components/brand/SplashScreen";
+import Welcome from "./pages/Welcome";
+import { hasSeenWelcome, splashShownThisSession } from "@/lib/onboarding";
 import { PortfolioProvider } from "@/contexts/PortfolioContext";
 import { MarketProvider } from "@/contexts/MarketContext";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -44,7 +48,19 @@ const queryClient = new QueryClient({
   },
 });
 
-const App = () => (
+// First run: after the splash, send a person who has never seen the tour to /welcome.
+function FirstRunGate({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  if (pathname === "/" && !hasSeenWelcome()) {
+    return <Navigate to="/welcome" replace />;
+  }
+  return <>{children}</>;
+}
+
+const App = () => {
+  const [splash, setSplash] = useState(!splashShownThisSession());
+  const endSplash = useCallback(() => setSplash(false), []);
+  return (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <BrowserRouter
@@ -59,7 +75,9 @@ const App = () => (
                 <StockDetailProvider>
               <Toaster />
               <Sonner />
+              <FirstRunGate>
               <Routes>
+                <Route path="/welcome" element={<Welcome />} />
                 {/* Public routes */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
@@ -238,7 +256,9 @@ const App = () => (
                 {/* 404 */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </FirstRunGate>
                   <StockDetailPortal />
+                  {splash && <SplashScreen onDone={endSplash} />}
                 </StockDetailProvider>
                 </ChatHistoryProvider>
               </WatchlistProvider>
@@ -248,7 +268,8 @@ const App = () => (
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 function StockDetailPortal() {
   const { selectedStock, selectedIndex, closeStockDetail } = useStockDetail();
