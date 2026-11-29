@@ -14,7 +14,7 @@
  *   UNDO, REDO, HELP, GO NEWS
  */
 import { SymbolSchema, type WorkspaceAction, type WorkspaceSpec } from './spec';
-import { findPanelTypeByAlias, getPanelType, listPanelTypes } from './registry';
+import { findPanelTypeByAlias, getPanelType, listAddablePanelTypes } from './registry';
 import { TEMPLATES } from './templates';
 
 export type CommandResult =
@@ -102,7 +102,7 @@ export function parseCommand(input: string, ws: WorkspaceSpec, all: WorkspaceSpe
       return { kind: 'restore_defaults', message: 'Restored the starting workspaces.' };
     case 'ADD': {
       if (!rest) {
-        const names = listPanelTypes().map((t) => t.aliases[0]).join(', ');
+        const names = listAddablePanelTypes().map((t) => t.aliases[0]).join(', ');
         return { kind: 'error', message: `Panels: ${names}` };
       }
       return parseCommand(rest, ws, all);
