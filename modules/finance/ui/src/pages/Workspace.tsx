@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { WorkspaceComposer } from '@/workspace/WorkspaceComposer';
 import { WorkspaceGrid } from '@/workspace/WorkspaceGrid';
 import { WorkspaceRail } from '@/workspace/WorkspaceRail';
+import { WorkspaceHistory } from '@/workspace/WorkspaceHistory';
 import { WorkspaceProvider, useWorkspace } from '@/workspace/WorkspaceContext';
 import { AskContext, useAsk, type AskApi } from '@/workspace/AskContext';
 import { TEMPLATES } from '@/workspace/templates';
@@ -81,7 +82,8 @@ function WorkspaceTabs() {
   return (
     <div className="flex min-w-0 items-center gap-1">
       <div className="flex min-w-0 items-center gap-1 overflow-x-auto" role="tablist" aria-label="Workspace pages">
-        {workspaces.map((w) => (
+        {/* Dashboards get tabs; pages built from a goal live in the history on the left */}
+        {workspaces.filter((w) => !w.goal || w.id === active.id).map((w) => (
           <button
             key={w.id}
             type="button"
@@ -90,12 +92,12 @@ function WorkspaceTabs() {
             onClick={() => switchWorkspace(w.id)}
             className={cn(TAB, w.id === active.id ? 'bg-muted text-foreground' : TAB_IDLE)}
           >
-            {w.name}
+            {w.goal ? (w.name.length > 28 ? `${w.name.slice(0, 26)}...` : w.name) : w.name}
           </button>
         ))}
       </div>
       <DropdownMenu>
-        <DropdownMenuTrigger className={ICON_BTN} aria-label="New page" title="New page">
+        <DropdownMenuTrigger className={ICON_BTN} aria-label="New page from a template" title="New page from a template">
           <Plus className="h-4 w-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="chat-model-menu w-64 p-1">
@@ -308,7 +310,7 @@ function WorkspaceBody() {
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <WorkspaceRail className="hidden border-r border-border/50 lg:flex" />
+        <WorkspaceHistory className="hidden border-r border-border/50 lg:flex" />
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* The only scrolling area on the page */}
@@ -358,6 +360,7 @@ function WorkspaceBody() {
             />
           </div>
         </div>
+        <WorkspaceRail className="hidden border-l border-border/50 xl:flex" />
       </div>
     </div>
     </AskContext.Provider>

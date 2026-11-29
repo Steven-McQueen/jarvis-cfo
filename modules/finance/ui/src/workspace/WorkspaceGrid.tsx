@@ -1,21 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefCallback } from 'react';
 import { HALF_MAX, PanelFrame } from './PanelFrame';
 import { useWorkspace } from './WorkspaceContext';
 import type { PanelSpec } from './spec';
 
 /** Below this width of the page column, every module takes the full row. */
-const STACK_BELOW_PX = 1100;
+const STACK_BELOW_PX = 760;
 
-function useStacked(): boolean {
-  const query = `(max-width: ${STACK_BELOW_PX - 1}px)`;
-  const [stacked, setStacked] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const onChange = () => setStacked(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, [query]);
-  return stacked;
+/** Watches the column's own width, since the side panels change how much room it has. */
+function useStacked(): [RefCallback<HTMLDivElement>, boolean] {
+  const [stacked, setStacked] = useState(false);
+  const observer = useRef<ResizeObserver | null>(null);
+  const ref = useCallback((el: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    if (!el) return;
+    observer.current = new ResizeObserver(([entry]) => setStacked(entry.contentRect.width < STACK_BELOW_PX));
+    observer.current.observe(el);
+  }, []);
+  useEffect(() => () => observer.current?.disconnect(), []);
+  return [ref, stacked];
 }
 
 /**
@@ -42,7 +44,7 @@ function rowLayout(panels: PanelSpec[]): boolean[] {
 
 export function WorkspaceGrid() {
   const { active } = useWorkspace();
-  const stacked = useStacked();
+  const [gridRef, stacked] = useStacked();
 
   if (!active.panels.length) {
     return (
@@ -55,7 +57,7 @@ export function WorkspaceGrid() {
 
   const full = rowLayout(active.panels);
   return (
-    <div className="grid grid-cols-2 gap-x-5 gap-y-8">
+    <div ref={gridRef} className="grid grid-cols-2 gap-x-5 gap-y-8">
       {active.panels.map((panel, i) => (
         <PanelFrame key={panel.id} panel={panel} index={i} count={active.panels.length} fullRow={stacked || full[i]} />
       ))}
