@@ -559,8 +559,13 @@ export function SettingsPage() {
               </div>
             </SettingRow>
             <SettingRow label="API URL" description="Set if backend runs on a different port or host">
+              {/* Jarvis CFO: a text field above a password field looks like a login
+                  form, so browsers autofilled an email here. Mark both as non-login. */}
               <input
-                type="text"
+                type="url"
+                name="openjarvis-api-url"
+                autoComplete="off"
+                data-lpignore="true"
                 value={settings.apiUrl}
                 onChange={(e) => { updateSettings({ apiUrl: e.target.value }); showSaved(); }}
                 placeholder="http://localhost:8000"
@@ -578,7 +583,9 @@ export function SettingsPage() {
                 value={settings.apiKey}
                 onChange={(e) => { updateSettings({ apiKey: e.target.value }); showSaved(); }}
                 placeholder="OPENJARVIS_API_KEY"
-                autoComplete="off"
+                name="openjarvis-api-key"
+                autoComplete="new-password"
+                data-lpignore="true"
                 className="text-sm px-3 py-1.5 rounded-lg outline-none w-56"
                 style={{
                   background: 'var(--color-bg-secondary)',
