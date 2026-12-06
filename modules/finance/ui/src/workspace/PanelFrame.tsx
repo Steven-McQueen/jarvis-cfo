@@ -143,8 +143,7 @@ export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
     >
       <header className="relative mb-2 flex h-7 items-center gap-2 px-1">
         <h2
-          className="min-w-0 truncate text-[1rem] font-medium text-[var(--chat-text)]"
-          style={{ fontFamily: 'var(--font-serif)' }}
+          className="vt-display min-w-0 truncate text-[1.2rem] text-[var(--color-ink)]"
         >
           {title}
         </h2>
@@ -280,15 +279,21 @@ export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
           outlineOffset: marked || isArriving ? 3 : undefined,
         }}
         className={cn(
-          'min-w-0 rounded-xl',
+          'min-w-0',
           type.fixedHeight && 'overflow-hidden',
           // Modules without a card of their own get the Intelligence surface: --chat-surface and --chat-border
-          !type.ownCard && 'border border-[var(--chat-border)] bg-[var(--chat-surface)]',
+          !type.ownCard && 'vt-ticks bg-[var(--color-paper-2)]',
         )}
       >
         <PanelErrorBoundary key={`${panel.type}:${symbol ?? ''}`}>
           <Body panelId={panel.id} props={panel.props} focusSymbol={active.focusSymbol} />
         </PanelErrorBoundary>
+        {!type.ownCard && (
+          <>
+            <span className="vt-t1" aria-hidden />
+            <span className="vt-t2" aria-hidden />
+          </>
+        )}
       </div>
     </section>
   );

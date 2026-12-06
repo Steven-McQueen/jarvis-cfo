@@ -54,15 +54,13 @@ function AiReviewBar() {
         The AI made {aiReview.count} {aiReview.count === 1 ? 'change' : 'changes'} to this page.
       </span>
       <div className="ml-auto flex gap-1.5">
-        <button type="button" onClick={undoAiChanges} className="chat-suggest-row rounded-lg px-3 py-1 text-xs">
+        <button type="button" onClick={undoAiChanges} className="vt-pill !px-3 !py-1 text-xs">
           Undo all
         </button>
         <button
           type="button"
           onClick={keepAiChanges}
-          className="rounded-lg px-3 py-1 text-xs font-medium"
-          // Neutral primary: green stays reserved for gains
-          style={{ background: 'var(--chat-text)', color: 'var(--chat-bg)' }}
+          className="vt-pill vt-pill-primary !px-3 !py-1 text-xs"
         >
           Keep
         </button>
@@ -157,12 +155,14 @@ function PageHeading() {
   ].filter(Boolean);
   return (
     <div className="mb-8">
-      <h2 className="text-[1.7rem] leading-tight text-foreground" style={{ fontFamily: 'var(--font-serif)' }}>
+      <h2 className="vt-display text-[2.4rem] leading-[1.05] text-[var(--color-ink)]">
         {active.goal ?? active.name}
       </h2>
       {/* Meta line in the Intelligence faint tone: --chat-faint */}
-      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 text-[0.8125rem] text-[var(--chat-faint)]" style={{ fontFamily: 'var(--font-sans, Inter, system-ui, sans-serif)' }}>
-        <span>{meta.join(' \u00b7 ')}</span>
+      <p className="mt-3 flex flex-wrap items-center gap-x-5 text-[0.8125rem] text-[var(--chat-faint)]" style={{ fontFamily: 'var(--font-sans, Inter, system-ui, sans-serif)' }}>
+        {meta.map((m) => (
+          <span key={m as string}>{m}</span>
+        ))}
         {active.goal && (
           <button
             type="button"
@@ -190,7 +190,7 @@ const EXAMPLE_GOALS = [
 function StartFromGoal({ onGoal }: { onGoal: (goal: string) => void }) {
   return (
     <div className="flex flex-col items-center px-2 pt-[12vh] text-center">
-      <h2 className="text-[1.7rem] leading-tight text-foreground" style={{ fontFamily: 'var(--font-serif)' }}>
+      <h2 className="vt-display text-[2.4rem] leading-[1.05] text-[var(--color-ink)]">
         What do you want to understand?
       </h2>
       {/* Intelligence empty-state tones: --chat-muted, --chat-faint */}
@@ -224,7 +224,7 @@ function Suggestions() {
           <span className="min-w-0 flex-1 text-[var(--chat-muted)]">
             Suggested next: <span className="text-[var(--chat-text)]">{sg.label}</span>
           </span>
-          <button type="button" onClick={() => dismissSuggestion(sg.id)} className="chat-suggest-row rounded-lg px-3 py-1 text-xs">
+          <button type="button" onClick={() => dismissSuggestion(sg.id)} className="vt-pill !px-3 !py-1 text-xs">
             Not now
           </button>
           <button
@@ -234,9 +234,7 @@ function Suggestions() {
               dismissSuggestion(sg.id);
               if (!ask(sg.request, { mode: 'build' })) prefill(sg.request);
             }}
-            className="rounded-lg px-3 py-1 text-xs font-medium disabled:opacity-40"
-            // Neutral primary: green stays reserved for gains
-            style={{ background: 'var(--chat-text)', color: 'var(--chat-bg)' }}
+            className="vt-pill vt-pill-primary !px-3 !py-1 text-xs disabled:opacity-40"
           >
             Add
           </button>
@@ -360,7 +358,7 @@ function WorkspaceBody() {
     <div className="relative flex h-full flex-col bg-background">
       {/* Header copied from the Intelligence Center: serif title, tabs on the right */}
       <div className="flex flex-shrink-0 items-center justify-between gap-4 border-b border-border/50 px-6 pb-3 pt-4">
-        <h1 className="shrink-0 text-lg font-semibold text-foreground" style={{ fontFamily: 'var(--font-serif)' }}>
+        <h1 className="vt-display shrink-0 text-xl text-[var(--color-ink)]">
           Workspace
         </h1>
         <WorkspaceTabs />
