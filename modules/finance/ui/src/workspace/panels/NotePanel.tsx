@@ -70,7 +70,7 @@ export function NotePanel({ panelId, text, sources = [] }: { panelId: string; te
       <button
         type="button"
         onClick={() => setEditing(true)}
-        className="absolute right-2 top-2 rounded-md border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100 focus:opacity-100"
+        className="mt-1 text-[0.75rem] text-[var(--chat-faint)] opacity-0 transition-opacity hover:text-[var(--chat-text)] focus-visible:opacity-100 group-hover:opacity-100"
       >
         Edit
       </button>

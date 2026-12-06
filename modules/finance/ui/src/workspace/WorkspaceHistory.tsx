@@ -1,4 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAsk } from './AskContext';
 import { cn } from '@/lib/utils';
 import { useWorkspace } from './WorkspaceContext';
 
@@ -23,6 +25,7 @@ function ago(iso: string): string {
 
 export function WorkspaceHistory({ className }: { className?: string }) {
   const { workspaces, active, switchWorkspace, createWorkspace, deleteWorkspace } = useWorkspace();
+  const { busy } = useAsk();
   const pages = [...workspaces].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
   return (
@@ -38,13 +41,13 @@ export function WorkspaceHistory({ className }: { className?: string }) {
           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[var(--chat-muted)] transition-colors hover:bg-[var(--chat-surface-up)] hover:text-[var(--chat-text)]"
         >
           <Plus className="h-4 w-4" />
-          New page
+          New research
         </button>
       </div>
-      <div className="px-3 pb-1.5 pt-2">
-        <p className="text-[0.8125rem] font-medium text-[var(--chat-muted)]">Recent</p>
+      <div className="px-3 pb-1.5 pt-3">
+        <p className="text-[0.75rem] text-[var(--chat-faint)]">Reports</p>
       </div>
-      <div className="scrollbar-slim flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
+      <div className="scrollbar-slim min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
         {pages.map((w) => {
           const on = w.id === active.id;
           const n = w.panels.length;
@@ -64,13 +67,9 @@ export function WorkspaceHistory({ className }: { className?: string }) {
               )}
             >
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 truncate text-[0.8125rem] font-medium">
-                  {/* A dot marks pages the AI built from a goal (--chat-accent) */}
-                  {w.goal && <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: 'var(--chat-accent)' }} />}
-                  <span className="truncate">{w.goal ?? w.name}</span>
-                </p>
+                <p className="truncate text-[0.8125rem]">{w.goal ?? w.name}</p>
                 <p className="text-[0.7rem] text-[var(--chat-faint)]">
-                  {ago(w.updatedAt)} &middot; {n} {n === 1 ? 'module' : 'modules'}
+                  {w.goal ? 'Agent report' : `${n} ${n === 1 ? 'section' : 'sections'}`}, {ago(w.updatedAt).toLowerCase()}
                 </p>
               </div>
               {workspaces.length > 1 && (
@@ -90,6 +89,31 @@ export function WorkspaceHistory({ className }: { className?: string }) {
             </div>
           );
         })}
+      </div>
+      <div className="shrink-0 px-2 pb-4">
+        <p className="px-3 pb-1.5 pt-3 text-[0.75rem] text-[var(--chat-faint)]">Agents</p>
+        <div className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[0.8125rem] text-[var(--chat-muted)]">
+          <span>Research agent</span>
+          {/* Working state in the AI accent, --chat-accent */}
+          <span className="text-[0.75rem]" style={{ color: busy ? 'var(--chat-accent)' : 'var(--chat-faint)' }}>
+            {busy ? 'Writing' : 'Ready'}
+          </span>
+        </div>
+        <p className="px-3 pb-1.5 pt-3 text-[0.75rem] text-[var(--chat-faint)]">Data</p>
+        {[
+          ['Portfolio', '/portfolio'],
+          ['Watchlist', '/watchlist'],
+          ['Screener', '/screener'],
+          ['Markets', '/market'],
+        ].map(([label, to]) => (
+          <Link
+            key={to}
+            to={to}
+            className="block rounded-lg px-3 py-1.5 text-[0.8125rem] text-[var(--chat-muted)] transition-colors hover:bg-[var(--chat-surface-up)] hover:text-[var(--chat-text)]"
+          >
+            {label}
+          </Link>
+        ))}
       </div>
     </aside>
   );
