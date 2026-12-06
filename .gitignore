@@ -37,6 +37,3 @@ config/openjarvis-mcp-servers.json
 # Host logs
 logs/
 backups/
-
-# Hallmark run records
-modules/finance/ui/.hallmark/
