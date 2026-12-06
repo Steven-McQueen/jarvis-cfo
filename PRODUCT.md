@@ -7,13 +7,13 @@
 web
 
 ## Users
-Andreas, a finance-focused individual investor and student, working on his own Windows computers (and later his phone over Tailscale). He researches stocks, markets and his portfolio, and wants an AI to do the legwork. Source: project memory and thread, inferred from the thread, not from a fresh interview.
+Andreas, a finance-focused individual investor and student, plus other people who want a local AI finance terminal. The main job is stock research. Confirmed by Andreas on 2026-12-06.
 
 ## Product Purpose
 AlphaStream Intelligence is a local-first AI finance workspace inside the Jarvis platform. The Workspace page is where an AI agent builds and keeps up to date research pages (reports, charts, tables, due diligence) from a goal the user states.
 
 ## Positioning
-The agent owns the page: it plans, builds live, refreshes pages and says what changed since the user last looked. The user directs and can ask it to explain, dig deeper or change any module.
+An open-source, high-quality AI finance terminal that runs completely locally and can work autonomously. AI-native, adaptable, and easy to use from Claude or chat plugins. The agent owns the page: it plans, builds live, refreshes pages and says what changed since the user last looked. Confirmed by Andreas on 2026-12-06.
 
 ## Operating Context
 Runs inside the local Jarvis app at /finance-app. Models can be local (Ollama) or an API model the user picked. Data comes from FMP, Finnhub and FRED keys set in Settings.
