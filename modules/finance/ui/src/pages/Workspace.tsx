@@ -61,8 +61,8 @@ function AiReviewBar() {
           type="button"
           onClick={keepAiChanges}
           className="rounded-lg px-3 py-1 text-xs font-medium"
-          // Same green as the composer's send button: --chat-send, --chat-send-fg
-          style={{ background: 'var(--chat-send)', color: 'var(--chat-send-fg)' }}
+          // Neutral primary: green stays reserved for gains
+          style={{ background: 'var(--chat-text)', color: 'var(--chat-bg)' }}
         >
           Keep
         </button>
@@ -108,7 +108,7 @@ function WorkspaceTabs() {
             <span className="text-[0.8125rem]">Ask the AI to build a page</span>
             <span className="text-[0.7rem] text-[var(--chat-faint)]">Start from a question; the AI plans and builds it.</span>
           </DropdownMenuItem>
-          <DropdownMenuLabel className="px-2 pb-1 pt-2 text-[0.65rem] uppercase tracking-wider text-[var(--chat-faint)]">
+          <DropdownMenuLabel className="px-2 pb-1 pt-2 text-[0.75rem] text-[var(--chat-faint)]">
             Or start from
           </DropdownMenuLabel>
           {TEMPLATES.filter((t) => t.key !== 'blank').map((t) => (
@@ -219,7 +219,7 @@ function Suggestions() {
     <div className="mt-8 space-y-2">
       {items.map((sg) => (
         // Dashed outline like a module that is not there yet: --chat-border, AI dot --chat-accent
-        <div key={sg.id} className="flex items-center gap-3 rounded-xl border border-dashed border-[var(--chat-border)] px-4 py-3 text-[0.8125rem]">
+        <div key={sg.id} className="flex items-center gap-3 rounded-xl border border-[var(--chat-border)] px-4 py-3 text-[0.8125rem]">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: 'var(--chat-accent)' }} />
           <span className="min-w-0 flex-1 text-[var(--chat-muted)]">
             Suggested next: <span className="text-[var(--chat-text)]">{sg.label}</span>
@@ -235,8 +235,8 @@ function Suggestions() {
               if (!ask(sg.request, { mode: 'build' })) prefill(sg.request);
             }}
             className="rounded-lg px-3 py-1 text-xs font-medium disabled:opacity-40"
-            // Same green as the composer's send button: --chat-send, --chat-send-fg
-            style={{ background: 'var(--chat-send)', color: 'var(--chat-send-fg)' }}
+            // Neutral primary: green stays reserved for gains
+            style={{ background: 'var(--chat-text)', color: 'var(--chat-bg)' }}
           >
             Add
           </button>
@@ -251,8 +251,8 @@ function BuildingCard() {
   const { busy, live } = useAsk();
   if (!busy) return null;
   return (
-    <div className="mt-8 rounded-xl border border-dashed border-[var(--chat-border-h)] px-4 py-4" role="status">
-      <p className="text-[0.65rem] uppercase tracking-[0.1em] text-[var(--chat-faint)]">Working</p>
+    <div className="mt-8 rounded-xl border border-[var(--chat-border)] px-4 py-4" role="status">
+      <p className="text-[0.75rem] text-[var(--chat-faint)]">Working</p>
       <p className="mt-1 text-[0.8125rem] text-[var(--chat-muted)]">{live ?? 'Thinking'}...</p>
       {/* Placeholder lines in the composer tone: --chat-surface-up */}
       <div className="mt-3 h-2 w-2/3 animate-pulse rounded bg-[var(--chat-surface-up)]" />

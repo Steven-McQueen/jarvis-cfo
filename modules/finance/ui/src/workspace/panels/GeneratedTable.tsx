@@ -70,7 +70,7 @@ export function MetricTiles({ symbol, fields, caption }: { symbol: string; field
       <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
         {fields.map((f) => (
           <div key={f} className="min-w-0">
-            <p className="text-[0.65rem] uppercase tracking-[0.1em] text-[var(--chat-faint)]">{STOCK_FIELDS[f]?.label ?? f}</p>
+            <p className="text-[0.75rem] text-[var(--chat-faint)]">{STOCK_FIELDS[f]?.label ?? f}</p>
             <p className={cn('mt-1 text-xl font-semibold tabular-nums text-[var(--chat-text)]', tone(f, d?.[f]))}>
               {r.isLoading ? '...' : formatValue(d?.[f], STOCK_FIELDS[f]?.format ?? 'ratio')}
             </p>

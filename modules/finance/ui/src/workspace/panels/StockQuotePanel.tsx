@@ -37,7 +37,7 @@ function Change({ label, value }: { label: string; value?: number }) {
   return (
     <div className="flex flex-col gap-0.5">
       {/* Labels use the Intelligence faint tone (--chat-faint in index.css); gains and losses use --positive and --negative */}
-      <span className="text-[0.7rem] uppercase tracking-wider text-[var(--chat-faint)]">{label}</span>
+      <span className="text-[0.75rem] text-[var(--chat-faint)]">{label}</span>
       <span className={cn('text-sm font-medium', ok && value! >= 0 ? 'text-positive' : ok ? 'text-negative' : 'text-[var(--chat-muted)]')}>
         {ok ? `${value! >= 0 ? '+' : ''}${value!.toFixed(2)}%` : '-'}
       </span>
@@ -77,7 +77,7 @@ export function StockQuotePanel({ symbol }: { symbol: string }) {
           {data.sector ? ` · ${data.sector}` : ''}
         </p>
         <div className="mt-1 flex items-baseline justify-between gap-2">
-          <span className="text-[0.8125rem] uppercase tracking-wider text-[var(--chat-faint)]">{data.ticker}</span>
+          <span className="text-[0.8125rem] text-[var(--chat-faint)]">{data.ticker}</span>
           <span className="text-[1.6rem] font-semibold leading-tight text-[var(--chat-text)]">{fmtNum(data.price)}</span>
         </div>
       </div>

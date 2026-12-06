@@ -74,7 +74,7 @@ export function CopilotReply({ messages, isGenerating, activity, error, onClear,
     <div className="mb-2 overflow-hidden rounded-2xl border border-[var(--chat-border)] bg-[var(--chat-surface)]" aria-live="polite">
       <div className="flex items-center gap-2 px-4 pt-2.5">
         <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--chat-accent)' }} />
-        <span className="text-[0.65rem] uppercase tracking-[0.1em] text-[var(--chat-faint)]">AI</span>
+        <span className="text-[0.75rem] text-[var(--chat-faint)]">AI</span>
         <div className="ml-auto flex items-center">
           {(earlier > 0 || expanded) && (
             <button
