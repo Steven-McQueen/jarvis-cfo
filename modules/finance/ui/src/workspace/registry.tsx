@@ -262,6 +262,7 @@ const PANEL_TYPES: PanelType[] = [
   },
   {
     type: 'note',
+    ownCard: true,
     label: 'Note',
     description: 'A Markdown note: findings, key numbers or a checklist, written by the user or the copilot.',
     aliases: ['NOTE', 'MEMO'],
@@ -307,6 +308,7 @@ const PANEL_TYPES: PanelType[] = [
   },
   {
     type: 'metrics',
+    ownCard: true,
     label: 'Key numbers',
     description: 'Number tiles for one ticker, chosen by the AI.',
     aliases: [],

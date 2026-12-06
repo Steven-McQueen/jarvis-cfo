@@ -52,7 +52,7 @@ export function NotePanel({ panelId, text, sources = [] }: { panelId: string; te
   }
 
   return (
-    <div className="group relative px-4 py-3">
+    <div className="group relative px-1 py-1">
       {/* Rendered like Intelligence answers (chat-md-* classes in index.css) */}
       <div className="text-[0.9rem] text-[var(--chat-text)]">
         <ReactMarkdown remarkPlugins={MD_PLUGINS} components={mdComponents}>{text}</ReactMarkdown>
