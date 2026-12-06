@@ -146,17 +146,17 @@ export function Watchtower() {
         <div>
           <div className="flex items-center gap-2 mb-3">
             <BarChart3 className="w-3.5 h-3.5 text-dim" />
-            <h4 className="vt-sub text-[0.8125rem] text-[var(--color-ink-2)]">
+            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               Market Indices
             </h4>
           </div>
-          <div className="space-y-0">
+          <div className="space-y-2">
             {indices.slice(0, 5).map((index) => {
               const isPositive = (index.changePercent ?? 0) >= 0;
               return (
                 <div 
                   key={index.symbol} 
-                  className="flex items-center justify-between border-t border-[var(--color-rule)] py-2.5 first:border-t-0 transition-colors hover:bg-[var(--color-paper-2)] cursor-pointer"
+                  className="flex items-center justify-between p-2.5 bg-card/50 rounded-lg border border-border/50 hover:border-secondary transition-colors cursor-pointer"
                   onClick={() => openIndexDetail({ symbol: index.symbol, name: index.name })}
                 >
                   <div>
@@ -164,11 +164,11 @@ export function Watchtower() {
                     <div className="text-[10px] text-dim mt-0.5">{index.name}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-xs tabular-nums text-foreground">
+                    <div className="text-xs font-mono text-foreground">
                       {formatPrice(index.value ?? 0)}
                     </div>
                     <div className={cn(
-                      "text-[10px] tabular-nums flex items-center justify-end gap-0.5",
+                      "text-[10px] font-mono flex items-center justify-end gap-0.5",
                       isPositive ? "text-positive" : "text-negative"
                     )}>
                       {isPositive ? (
@@ -189,7 +189,7 @@ export function Watchtower() {
         <div>
           <div className="flex items-center gap-2 mb-3">
             <TrendingUp className="w-3.5 h-3.5 text-dim" />
-            <h4 className="vt-sub text-[0.8125rem] text-[var(--color-ink-2)]">
+            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               Sectors (1D)
             </h4>
           </div>
@@ -209,7 +209,7 @@ export function Watchtower() {
                         {sector.sector}
                       </span>
                       <span className={cn(
-                        "text-[11px] tabular-nums",
+                        "text-[11px] font-mono",
                         isPositive ? "text-positive" : "text-negative"
                       )}>
                         {isPositive ? '+' : ''}{change.toFixed(2)}%
@@ -235,7 +235,7 @@ export function Watchtower() {
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Activity className="w-3.5 h-3.5 text-dim" />
-              <h4 className="vt-sub text-[0.8125rem] text-[var(--color-ink-2)]">
+              <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 Key Indicators
               </h4>
             </div>
@@ -247,13 +247,13 @@ export function Watchtower() {
                 return (
                   <div 
                     key={indicator.name}
-                    className="vt-ticks p-2.5"
+                    className="p-2.5 bg-card/50 rounded-lg border border-border/50"
                   >
                     <div className="text-[10px] text-dim truncate mb-1">
                       {indicator.name}
                     </div>
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm tabular-nums text-foreground">
+                      <span className="text-sm font-mono text-foreground">
                         {typeof indicator.value === 'number' 
                           ? indicator.value.toFixed(indicator.unit === '%' ? 2 : 1)
                           : indicator.value}
@@ -262,7 +262,7 @@ export function Watchtower() {
                     </div>
                     {change !== 0 && (
                       <div className={cn(
-                        "text-[10px] tabular-nums mt-0.5",
+                        "text-[10px] font-mono mt-0.5",
                         isPositive ? "text-positive" : "text-negative"
                       )}>
                         {isPositive ? '+' : ''}{change.toFixed(2)}
@@ -279,18 +279,18 @@ export function Watchtower() {
         <div>
           <div className="flex items-center gap-2 mb-3">
             <TrendingUp className="w-3.5 h-3.5 text-positive" />
-            <h4 className="vt-sub text-[0.8125rem] text-[var(--color-ink-2)]">
+            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               Top Sectors
             </h4>
           </div>
-          <div className="space-y-0">
+          <div className="space-y-2">
             {[...sectorPerformance]
               .sort((a, b) => (b.change1D ?? 0) - (a.change1D ?? 0))
               .slice(0, 3)
               .map((sector, idx) => (
                 <div 
                   key={sector.sector}
-                  className="flex items-center gap-3 border-t border-[var(--color-rule)] py-2 first:border-t-0"
+                  className="flex items-center gap-3 p-2 bg-positive/10 rounded-lg border border-positive/20"
                 >
                   <div className="w-5 h-5 rounded-full bg-positive/20 flex items-center justify-center">
                     <span className="text-[10px] font-bold text-positive">{idx + 1}</span>
@@ -298,7 +298,7 @@ export function Watchtower() {
                   <div className="flex-1 min-w-0">
                     <span className="text-[11px] text-foreground truncate block">{sector.sector}</span>
                   </div>
-                  <span className="text-[11px] tabular-nums text-positive">
+                  <span className="text-[11px] font-mono text-positive">
                     +{(sector.change1D ?? 0).toFixed(2)}%
                   </span>
                 </div>
@@ -310,18 +310,18 @@ export function Watchtower() {
         <div>
           <div className="flex items-center gap-2 mb-3">
             <TrendingDown className="w-3.5 h-3.5 text-negative" />
-            <h4 className="vt-sub text-[0.8125rem] text-[var(--color-ink-2)]">
+            <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               Bottom Sectors
             </h4>
           </div>
-          <div className="space-y-0">
+          <div className="space-y-2">
             {[...sectorPerformance]
               .sort((a, b) => (a.change1D ?? 0) - (b.change1D ?? 0))
               .slice(0, 3)
               .map((sector, idx) => (
                 <div 
                   key={sector.sector}
-                  className="flex items-center gap-3 border-t border-[var(--color-rule)] py-2 first:border-t-0"
+                  className="flex items-center gap-3 p-2 bg-negative/10 rounded-lg border border-red-500/20"
                 >
                   <div className="w-5 h-5 rounded-full bg-negative/20 flex items-center justify-center">
                     <span className="text-[10px] font-bold text-negative">{idx + 1}</span>
@@ -329,7 +329,7 @@ export function Watchtower() {
                   <div className="flex-1 min-w-0">
                     <span className="text-[11px] text-foreground truncate block">{sector.sector}</span>
                   </div>
-                  <span className="text-[11px] tabular-nums text-negative">
+                  <span className="text-[11px] font-mono text-negative">
                     {(sector.change1D ?? 0).toFixed(2)}%
                   </span>
                 </div>

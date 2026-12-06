@@ -66,31 +66,16 @@ export function MetricTiles({ symbol, fields, caption }: { symbol: string; field
   const [r] = useDetails([symbol]);
   const d = r.data;
   return (
-    <div className="pb-2 pt-1">
-      <div className="vt-ticks">
-        <span className="vt-t1" aria-hidden />
-        <span className="vt-t2" aria-hidden />
-        <div className="vt-stats">
-          {fields.map((f) => {
-            const text = r.isLoading ? '...' : formatValue(d?.[f], STOCK_FIELDS[f]?.format ?? 'ratio');
-            const m = text.match(/^([+-]?[\d.,]+)(.*)$/);
-            return (
-              <div key={f} className="vt-stat">
-                <p className="vt-stat-label">{STOCK_FIELDS[f]?.label ?? f}</p>
-                <p className={cn('vt-stat-fig', tone(f, d?.[f]))}>
-                  {m ? (
-                    <>
-                      {m[1]}
-                      {m[2] && <span className="vt-unit">{m[2]}</span>}
-                    </>
-                  ) : (
-                    text
-                  )}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+    <div className="px-1 pb-2 pt-1">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+        {fields.map((f) => (
+          <div key={f} className="min-w-0">
+            <p className="text-[0.75rem] text-[var(--chat-faint)]">{STOCK_FIELDS[f]?.label ?? f}</p>
+            <p className={cn('mt-1 text-xl font-semibold tabular-nums text-[var(--chat-text)]', tone(f, d?.[f]))}>
+              {r.isLoading ? '...' : formatValue(d?.[f], STOCK_FIELDS[f]?.format ?? 'ratio')}
+            </p>
+          </div>
+        ))}
       </div>
       {caption && <p className="mt-3 text-[0.75rem] leading-relaxed text-[var(--chat-muted)]">{caption}</p>}
     </div>

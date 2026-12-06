@@ -1,6 +1,7 @@
 import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
 import { Link } from 'react-router-dom';
 import { useMarket } from '@/contexts/MarketContext';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Command, Hexagon } from 'lucide-react';
 import { UserMenu } from './UserMenu';
@@ -15,36 +16,40 @@ export function TopBar({ title, onCommandPaletteOpen }: TopBarProps) {
   const { isMarketOpen, regime, marketState } = useMarket();
 
   return (
-    <header className="flex items-center justify-between h-12 px-4 border-b border-border bg-background">
+    <header className="flex items-center justify-between h-12 px-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex items-center gap-4 flex-shrink-0">
         {/* Brand */}
         <Link to="/" className="flex items-center gap-2 text-foreground mr-2">
-          <div className="flex h-8 w-8 items-center justify-center">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sidebar-accent border border-border">
             <AlphaStreamMark className="h-4 w-4 text-primary" />
           </div>
-          <span className="vt-sub text-[0.95rem]">
+          <span className="text-sm font-semibold" style={{ fontFamily: 'var(font-widget-heading)' }}>
             AlphaStream Intelligence
           </span>
         </Link>
 
-        {marketState.status && (
-          <span className="text-xs text-muted-foreground">
-            Market <span className={cn('ml-1', isMarketOpen ? 'text-positive' : 'text-[var(--color-ink-2)]')}>{marketState.status}</span>
-          </span>
-        )}
-        <span className="text-xs text-muted-foreground">
-          Regime{' '}
-          <span
-            className={cn(
-              'ml-1',
-              regime === 'Risk-On' && 'text-positive',
-              regime === 'Risk-Off' && 'text-negative',
-              regime === 'Neutral' && 'text-warning',
-            )}
-          >
-            {regime}
-          </span>
-        </span>
+        <Badge
+          variant="outline"
+          className={cn(
+            'text-xs font-medium',
+            isMarketOpen
+              ? 'border-positive/50 text-positive bg-positive/10'
+              : 'border-muted-foreground/50 text-muted-foreground bg-muted/50'
+          )}
+        >
+          Market: {marketState.status}
+        </Badge>
+        <Badge
+          variant="outline"
+          className={cn(
+            'text-xs font-medium',
+            regime === 'Risk-On' && 'border-positive/50 text-positive bg-positive/10',
+            regime === 'Risk-Off' && 'border-negative/50 text-negative bg-negative/10',
+            regime === 'Neutral' && 'border-warning/50 text-warning bg-warning/10'
+          )}
+        >
+          Regime: {regime}
+        </Badge>
       </div>
 
       <InlineTicker />

@@ -4,7 +4,6 @@
 /* Hallmark · pre-emit critique: P3 H3 E3 S3 R3 V3 · weakest: composition, only tokens move in this step */
 @import "./tokens.css";
 @import "./base.css" layer(base);
-@import "./vantage.css";
 
 @tailwind base;
 @tailwind components;
@@ -43,35 +42,35 @@
     --chart-bear: oklch(0.65 0.22 25);        /* Red for losses */
 
     /* Shadcn/Tailwind mapped vars (HSL where expected) */
-    --background: 202 62% 1%;                  /* Warm zinc-900 equivalent */
+    --background: 206 47% 3%;                  /* Warm zinc-900 equivalent */
     --foreground: 201 21% 93%;                  /* Soft warm gray for headings/titles (pulled down toward body text to kill glare) */
 
-    --card: 201 52% 3%;                        /* Card surface */
+    --card: 203 37% 6%;                        /* Card surface */
     --card-foreground: 201 21% 93%;
 
-    --popover: 201 52% 3%;
+    --popover: 203 37% 6%;
     --popover-foreground: 201 21% 93%;
 
     --primary: 80 84% 63%;                   /* Market green */
     --primary-foreground: 83 77% 5%;
 
-    --secondary: 201 52% 3%;                   /* Warm secondary */
+    --secondary: 203 37% 6%;                   /* Warm secondary */
     --secondary-foreground: 201 21% 93%;
 
-    --muted: 197 39% 6%;                       /* Warm muted */
+    --muted: 203 28% 9%;                       /* Warm muted */
     --muted-foreground: 200 8% 57%;            /* Warm gray text */
     --text-dim: 200 8% 57%;
     --text-sub: 201 9% 67%;
     --text-soft: 201 12% 77%;                   /* Slightly dimmed emphasis text (bold labels) - softer than foreground */
 
-    --accent: 197 39% 6%;                      /* Warm accent bg */
+    --accent: 203 28% 9%;                      /* Warm accent bg */
     --accent-foreground: 201 21% 93%;
 
     --destructive: 0 85% 55%;                 /* Red */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 198 20% 12%;                      /* Warm border */
-    --input: 202 64% 1%;                       /* Input bg */
+    --border: 203 16% 15%;                      /* Warm border */
+    --input: 207 51% 2%;                       /* Input bg */
     --ring: 80 84% 63%;                      /* Focus ring green */
 
     --radius: 12px;
@@ -117,13 +116,13 @@
     --warning-foreground: 0 0% 0%;
 
     /* Sidebar */
-    --sidebar-background: 202 64% 1%;
+    --sidebar-background: 207 51% 2%;
     --sidebar-foreground: 201 21% 93%;
     --sidebar-primary: 80 84% 63%;
     --sidebar-primary-foreground: 83 77% 5%;
-    --sidebar-accent: 197 39% 6%;
+    --sidebar-accent: 203 28% 9%;
     --sidebar-accent-foreground: 201 21% 93%;
-    --sidebar-border: 198 20% 12%;
+    --sidebar-border: 203 16% 15%;
     --sidebar-ring: 80 84% 63%;
 
     /* Charts */
