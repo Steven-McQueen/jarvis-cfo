@@ -1,5 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap');
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Vantage (by request) · redesign: full
+ * nav: kept for now · signature: kept for now · states: kept · vantage: terrain/steel
+ * axes: dark/grotesk-sans/chromatic-lime · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H3 E3 S3 R3 V3 · weakest: composition, only tokens move in this step */
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
 @tailwind base;
 @tailwind components;
@@ -12,70 +16,70 @@
     /* Core tokens (warm dark default - inspired by market terminal aesthetic) */
 
     /* Backgrounds */
-    --bg-primary: oklch(0.15 0.006 70);       /* Warm zinc-900 equivalent */
-    --bg-secondary: oklch(0.18 0.005 70);     /* Card surfaces */
-    --bg-tertiary: oklch(0.22 0.005 70);      /* Elevated surfaces */
-    --bg-hover: oklch(0.26 0.006 70);         /* Hover states */
+    --bg-primary: var(--color-paper);       /* Warm zinc-900 equivalent */
+    --bg-secondary: var(--color-paper-2);     /* Card surfaces */
+    --bg-tertiary: var(--color-paper-3);      /* Elevated surfaces */
+    --bg-hover: var(--color-rule);         /* Hover states */
 
     /* Text */
-    --text-primary: oklch(0.84 0.004 90);     /* Soft warm gray base text (matches the Today's Brief body tone) */
-    --text-secondary: oklch(0.72 0.006 90);   /* Muted warm gray */
-    --text-tertiary: oklch(0.52 0.005 90);    /* Faint warm gray */
+    --text-primary: var(--color-ink-2);     /* Soft warm gray base text (matches the Today's Brief body tone) */
+    --text-secondary: var(--color-muted);   /* Muted warm gray */
+    --text-tertiary: oklch(54% 0.016 230);    /* Faint warm gray */
     --text-author: oklch(70.642% 0.12042 210.401);        /* Author names, turqouise */
 
-    --accent-primary: oklch(0.75 0.18 145);   /* Vibrant market green */
-    --accent-hover: oklch(0.68 0.16 145);     /* Darker green hover */
-    --accent-gold: oklch(0.78 0.16 75);       /* Gold/amber highlight */
+    --accent-primary: var(--color-accent);   /* Vibrant market green */
+    --accent-hover: var(--color-accent-hi);     /* Darker green hover */
+    --accent-gold: var(--color-accent);       /* Gold/amber highlight */
 
-    --border-color: oklch(0.90 0.002 70 / 0.10);  /* Subtle warm border */
-    --border-color-h: oklch(0.90 0.002 70 / 0.20); /* Border hover */
+    --border-color: var(--color-rule);  /* Subtle warm border */
+    --border-color-h: var(--color-rule-2); /* Border hover */
 
-    --success: oklch(0.75 0.18 145);          /* Green */
+    --success: oklch(76% 0.13 165);          /* Green */
     --error: oklch(0.65 0.22 25);             /* Red */
     --warning: oklch(0.78 0.16 75);           /* Amber */
 
-    --chart-bull: oklch(0.75 0.18 145);       /* Green for gains */
+    --chart-bull: oklch(76% 0.13 165);       /* Green for gains */
     --chart-bear: oklch(0.65 0.22 25);        /* Red for losses */
 
     /* Shadcn/Tailwind mapped vars (HSL where expected) */
-    --background: 40 6% 10%;                  /* Warm zinc-900 equivalent */
-    --foreground: 45 5% 83%;                  /* Soft warm gray for headings/titles (pulled down toward body text to kill glare) */
+    --background: 206 47% 3%;                  /* Warm zinc-900 equivalent */
+    --foreground: 201 21% 93%;                  /* Soft warm gray for headings/titles (pulled down toward body text to kill glare) */
 
-    --card: 40 5% 13%;                        /* Card surface */
-    --card-foreground: 45 5% 95%;
+    --card: 203 37% 6%;                        /* Card surface */
+    --card-foreground: 201 21% 93%;
 
-    --popover: 40 5% 13%;
-    --popover-foreground: 45 5% 95%;
+    --popover: 203 37% 6%;
+    --popover-foreground: 201 21% 93%;
 
-    --primary: 145 70% 50%;                   /* Market green */
-    --primary-foreground: 0 0% 100%;
+    --primary: 80 84% 63%;                   /* Market green */
+    --primary-foreground: 83 77% 5%;
 
-    --secondary: 40 5% 15%;                   /* Warm secondary */
-    --secondary-foreground: 45 5% 95%;
+    --secondary: 203 37% 6%;                   /* Warm secondary */
+    --secondary-foreground: 201 21% 93%;
 
-    --muted: 40 5% 18%;                       /* Warm muted */
-    --muted-foreground: 40 4% 55%;            /* Warm gray text */
-    --text-dim: 40 4% 55%;
-    --text-sub: 40 4% 63%;
-    --text-soft: 45 4% 75%;                   /* Slightly dimmed emphasis text (bold labels) - softer than foreground */
+    --muted: 203 28% 9%;                       /* Warm muted */
+    --muted-foreground: 200 8% 57%;            /* Warm gray text */
+    --text-dim: 200 8% 57%;
+    --text-sub: 201 9% 67%;
+    --text-soft: 201 12% 77%;                   /* Slightly dimmed emphasis text (bold labels) - softer than foreground */
 
-    --accent: 40 5% 18%;                      /* Warm accent bg */
-    --accent-foreground: 45 5% 95%;
+    --accent: 203 28% 9%;                      /* Warm accent bg */
+    --accent-foreground: 201 21% 93%;
 
     --destructive: 0 85% 55%;                 /* Red */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 5% 20%;                      /* Warm border */
-    --input: 40 5% 16%;                       /* Input bg */
-    --ring: 145 70% 50%;                      /* Focus ring green */
+    --border: 203 16% 15%;                      /* Warm border */
+    --input: 207 51% 2%;                       /* Input bg */
+    --ring: 80 84% 63%;                      /* Focus ring green */
 
     --radius: 12px;
 
 
     /* ── Typography — Font Families ── */
-    --font-page-heading: "Source Serif 4", Georgia, serif;  /* Page-level & section headings (e.g. "Markets Overview") */
-    --font-widget-heading: 'Inter', sans-serif;             /* Widget / card header labels (e.g. "Recent Developments") */
-    --font-body: 'Inter', sans-serif;                       /* Body / UI text, default sans */
+    --font-page-heading: var(--font-display);  /* Page-level & section headings (e.g. "Markets Overview") */
+    --font-widget-heading: var(--font-body);             /* Widget / card header labels (e.g. "Recent Developments") */
+    --font-body: var(--font-body);                       /* Body / UI text, default sans */
 
     /* Legacy aliases (kept for backward-compat; prefer the names above) */
     --widget-headers: var(--font-widget-heading);
@@ -104,25 +108,25 @@
     --heatmap-negative-l: 60%;
 
     /* Financial semantic colors */
-    --positive: 145 70% 50%;                  /* Green */
+    --positive: 157 54% 55%;                  /* Green */
     --positive-foreground: 0 0% 0%;
-    --negative: 0 85% 55%;                    /* Red */
+    --negative: 3 89% 68%;                    /* Red */
     --negative-foreground: 0 0% 100%;
     --warning: 38 92% 55%;                    /* Amber */
     --warning-foreground: 0 0% 0%;
 
     /* Sidebar */
-    --sidebar-background: 40 6% 10%;
-    --sidebar-foreground: 45 5% 95%;
-    --sidebar-primary: 145 70% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 40 5% 16%;
-    --sidebar-accent-foreground: 45 5% 95%;
-    --sidebar-border: 40 5% 18%;
-    --sidebar-ring: 145 70% 50%;
+    --sidebar-background: 207 51% 2%;
+    --sidebar-foreground: 201 21% 93%;
+    --sidebar-primary: 80 84% 63%;
+    --sidebar-primary-foreground: 83 77% 5%;
+    --sidebar-accent: 203 28% 9%;
+    --sidebar-accent-foreground: 201 21% 93%;
+    --sidebar-border: 203 16% 15%;
+    --sidebar-ring: 80 84% 63%;
 
     /* Charts */
-    --chart-1: 145 70% 50%;                   /* Primary green */
+    --chart-1: 157 54% 55%;                   /* Primary green */
     --chart-2: 0 85% 55%;                     /* Red */
     --chart-3: 38 92% 55%;                    /* Amber */
     --chart-4: 200 15% 50%;                   /* Cool gray */
@@ -208,7 +212,7 @@
 }
 
 .ticker-font {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  font-family: var(--font-body);
   font-feature-settings: 'tnum' 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -408,20 +412,20 @@
   100% { color: hsl(var(--foreground)); transform: translateY(0); opacity: 1; }
 }
 
-/* ── Chat component design tokens (warm palette) ── */
+/* ── Chat component tokens, derived from tokens.css (Vantage) ── */
 :root {
-  --chat-bg: oklch(0.15 0.006 70);
-  --chat-surface: oklch(0.18 0.005 70);
-  --chat-surface-up: oklch(0.22 0.005 70);
-  --chat-border: oklch(0.90 0.002 70 / 0.10);
-  --chat-border-h: oklch(0.90 0.002 70 / 0.24);
-  --chat-text: hsl(var(--text-soft));       /* Exact match to the Today's Brief body tone (soft warm gray) */
-  --chat-muted: oklch(0.72 0.006 90);
-  --chat-faint: oklch(0.52 0.005 90);
-  --chat-send: oklch(0.75 0.18 145);
-  --chat-send-fg: oklch(0.15 0.006 70);
-  --chat-accent: oklch(0.78 0.16 75);
-  --chat-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --chat-bg: var(--color-paper);
+  --chat-surface: var(--color-paper-2);
+  --chat-surface-up: var(--color-paper-3);
+  --chat-border: var(--color-rule);
+  --chat-border-h: var(--color-rule-2);
+  --chat-text: var(--color-ink-2);
+  --chat-muted: var(--color-muted);
+  --chat-faint: oklch(54% 0.016 230);
+  --chat-send: var(--color-accent);
+  --chat-send-fg: var(--color-accent-ink);
+  --chat-accent: var(--color-accent);
+  --chat-ease: var(--ease-out);
 }
 
 @keyframes chat-bounce {
@@ -460,7 +464,7 @@
 .chat-model-trigger {
   background: var(--chat-surface-up);
   border: 1px solid var(--chat-border);
-  font-family: var(--font-sans, Inter, system-ui, sans-serif);
+  font-family: var(--font-body);
 }
 button.chat-model-trigger:hover {
   border-color: var(--chat-border-h);
@@ -470,7 +474,7 @@ button.chat-model-trigger:hover {
   background: var(--chat-surface);
   border: 1px solid var(--chat-border);
   color: var(--chat-text);
-  font-family: var(--font-sans, Inter, system-ui, sans-serif);
+  font-family: var(--font-body);
   box-shadow: 0 16px 40px oklch(0 0 0 / 0.45);
 }
 
@@ -578,7 +582,7 @@ button.chat-model-trigger:hover {
 .chat-md-a:hover { opacity: 0.8; }
 
 .chat-md-code {
-  font-family: var(--font-mono, 'SF Mono', 'Fira Code', monospace);
+  font-family: var(--font-mono);
   font-size: 0.84em;
   padding: 0.15em 0.35em;
   border-radius: 4px;
@@ -595,7 +599,7 @@ button.chat-model-trigger:hover {
   overflow-x: auto;
 }
 .chat-md-pre .chat-md-code-block {
-  font-family: var(--font-mono, 'SF Mono', 'Fira Code', monospace);
+  font-family: var(--font-mono);
   font-size: 0.82em;
   line-height: 1.55;
   padding: 0;
@@ -605,7 +609,7 @@ button.chat-model-trigger:hover {
 }
 
 .chat-md-heading {
-  font-family: var(--font-sans, Inter, system-ui, sans-serif);
+  font-family: var(--font-body);
   font-size: 0.92em;
   font-weight: 600;
   margin: 0.85em 0 0.35em;
@@ -626,7 +630,7 @@ button.chat-model-trigger:hover {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.84em;
-  font-family: var(--font-sans, Inter, system-ui, sans-serif);
+  font-family: var(--font-body);
 }
 .chat-md-thead {
   background: var(--chat-surface-up);
