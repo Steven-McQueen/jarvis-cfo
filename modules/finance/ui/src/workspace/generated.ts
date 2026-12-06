@@ -108,11 +108,14 @@ export function formatValue(v: unknown, format: FieldFormat): string {
   }
 }
 
-/** Series colours from the chart tokens in index.css (--chart-1, -3, -5, -4, -2). */
+/**
+ * Series colours from index.css. Green and red are left out on purpose:
+ * they mean gain and loss, so a series must never borrow them.
+ */
 export const SERIES_COLORS = [
-  'hsl(var(--chart-1))',
+  'hsl(var(--accent-blue-text))',
   'hsl(var(--chart-3))',
-  'hsl(var(--chart-5))',
+  'hsl(var(--accent-purple-text))',
+  'hsl(var(--accent-cyan-text))',
   'hsl(var(--chart-4))',
-  'hsl(var(--chart-2))',
 ];

@@ -20,7 +20,7 @@ import { useAsk } from './AskContext';
  * --chat-accent from index.css.
  */
 
-const LABEL = 'px-3 pb-1.5 pt-4 text-[0.65rem] uppercase tracking-[0.1em] text-[var(--chat-faint)]';
+const LABEL = 'px-3 pb-1.5 pt-5 text-[0.8125rem] font-medium text-[var(--chat-muted)]';
 const ROW =
   'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[0.8125rem] text-[var(--chat-muted)] transition-colors hover:bg-[var(--chat-surface-up)] hover:text-[var(--chat-text)]';
 
@@ -187,7 +187,7 @@ function GoalAndActivity() {
                 <li key={i} className="flex items-start gap-1.5 text-[0.75rem] leading-snug text-[var(--chat-muted)]">
                   {e.ok ? (
                     // Done steps in the gains colour (--positive); failed ones in --negative
-                    <Check className="mt-0.5 h-3 w-3 shrink-0 text-positive" />
+                    <Check className="mt-0.5 h-3 w-3 shrink-0 text-[var(--chat-faint)]" />
                   ) : (
                     <X className="mt-0.5 h-3 w-3 shrink-0 text-negative" />
                   )}

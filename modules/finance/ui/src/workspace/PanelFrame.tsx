@@ -40,7 +40,7 @@ export const ROW_UNIT = 72;
 export const HALF_MAX = 6;
 
 /** Matches the Intelligence Center's quiet labels (--chat-faint in index.css). */
-const LABEL = 'text-[0.65rem] uppercase tracking-[0.1em]';
+const LABEL = 'text-[0.75rem]';
 
 function HighlightNote() {
   const { highlight, tourStep, setHighlight } = useWorkspace();
@@ -142,8 +142,12 @@ export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
       className={cn('group min-w-0 scroll-mt-4', isArriving && 'animate-in fade-in slide-in-from-bottom-2 duration-500')}
     >
       <header className="relative mb-2 flex h-7 items-center gap-2 px-1">
-        <span className={cn(LABEL, 'tabular-nums text-[var(--chat-faint)]')}>{String(index + 1).padStart(2, '0')}</span>
-        <h2 className={cn(LABEL, 'min-w-0 truncate text-[var(--chat-muted)]')}>{title}</h2>
+        <h2
+          className="min-w-0 truncate text-[1rem] font-medium text-[var(--chat-text)]"
+          style={{ fontFamily: 'var(--font-serif)' }}
+        >
+          {title}
+        </h2>
         {symbol && !panel.title && (
           <span
             title={pinned ? `Pinned to ${symbol}` : `Follows the focus ticker (${symbol})`}
@@ -155,7 +159,7 @@ export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
         )}
         {aiChanged && (
           <span className={cn(LABEL, 'shrink-0')} style={{ color: 'var(--chat-accent)' }}>
-            Added by AI
+            Added by the AI
           </span>
         )}
         {/* Controls float over the label on hover, so titles keep their full width; page background --background */}
@@ -272,7 +276,7 @@ export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
         style={{
           height: type.fixedHeight ? panel.h * ROW_UNIT : undefined,
           // The copilot's accent (--chat-accent in index.css) marks what the AI points at or changed.
-          outline: marked || isArriving ? `1.5px ${isHighlighted || isArriving ? 'solid' : 'dashed'} var(--chat-accent)` : undefined,
+          outline: marked || isArriving ? `1.5px ${isHighlighted || isArriving ? 'solid' : 'solid'} var(--chat-accent)` : undefined,
           outlineOffset: marked || isArriving ? 3 : undefined,
         }}
         className={cn(

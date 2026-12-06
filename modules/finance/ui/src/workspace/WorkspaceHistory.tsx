@@ -42,7 +42,7 @@ export function WorkspaceHistory({ className }: { className?: string }) {
         </button>
       </div>
       <div className="px-3 pb-1.5 pt-2">
-        <p className="text-[0.65rem] uppercase tracking-[0.1em] text-[var(--chat-faint)]">Recent</p>
+        <p className="text-[0.8125rem] font-medium text-[var(--chat-muted)]">Recent</p>
       </div>
       <div className="scrollbar-slim flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
         {pages.map((w) => {
