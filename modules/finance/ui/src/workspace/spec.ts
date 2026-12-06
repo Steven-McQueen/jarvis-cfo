@@ -31,6 +31,39 @@ export const PanelSchema = z.object({
 });
 export type PanelSpec = z.infer<typeof PanelSchema>;
 
+export const MAX_ACTIVITY = 40;
+export const MAX_SUGGESTIONS = 3;
+
+export const ActivitySchema = z.object({
+  at: z.string(),
+  /** 'request' starts a run (what the user asked); 'step' is one thing the AI did. */
+  kind: z.enum(['request', 'step']),
+  text: z.string().max(300),
+  ok: z.boolean().default(true),
+});
+export type ActivityEntry = z.infer<typeof ActivitySchema>;
+
+export const MAX_PLAN_STEPS = 8;
+
+export const PlanStepSchema = z.object({
+  text: z.string().max(160),
+  status: z.enum(['pending', 'running', 'done', 'skipped']),
+});
+export type PlanStep = z.infer<typeof PlanStepSchema>;
+
+export const SuggestionSchema = z.object({
+  id: z.string(),
+  label: z.string().max(120),
+  request: z.string().max(500),
+});
+export type Suggestion = z.infer<typeof SuggestionSchema>;
+
+/** Fields that record what happened on a page rather than how it looks. */
+export type PageMeta = Pick<
+  WorkspaceSpec,
+  'goal' | 'activity' | 'suggestions' | 'name' | 'plan' | 'lastRunAt' | 'autoRefresh' | 'autopilot'
+>;
+
 export const WorkspaceSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1).max(60),
@@ -38,6 +71,23 @@ export const WorkspaceSchema = z.object({
   focusSymbol: z.string().nullable().default(null),
   panels: z.array(PanelSchema).max(40),
   updatedAt: z.string(),
+  /** The question this page answers, when it was started from a goal. */
+  goal: z.string().max(300).nullable().optional(),
+  /**
+   * What the AI did on this page, newest last. Page history, not layout:
+   * undo leaves it alone (see WorkspaceContext).
+   */
+  activity: z.array(ActivitySchema).max(MAX_ACTIVITY).default([]),
+  /** Next steps the AI offered and the user has not answered yet. */
+  suggestions: z.array(SuggestionSchema).max(MAX_SUGGESTIONS).default([]),
+  /** The plan the AI wrote for its current or last piece of work. */
+  plan: z.array(PlanStepSchema).max(MAX_PLAN_STEPS).nullable().optional(),
+  /** When the AI last finished working on this page. */
+  lastRunAt: z.string().nullable().optional(),
+  /** For pages with a goal: let the AI check what changed when the page is opened. */
+  autoRefresh: z.boolean().optional(),
+  /** Let the AI work through its own suggested next steps without waiting. */
+  autopilot: z.boolean().optional(),
 });
 export type WorkspaceSpec = z.infer<typeof WorkspaceSchema>;
 
