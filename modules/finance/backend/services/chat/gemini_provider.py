@@ -9,13 +9,19 @@ from __future__ import annotations
 import logging
 from typing import AsyncIterator, List, Dict
 
-from config import GEMINI_API_KEY, GEMINI_MODEL
+import jarvis_credentials
+from config import GEMINI_API_KEY as _ENV_KEY, GEMINI_MODEL
+
+
+def _api_key() -> str:
+    """Jarvis CFO: the key saved in Settings wins; backend/.env is the fallback."""
+    return jarvis_credentials.cloud_key("GEMINI_API_KEY") or _ENV_KEY
 
 logger = logging.getLogger(__name__)
 
 
 def _get_client():
-    if not GEMINI_API_KEY:
+    if not _api_key():
         raise RuntimeError("GEMINI_API_KEY is not configured")
     try:
         from google import genai
@@ -23,7 +29,7 @@ def _get_client():
         raise RuntimeError(
             "google-genai is not installed. Run: pip install google-genai"
         ) from exc
-    return genai.Client(api_key=GEMINI_API_KEY)
+    return genai.Client(api_key=_api_key())
 
 
 def _to_gemini_contents(

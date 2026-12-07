@@ -71,8 +71,8 @@ export function AppLayout({ children }: AppLayoutProps) {
         </main>
       </div>
 
-      {/* Right Sidebar - Watchtower */}
-      <Watchtower />
+      {/* Right Sidebar - Watchtower. The Workspace has its own ticker box and agent column there. */}
+      {!location.pathname.startsWith('/workspace') && <Watchtower />}
 
       {/* Command Palette */}
       <CommandPalette

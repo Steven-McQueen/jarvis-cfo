@@ -40,6 +40,8 @@ interface MarketContextValue {
   // Actions
   refreshMarketData: () => void;
   isLoading: boolean;
+  /** True once real market data has arrived; until then values are placeholders. */
+  isLive: boolean;
 }
 
 const MarketContext = createContext<MarketContextValue | undefined>(undefined);
@@ -50,6 +52,7 @@ const MAX_NEWS_ITEMS = 20;
 export function MarketProvider({ children }: { children: React.ReactNode }) {
   const [marketState, setMarketState] = useState<MarketState>(() => getMockMarketState());
   const [isLoading, setIsLoading] = useState(false);
+  const [isLive, setIsLive] = useState(false);
   const [news, setNews] = useState<MarketNewsItem[]>(() => getMockMarketNews());
   const [newsLoading, setNewsLoading] = useState(false);
   const [newNewsCount, setNewNewsCount] = useState(0);
@@ -76,7 +79,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
           : 0,
       }));
 
-      const mappedIndicators = (indicatorsData || []).map((indicator: any) => {
+      const mappedIndicators = (Array.isArray(indicatorsData) ? indicatorsData : []).map((indicator: any) => {
         const change = indicator.change ?? 0;
         const value = indicator.value ?? 0;
         const previousValue =
@@ -92,7 +95,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
         };
       });
 
-      const mappedSectors = (sectorsData || []).map((sector: any) => ({
+      const mappedSectors = (Array.isArray(sectorsData) ? sectorsData : []).map((sector: any) => ({
         sector: sector.sector,
         change1D: sector.change1D ?? 0,
         change1W: sector.change1W ?? 0,
@@ -107,6 +110,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
         sectorPerformance: mappedSectors,
         lastUpdated: new Date().toISOString(),
       }));
+      if (mappedIndices.length) setIsLive(true);
     } catch (error) {
       console.error('Failed to load market data', error);
     } finally {
@@ -205,6 +209,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
     setScrollY,
     refreshMarketData,
     isLoading,
+    isLive,
   };
 
   return (

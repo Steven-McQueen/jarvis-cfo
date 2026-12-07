@@ -15,6 +15,8 @@ export function InlineTicker() {
   const [isPaused, setIsPaused] = useState(false);
   const [tickerData, setTickerData] = useState<TickerItem[]>([]);
   const [symbols, setSymbols] = useState<string[]>([]);
+  // Only report a problem after the first request has finished.
+  const [fetched, setFetched] = useState(false);
   const navigate = useNavigate();
   const { isMarketOpen } = useMarket();
   const { openStockDetail, openIndexDetail } = useStockDetail();
@@ -64,6 +66,8 @@ export function InlineTicker() {
       } catch (error) {
         console.error('❌ Ticker fetch failed:', error);
         setTickerData([]);
+      } finally {
+        setFetched(true);
       }
     };
 
@@ -140,6 +144,7 @@ export function InlineTicker() {
   };
 
   if (!tickerData.length) {
+    if (!fetched) return <div className="flex-1 mx-4" aria-busy="true" />;
     return (
       <div className="flex-1 mx-4 flex items-center justify-center">
         <span className="text-xs text-negative">

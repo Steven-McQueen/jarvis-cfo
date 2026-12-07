@@ -1,19 +1,19 @@
-import { Component, useEffect, useRef, type DragEvent, type ErrorInfo, type ReactNode } from 'react';
-import { GripVertical, MoreHorizontal, X } from 'lucide-react';
+import { Component, useEffect, useRef, type ErrorInfo, type ReactNode } from 'react';
+import { MoreHorizontal, X } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { MAX_HEIGHT, MIN_HEIGHT, PANEL_WIDTHS, type PanelSpec } from './spec';
+import { MAX_HEIGHT, MIN_HEIGHT, type PanelSpec } from './spec';
 import { getPanelType } from './registry';
 import { useWorkspace } from './WorkspaceContext';
+import { useAsk } from './AskContext';
 
-/** Keeps one broken panel from taking the whole workspace down. */
+/** Keeps one broken module from taking the whole workspace down. */
 class PanelErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
 
@@ -27,39 +27,99 @@ class PanelErrorBoundary extends Component<{ children: ReactNode }, { error: Err
 
   render() {
     if (this.state.error) {
-      return <p className="p-4 text-sm text-negative">This panel failed to load: {this.state.error.message}</p>;
+      return <p className="p-4 text-sm text-negative">This module failed to load: {this.state.error.message}</p>;
     }
     return this.props.children;
   }
 }
 
-const WIDTH_LABELS: Record<number, string> = { 3: 'Quarter', 4: 'Third', 6: 'Half', 8: 'Two thirds', 12: 'Full' };
-
-/** Row height in px for one unit of panel height. */
+/** Height in px for one unit of panel height (charts only; other modules grow with their content). */
 export const ROW_UNIT = 72;
+
+/** Widths up to this many of 12 columns share a row with a neighbour; wider ones take the full row. */
+export const HALF_MAX = 6;
+
+/** Matches the Intelligence Center's quiet labels (--chat-faint in index.css). */
+const LABEL = 'text-[0.75rem]';
+
+function HighlightNote() {
+  const { highlight, tourStep, setHighlight } = useWorkspace();
+  if (!highlight?.note) return null;
+  return (
+    // Same surface as the Intelligence composer: --chat-surface-up and --chat-border; AI accent --chat-accent
+    <div
+      className="mb-2 flex items-start gap-2 rounded-xl border border-[var(--chat-border)] bg-[var(--chat-surface-up)] px-3 py-2.5 text-[0.8125rem] text-[var(--chat-text)]"
+      role="status"
+    >
+      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: 'var(--chat-accent)' }} />
+      <div className="min-w-0 flex-1">
+        {highlight.steps && (
+          <p className={cn(LABEL, 'mb-0.5 text-[var(--chat-faint)]')}>
+            Step {highlight.step} of {highlight.steps}
+          </p>
+        )}
+        <p className="leading-relaxed">{highlight.note}</p>
+        {highlight.steps && (
+          <div className="mt-2 flex gap-1.5">
+            <button
+              type="button"
+              disabled={highlight.step === 1}
+              onClick={() => tourStep(-1)}
+              className="chat-suggest-row rounded-md px-2.5 py-0.5 text-xs disabled:opacity-40"
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              onClick={() => (highlight.step! < highlight.steps! ? tourStep(1) : setHighlight(null))}
+              className="chat-suggest-row rounded-md px-2.5 py-0.5 text-xs"
+            >
+              {highlight.step! < highlight.steps ? 'Next' : 'Done'}
+            </button>
+          </div>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={() => setHighlight(null)}
+        className="chat-action-btn"
+        aria-label={highlight.steps ? 'End the tour' : 'Dismiss note'}
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
+}
 
 interface PanelFrameProps {
   panel: PanelSpec;
   index: number;
   count: number;
-  stacked: boolean;
-  dragOver: boolean;
-  onDragStart: (e: DragEvent, id: string) => void;
-  onDragOver: (e: DragEvent, index: number) => void;
-  onDrop: (e: DragEvent, index: number) => void;
-  onDragEnd: () => void;
+  /** True when this module takes the whole row (wide, unpaired, or a narrow page). */
+  fullRow: boolean;
 }
 
-export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart, onDragOver, onDrop, onDragEnd }: PanelFrameProps) {
-  const { active, dispatch, highlight, setHighlight, tourStep, aiReview, noteUserTouch } = useWorkspace();
+/**
+ * One module on the workspace page: a quiet numbered label like a report
+ * section, the module itself, and its controls showing on hover.
+ */
+export function PanelFrame({ panel, index, count, fullRow }: PanelFrameProps) {
+  const { active, dispatch, highlight, aiReview, noteUserTouch, arriving } = useWorkspace();
+  const isArriving = arriving === panel.id;
+  const { ask, prefill, busy } = useAsk();
   const type = getPanelType(panel.type);
   const ref = useRef<HTMLElement>(null);
   const isHighlighted = highlight?.panelId === panel.id;
 
-  // Bring the panel the AI points at into view.
+  // Bring the module the AI points at into view.
   useEffect(() => {
-    if (isHighlighted) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (isHighlighted) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [isHighlighted, highlight]);
+
+  // Follow the AI as it builds: bring each new module into view as it arrives.
+  useEffect(() => {
+    if (isArriving) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [isArriving]);
 
   if (!type) return null;
 
@@ -67,105 +127,121 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
   const symbol = type.usesSymbol ? pinned ?? active.focusSymbol : null;
   const title = panel.title ?? type.label;
   const { Component: Body } = type;
-  const highlighted = isHighlighted;
   const aiChanged = !!aiReview?.panelIds.includes(panel.id);
+  const half = panel.w <= HALF_MAX;
+  const marked = isHighlighted || aiChanged;
 
   return (
     <section
       ref={ref}
+      id={`module-${panel.id}`}
       data-panel-id={panel.id}
-      onDragOver={(e) => onDragOver(e, index)}
-      onDrop={(e) => onDrop(e, index)}
       onPointerDown={() => noteUserTouch(panel.id)}
       onWheel={() => noteUserTouch(panel.id)}
-      style={{
-        gridColumn: stacked ? 'span 12' : `span ${panel.w}`,
-        height: panel.h * ROW_UNIT,
-        // The copilot's accent (--chat-accent in index.css) marks what the AI points at or changed.
-        outline: highlighted || aiChanged ? `2px ${highlighted ? 'solid' : 'dashed'} var(--chat-accent)` : undefined,
-        outlineOffset: highlighted || aiChanged ? 2 : undefined,
-      }}
-      className={cn(
-        // Surfaces: --card, --border and --ring tokens from index.css
-        'flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card',
-        dragOver && 'ring-2 ring-ring',
-      )}
+      style={{ gridColumn: fullRow ? '1 / -1' : undefined }}
+      className={cn('group min-w-0 scroll-mt-4', isArriving && 'animate-in fade-in slide-in-from-bottom-2 duration-500')}
     >
-      <header className="flex h-9 shrink-0 items-center gap-2 border-b border-border px-2">
-        <span
-          draggable
-          onDragStart={(e) => onDragStart(e, panel.id)}
-          onDragEnd={onDragEnd}
-          title="Drag to move"
-          className="cursor-grab text-muted-foreground active:cursor-grabbing"
+      <header className="relative mb-2 flex h-7 items-center gap-2 px-1">
+        <h2
+          className="min-w-0 truncate text-[1rem] font-medium text-[var(--chat-text)]"
+          style={{ fontFamily: 'var(--font-serif)' }}
         >
-          <GripVertical className="h-4 w-4" />
-        </span>
-        <span className="font-mono text-[11px] text-muted-foreground">{index + 1}</span>
-        <h2 className="min-w-0 truncate text-sm font-medium text-foreground">{title}</h2>
-        {aiChanged && (
-          <span className="rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide" style={{ color: 'var(--chat-accent)' }}>
-            AI
-          </span>
-        )}
+          {title}
+        </h2>
         {symbol && !panel.title && (
           <span
             title={pinned ? `Pinned to ${symbol}` : `Follows the focus ticker (${symbol})`}
-            className="shrink-0 whitespace-nowrap rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-secondary-foreground"
+            className="shrink-0 text-[0.7rem] text-[var(--chat-faint)]"
           >
             {symbol}
+            {pinned ? '' : ' (focus)'}
           </span>
         )}
-        <div className="ml-auto flex items-center">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-              aria-label="Panel options"
+        {aiChanged && (
+          <span className={cn(LABEL, 'shrink-0')} style={{ color: 'var(--chat-accent)' }}>
+            Added by the AI
+          </span>
+        )}
+        {/* Controls float over the label on hover, so titles keep their full width; page background --background */}
+        <div className="pointer-events-none absolute right-0 top-0 flex h-7 items-center gap-1 bg-background pl-2 opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
+          {/* Talk to the AI about this module. Pills use .chat-suggest-row from index.css. */}
+          {[
+            {
+              label: 'Explain',
+              run: () => {
+                const q = `Explain module ${index + 1} ("${title}"): what it shows, what stands out${active.goal ? ` and what it means for the question "${active.goal}"` : ''}.`;
+                if (!ask(q, { mode: 'guide', label: `Explain ${title}` })) prefill(q);
+              },
+            },
+            {
+              label: 'Dig deeper',
+              run: () => {
+                const q = `Dig deeper into module ${index + 1} ("${title}"): add the most useful follow-up modules right after it.`;
+                if (!ask(q, { mode: 'build', label: `Dig deeper into ${title}` })) prefill(q);
+              },
+            },
+            { label: 'Change', run: () => prefill(`Change module ${index + 1} ("${title}"): `) },
+          ].map((b) => (
+            <button
+              key={b.label}
+              type="button"
+              disabled={busy && b.label !== 'Change'}
+              onClick={b.run}
+              className="chat-suggest-row rounded-full px-2.5 py-0.5 text-[0.72rem] disabled:opacity-40"
             >
+              {b.label}
+            </button>
+          ))}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="chat-action-btn" aria-label={`Options for ${title}`}>
               <MoreHorizontal className="h-4 w-4" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuLabel>Width</DropdownMenuLabel>
-              {PANEL_WIDTHS.map((w) => (
-                <DropdownMenuItem
-                  key={w}
-                  disabled={w === panel.w}
-                  onSelect={() => dispatch({ type: 'resize_panel', panelId: panel.id, w })}
-                >
-                  {WIDTH_LABELS[w]}
-                </DropdownMenuItem>
-              ))}
+            <DropdownMenuContent align="end" className="chat-model-menu w-52 p-1">
+              <DropdownMenuItem
+                className="chat-model-menu-item"
+                onSelect={() => dispatch({ type: 'resize_panel', panelId: panel.id, w: half ? 12 : 6 })}
+              >
+                {half ? 'Full width' : 'Half width'}
+              </DropdownMenuItem>
+              {type.fixedHeight && (
+                <>
+                  <DropdownMenuItem
+                    className="chat-model-menu-item"
+                    disabled={panel.h >= MAX_HEIGHT}
+                    onSelect={() => dispatch({ type: 'resize_panel', panelId: panel.id, h: panel.h + 1 })}
+                  >
+                    Taller
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="chat-model-menu-item"
+                    disabled={panel.h <= MIN_HEIGHT}
+                    onSelect={() => dispatch({ type: 'resize_panel', panelId: panel.id, h: panel.h - 1 })}
+                  >
+                    Shorter
+                  </DropdownMenuItem>
+                </>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                disabled={panel.h >= MAX_HEIGHT}
-                onSelect={() => dispatch({ type: 'resize_panel', panelId: panel.id, h: panel.h + 1 })}
-              >
-                Taller
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={panel.h <= MIN_HEIGHT}
-                onSelect={() => dispatch({ type: 'resize_panel', panelId: panel.id, h: panel.h - 1 })}
-              >
-                Shorter
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
+                className="chat-model-menu-item"
                 disabled={index === 0}
                 onSelect={() => dispatch({ type: 'move_panel', panelId: panel.id, toIndex: index - 1 })}
               >
-                Move earlier
+                Move up
               </DropdownMenuItem>
               <DropdownMenuItem
+                className="chat-model-menu-item"
                 disabled={index === count - 1}
                 onSelect={() => dispatch({ type: 'move_panel', panelId: panel.id, toIndex: index + 1 })}
               >
-                Move later
+                Move down
               </DropdownMenuItem>
               {type.usesSymbol && (pinned || active.focusSymbol) && (
                 <>
                   <DropdownMenuSeparator />
                   {pinned ? (
                     <DropdownMenuItem
+                      className="chat-model-menu-item"
                       onSelect={() =>
                         dispatch({ type: 'update_panel', panelId: panel.id, props: { symbol: undefined }, title: null })
                       }
@@ -174,11 +250,10 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
                     </DropdownMenuItem>
                   ) : (
                     <DropdownMenuItem
-                      onSelect={() =>
-                        dispatch({ type: 'update_panel', panelId: panel.id, props: { symbol: active.focusSymbol } })
-                      }
+                      className="chat-model-menu-item"
+                      onSelect={() => dispatch({ type: 'update_panel', panelId: panel.id, props: { symbol: active.focusSymbol } })}
                     >
-                      Pin to {active.focusSymbol}
+                      Keep on {active.focusSymbol}
                     </DropdownMenuItem>
                   )}
                 </>
@@ -188,64 +263,29 @@ export function PanelFrame({ panel, index, count, stacked, dragOver, onDragStart
           <button
             type="button"
             onClick={() => dispatch({ type: 'remove_panel', panelId: panel.id })}
-            className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-            aria-label={`Close ${title}`}
+            className="chat-action-btn"
+            aria-label={`Remove ${title}`}
+            title="Remove"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
       </header>
-      {highlighted && highlight?.note && (
-        <div className="flex items-start gap-2 border-b border-border bg-muted px-3 py-2 text-xs text-foreground">
-          <span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{ background: 'var(--chat-accent)' }} />
-          <div className="flex-1">
-            {highlight.steps && (
-              <p className="mb-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
-                Step {highlight.step} of {highlight.steps}
-              </p>
-            )}
-            <p>{highlight.note}</p>
-            {highlight.steps && (
-              <div className="mt-2 flex gap-2">
-                <button
-                  type="button"
-                  disabled={highlight.step === 1}
-                  onClick={() => tourStep(-1)}
-                  className="rounded border border-border px-2 py-0.5 text-[11px] hover:bg-accent disabled:opacity-40"
-                >
-                  Back
-                </button>
-                {highlight.step! < highlight.steps ? (
-                  <button
-                    type="button"
-                    onClick={() => tourStep(1)}
-                    className="rounded bg-primary px-2 py-0.5 text-[11px] text-primary-foreground"
-                  >
-                    Next
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setHighlight(null)}
-                    className="rounded bg-primary px-2 py-0.5 text-[11px] text-primary-foreground"
-                  >
-                    Done
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => setHighlight(null)}
-            className="text-muted-foreground hover:text-foreground"
-            aria-label={highlight.steps ? 'End the tour' : 'Dismiss note'}
-          >
-            <X className="h-3 w-3" />
-          </button>
-        </div>
-      )}
-      <div className="min-h-0 flex-1 overflow-auto">
+      {isHighlighted && <HighlightNote />}
+      <div
+        style={{
+          height: type.fixedHeight ? panel.h * ROW_UNIT : undefined,
+          // The copilot's accent (--chat-accent in index.css) marks what the AI points at or changed.
+          outline: marked || isArriving ? `1.5px ${isHighlighted || isArriving ? 'solid' : 'solid'} var(--chat-accent)` : undefined,
+          outlineOffset: marked || isArriving ? 3 : undefined,
+        }}
+        className={cn(
+          'min-w-0 rounded-xl',
+          type.fixedHeight && 'overflow-hidden',
+          // Modules without a card of their own get the Intelligence surface: --chat-surface and --chat-border
+          !type.ownCard && 'border border-[var(--chat-border)] bg-[var(--chat-surface)]',
+        )}
+      >
         <PanelErrorBoundary key={`${panel.type}:${symbol ?? ''}`}>
           <Body panelId={panel.id} props={panel.props} focusSymbol={active.focusSymbol} />
         </PanelErrorBoundary>

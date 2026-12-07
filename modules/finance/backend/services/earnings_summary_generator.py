@@ -15,7 +15,13 @@ from typing import Any, Dict, List, Optional
 
 import pytz
 
-from config import GEMINI_API_KEY, GEMINI_MODEL
+import jarvis_credentials
+from config import GEMINI_API_KEY as _ENV_GEMINI_KEY, GEMINI_MODEL
+
+
+def _gemini_key() -> str:
+    """Jarvis CFO: the key saved in Settings wins; backend/.env is the fallback."""
+    return jarvis_credentials.cloud_key("GEMINI_API_KEY") or _ENV_GEMINI_KEY
 from database.db_manager import db
 from services.fmp_client import fmp_client
 
@@ -167,7 +173,7 @@ def _parse_json_response(text: str) -> Dict[str, Any]:
 
 
 def _get_gemini_client():
-    if not GEMINI_API_KEY:
+    if not _gemini_key():
         raise RuntimeError("GEMINI_API_KEY is not configured")
     try:
         from google import genai
@@ -175,7 +181,7 @@ def _get_gemini_client():
         raise RuntimeError(
             "google-genai is not installed. Run: pip install google-genai"
         ) from exc
-    return genai.Client(api_key=GEMINI_API_KEY)
+    return genai.Client(api_key=_gemini_key())
 
 
 def call_gemini(prompt: str) -> Dict[str, Any]:
@@ -245,8 +251,8 @@ def generate_earnings_summary(force: bool = False) -> bool:
     """Generate and cache a new earnings summary. Returns True on success."""
     global _last_generation_error, _last_failed_attempt
 
-    if not GEMINI_API_KEY:
-        _last_generation_error = "GEMINI_API_KEY is not set in backend .env"
+    if not _gemini_key():
+        _last_generation_error = "GEMINI_API_KEY is not set (Settings > API Keys)"
         logger.warning("[EARNINGS_SUMMARY] GEMINI_API_KEY not set; skipping generation")
         return False
 
@@ -319,6 +325,6 @@ def get_earnings_summary_response() -> Dict[str, Any]:
 
 def get_or_generate_earnings_summary() -> Dict[str, Any]:
     """Return the cached summary, generating it first if empty or stale."""
-    if _is_stale() and GEMINI_API_KEY:
+    if _is_stale() and _gemini_key():
         generate_earnings_summary()
     return get_earnings_summary_response()

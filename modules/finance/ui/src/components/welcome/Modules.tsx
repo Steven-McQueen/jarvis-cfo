@@ -16,11 +16,11 @@ export function Modules() {
       {MODULES.map((m, i) => {
         const live = m.status === 'Live';
         const card = (
-          <div className={cn('as-pop h-full rounded-2xl border p-5', live ? 'border-primary/60 bg-primary/5' : 'border-border bg-card/60')} style={{ ['--delay' as string]: `${i * 0.08}s` }}>
-            <m.icon className={cn('mb-4 h-6 w-6', live ? 'text-primary' : 'text-muted-foreground')} strokeWidth={1.5} />
+          <div className={cn('as-pop h-full rounded-lg border p-5 transition-colors', live ? 'border-foreground/50 bg-card' : 'border-border')} style={{ ['--delay' as string]: `${i * 0.08}s` }}>
+            <m.icon className={cn('mb-4 h-6 w-6', live ? 'text-foreground' : 'text-dim')} strokeWidth={1.5} />
             <div className="flex flex-wrap items-center justify-between gap-1">
               <span className="font-semibold text-foreground">{m.name}</span>
-              <span className={cn('rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide', live ? 'border-primary/50 text-primary' : 'border-border text-muted-foreground')}>{m.status}</span>
+              <span className={cn('rounded border px-1.5 py-0.5 text-[10px] uppercase tracking-wide', live ? 'border-primary/50 text-primary' : 'border-border text-dim')}>{m.status}</span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{m.body}</p>
           </div>

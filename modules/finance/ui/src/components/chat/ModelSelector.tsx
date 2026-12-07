@@ -16,6 +16,11 @@ export interface ModelSelectorProps {
   activeModelId: string;
   onChange: (modelId: string) => void;
   className?: string;
+  /**
+   * Shown when activeModelId is not one of the models. Without it the first
+   * model is preselected; with it nothing is chosen until the user picks.
+   */
+  placeholder?: string;
 }
 
 /** Human-readable provider headings for the grouped dropdown. */
@@ -61,8 +66,8 @@ function PlaceholderChip({ text }: { text: string }) {
   );
 }
 
-export function ModelSelector({ activeModelId, onChange, className }: ModelSelectorProps) {
-  const { models, isLoading } = useComposerChatModels();
+export function ModelSelector({ activeModelId, onChange, className, placeholder }: ModelSelectorProps) {
+  const { models, isLoading, refresh } = useComposerChatModels();
 
   // Never silently vanish: surface a disabled placeholder chip while the
   // catalog is still loading or when no models are available.
@@ -74,11 +79,10 @@ export function ModelSelector({ activeModelId, onChange, className }: ModelSelec
     );
   }
 
-  const selectedId = models.some((m) => m.model_id === activeModelId)
-    ? activeModelId
-    : models[0].model_id;
+  const known = models.some((m) => m.model_id === activeModelId);
+  const selectedId = known ? activeModelId : placeholder ? '' : models[0].model_id;
 
-  const selected = models.find((m) => m.model_id === selectedId) ?? models[0];
+  const selected = models.find((m) => m.model_id === selectedId) ?? null;
 
   // Preserve catalog order while grouping models under their provider.
   const groups: { provider: string; label: string; models: ChatModelDefinition[] }[] = [];
@@ -94,17 +98,24 @@ export function ModelSelector({ activeModelId, onChange, className }: ModelSelec
 
   return (
     <SelectorShell className={className}>
-      <DropdownMenu>
+      {/* Jarvis CFO: reload the list on open, so a menu loaded early is never stale */}
+      <DropdownMenu onOpenChange={(open) => open && void refresh()}>
         <DropdownMenuTrigger
           className="chat-model-trigger flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.7rem] cursor-pointer transition-all duration-150 min-w-0 max-w-[11rem] outline-none focus-visible:ring-1 focus-visible:ring-[var(--chat-text)]"
           aria-label="Select AI model"
         >
-          <ProviderIcon
-            provider={selected.provider}
-            modelId={selected.model_id}
-            className="text-[var(--chat-muted)]"
-          />
-          <span className="truncate text-[var(--chat-text)]">{selected.label}</span>
+          {selected ? (
+            <>
+              <ProviderIcon
+                provider={selected.provider}
+                modelId={selected.model_id}
+                className="text-[var(--chat-muted)]"
+              />
+              <span className="truncate text-[var(--chat-text)]">{selected.label}</span>
+            </>
+          ) : (
+            <span className="truncate text-[var(--chat-faint)]">{placeholder}</span>
+          )}
           <ChevronDown className="h-3 w-3 shrink-0 text-[var(--chat-faint)]" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="chat-model-menu min-w-[13rem] p-1">
