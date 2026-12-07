@@ -22,7 +22,11 @@ async function getJson(url: string): Promise<unknown> {
 
 /** Price history; with several tickers, each is rebased to its % return so they compare. */
 function priceSeries(rows: { date?: string; close?: number }[], days: number, rebase: boolean) {
-  const bars = rows.filter((r) => typeof r.close === 'number' && r.date).slice(-days - 1);
+  // Oldest first, whatever order the backend cache returns.
+  const bars = rows
+    .filter((r) => typeof r.close === 'number' && r.date)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .slice(-days - 1);
   const first = bars[0]?.close ?? 0;
   return bars.map((b) => ({
     x: String(b.date).slice(0, 10),

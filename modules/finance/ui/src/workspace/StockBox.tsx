@@ -74,6 +74,7 @@ export function StockBox({ symbol }: { symbol: string }) {
   const d = detail.data;
   const closes = (chart.data ?? [])
     .filter((r) => typeof r.close === 'number')
+    .sort((a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')))
     .slice(-RANGES[range])
     .map((r) => r.close as number);
   const field = CHANGE_FIELD[range];

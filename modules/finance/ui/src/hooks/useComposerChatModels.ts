@@ -40,7 +40,9 @@ function localFallback(): ChatModelDefinition[] {
 }
 
 export function useComposerChatModels() {
-  const [models, setModels] = useState<ChatModelDefinition[]>(localFallback);
+  // Jarvis CFO: start empty (the menu shows Loading) rather than with the
+  // stored fallback list, whose ids the backend may no longer offer.
+  const [models, setModels] = useState<ChatModelDefinition[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const refresh = useCallback(async (): Promise<boolean> => {
