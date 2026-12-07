@@ -7,7 +7,8 @@ from fastapi import APIRouter, HTTPException
 
 from database.db_manager import db
 from services.fmp_client import fmp_client
-from config import GEMINI_API_KEY
+import jarvis_credentials
+from config import GEMINI_API_KEY as _ENV_GEMINI_KEY
 from services.market_summary_generator import (
     generate_market_summary,
     get_last_generation_error,
@@ -173,7 +174,7 @@ def get_market_summary():
 @router.get("/market-summary/gemini-ping")
 def gemini_ping():
     """Quick Gemini connectivity test (official SDK pattern)."""
-    if not GEMINI_API_KEY:
+    if not (jarvis_credentials.cloud_key("GEMINI_API_KEY") or _ENV_GEMINI_KEY):
         raise HTTPException(
             status_code=503,
             detail="GEMINI_API_KEY is not configured on the server.",
@@ -191,7 +192,7 @@ def gemini_ping():
 @router.post("/market-summary/refresh")
 def refresh_market_summary():
     """Generate a new market summary via Gemini and return the updated payload."""
-    if not GEMINI_API_KEY:
+    if not (jarvis_credentials.cloud_key("GEMINI_API_KEY") or _ENV_GEMINI_KEY):
         raise HTTPException(
             status_code=503,
             detail="GEMINI_API_KEY is not configured on the server.",

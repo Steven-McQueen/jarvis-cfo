@@ -77,6 +77,17 @@ TOOL_CREDENTIALS: dict[str, list[str]] = {
         "FRED_API_KEY",
         "NEWS_API_KEY",
     ],
+    # Jarvis CFO: cloud model keys entered in Settings > API Keys from the
+    # browser. Stored here so the finance backend reads the same keys.
+    "cloud_models": [
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "GEMINI_API_KEY",
+        "DEEPSEEK_API_KEY",
+        "MOONSHOT_API_KEY",
+        "OPENROUTER_API_KEY",
+        "ATLASCLOUD_API_KEY",
+    ],
 }
 
 
@@ -101,6 +112,18 @@ OPTIONAL_TOOL_CREDENTIALS: dict[str, frozenset[str]] = {
     "fx_macro_data": frozenset({"FXMACRODATA_API_KEY"}),
     # Jarvis CFO: FMP is required; the others add news, macro and extra data.
     "finance": frozenset({"FINNHUB_API_KEY", "FRED_API_KEY", "NEWS_API_KEY"}),
+    # Jarvis CFO: every cloud model key is optional; local models need none.
+    "cloud_models": frozenset(
+        {
+            "OPENAI_API_KEY",
+            "ANTHROPIC_API_KEY",
+            "GEMINI_API_KEY",
+            "DEEPSEEK_API_KEY",
+            "MOONSHOT_API_KEY",
+            "OPENROUTER_API_KEY",
+            "ATLASCLOUD_API_KEY",
+        }
+    ),
 }
 
 

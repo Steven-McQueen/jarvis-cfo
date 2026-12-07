@@ -99,12 +99,23 @@ def mtime() -> float:
 
 
 def cloud_key(name: str) -> str:
-    """A cloud-model key saved in Jarvis Settings (Cloud Models), read fresh on every call.
+    """A cloud-model key saved in Jarvis Settings, read fresh on every call.
 
-    Settings writes these to cloud-keys.env next to credentials.toml. The process
+    The browser Settings page writes these to credentials.toml under
+    [cloud_models]; older setups use cloud-keys.env next to it. The process
     environment (or backend/.env) is the fallback, so a key saved while the
     backend is running works without a restart.
     """
+    # Settings > API Keys in the browser saves to credentials.toml [cloud_models].
+    path = credentials_path()
+    if path is not None:
+        try:
+            with open(path, "rb") as f:
+                value = str(tomllib.load(f).get("cloud_models", {}).get(name, "")).strip()
+            if value:
+                return value
+        except (OSError, ValueError):
+            pass
     file = _home_dir() / "cloud-keys.env"
     try:
         for raw in file.read_text(encoding="utf-8").splitlines():

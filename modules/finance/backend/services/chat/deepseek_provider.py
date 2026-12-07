@@ -10,13 +10,19 @@ from __future__ import annotations
 import logging
 from typing import AsyncIterator, Dict, List
 
-from config import DEEPSEEK_API_KEY, DEEPSEEK_BASE_URL
+import jarvis_credentials
+from config import DEEPSEEK_API_KEY as _ENV_KEY, DEEPSEEK_BASE_URL
+
+
+def _api_key() -> str:
+    """Jarvis CFO: the key saved in Settings wins; backend/.env is the fallback."""
+    return jarvis_credentials.cloud_key("DEEPSEEK_API_KEY") or _ENV_KEY
 
 logger = logging.getLogger(__name__)
 
 
 def _get_client():
-    if not DEEPSEEK_API_KEY:
+    if not _api_key():
         raise RuntimeError("DEEPSEEK_API_KEY is not configured")
     try:
         from openai import AsyncOpenAI
@@ -24,7 +30,7 @@ def _get_client():
         raise RuntimeError(
             "openai package is not installed. Run: pip install openai"
         ) from exc
-    return AsyncOpenAI(api_key=DEEPSEEK_API_KEY, base_url=DEEPSEEK_BASE_URL)
+    return AsyncOpenAI(api_key=_api_key(), base_url=DEEPSEEK_BASE_URL)
 
 
 def _to_openai_messages(
@@ -49,10 +55,10 @@ def chat(
         raise RuntimeError(
             "openai package is not installed. Run: pip install openai"
         ) from exc
-    if not DEEPSEEK_API_KEY:
+    if not _api_key():
         raise RuntimeError("DEEPSEEK_API_KEY is not configured")
 
-    client = OpenAI(api_key=DEEPSEEK_API_KEY, base_url=DEEPSEEK_BASE_URL)
+    client = OpenAI(api_key=_api_key(), base_url=DEEPSEEK_BASE_URL)
     # No explicit temperature: the reasoner variants ignore/restrict it while
     # the chat variants use their own default. Omitting it keeps the whole
     # DeepSeek family working without a 400 on temperature.

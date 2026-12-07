@@ -26,17 +26,25 @@ def _provider_has_api_key(provider_display: str) -> bool:
     )
 
     if provider_display == "google":
-        return bool(GEMINI_API_KEY)
+        import jarvis_credentials
+
+        return bool(jarvis_credentials.cloud_key("GEMINI_API_KEY") or GEMINI_API_KEY)
     if provider_display == "openai":
-        return bool(OPENAI_API_KEY)
+        import jarvis_credentials
+
+        return bool(jarvis_credentials.cloud_key("OPENAI_API_KEY") or OPENAI_API_KEY)
     if provider_display == "anthropic":
         import jarvis_credentials
 
         return bool(jarvis_credentials.cloud_key("ANTHROPIC_API_KEY") or ANTHROPIC_API_KEY)
     if provider_display == "moonshot":
-        return bool(MOONSHOT_API_KEY)
+        import jarvis_credentials
+
+        return bool(jarvis_credentials.cloud_key("MOONSHOT_API_KEY") or MOONSHOT_API_KEY)
     if provider_display == "deepseek":
-        return bool(DEEPSEEK_API_KEY)
+        import jarvis_credentials
+
+        return bool(jarvis_credentials.cloud_key("DEEPSEEK_API_KEY") or DEEPSEEK_API_KEY)
     if provider_display == "ollama":
         return True  # local, no key; only listed while Ollama is running
     return False
