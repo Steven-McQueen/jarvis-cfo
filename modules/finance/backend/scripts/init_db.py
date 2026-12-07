@@ -30,7 +30,7 @@ print(f"Database initialized at {db.db_path}")
 # STEP 2: IMPORT S&P 500 DATA (HYBRID)
 # ============================================================================
 
-print("\nStep 2: Importing S&P 500 stocks (Hybrid: SP500Live + FMP)...")
+print("\nStep 2: Importing S&P 500 stocks (Hybrid: FMP)...")
 stocks_count = fetch_and_import_sp500_hybrid()
 
 if stocks_count > 0:
