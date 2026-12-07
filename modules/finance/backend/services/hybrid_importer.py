@@ -69,6 +69,25 @@ def fetch_sp500_list_from_sp500live() -> List[Dict]:
         return []
 
 
+def fetch_sp500_list_from_fmp() -> List[Dict]:
+    """Jarvis CFO: constituent list from FMP (primary source)."""
+    rows = fmp_client.get_sp500_constituents()
+    constituents = []
+    for r in rows:
+        sym = (r.get("symbol") or "").strip()
+        if not sym:
+            continue
+        constituents.append(
+            {
+                "ticker": sym.replace(".", "-"),
+                "name": (r.get("name") or "").strip(),
+                "sector": (r.get("sector") or "").strip(),
+                "industry": (r.get("subSector") or r.get("industry") or "").strip(),
+            }
+        )
+    return constituents
+
+
 def fetch_sp500_list_from_db() -> List[Dict]:
     """
     Fallback constituent source: the symbols table already carries is_sp500
@@ -124,8 +143,11 @@ def fetch_and_import_sp500_hybrid() -> int:
     success_count = 0
 
     try:
-        print("Fetching S&P 500 list from SP500Live.co...")
-        constituents = fetch_sp500_list_from_sp500live()
+        print("Fetching S&P 500 list from FMP...")
+        constituents = fetch_sp500_list_from_fmp()
+        if not constituents:
+            print("[WARN] FMP list unavailable, trying SP500Live.co...")
+            constituents = fetch_sp500_list_from_sp500live()
         if not constituents:
             print("[WARN] SP500Live unavailable, falling back to DB constituent list...")
             constituents = fetch_sp500_list_from_db()

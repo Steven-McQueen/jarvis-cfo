@@ -222,15 +222,16 @@ class FMPClient:
         Fetch S&P 500 constituent list from FMP.
         Returns list of {symbol, name, sector, subSector, ...}.
         """
-        try:
-            data = self._make_request("/sp500_constituent")
-            if isinstance(data, list):
-                print(f"[FMP] Fetched {len(data)} S&P 500 constituents")
-                return data
-            return []
-        except Exception as e:
-            print(f"[FMP] Error fetching S&P 500 constituents: {e}")
-            return []
+        # Jarvis CFO: try the stable endpoint first, then the legacy v3 one.
+        for endpoint in ("/stable/sp500-constituent", "/sp500_constituent"):
+            try:
+                data = self._make_request(endpoint)
+                if isinstance(data, list) and data:
+                    print(f"[FMP] Fetched {len(data)} S&P 500 constituents")
+                    return data
+            except Exception as e:
+                print(f"[FMP] Error fetching S&P 500 constituents via {endpoint}: {e}")
+        return []
 
     # ========= NEWS =========
     def get_general_latest_news(self, page: int = 0, limit: int = 20) -> List[Dict]:
