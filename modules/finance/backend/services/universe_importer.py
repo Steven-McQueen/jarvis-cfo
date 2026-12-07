@@ -76,8 +76,12 @@ def fetch_and_set_sp500_flags() -> int:
     sp500_list = fmp_client.get_sp500_constituents()
 
     if not sp500_list:
-        # Fallback to sp500live.co
-        print("[UNIVERSE] FMP S&P 500 list empty, trying sp500live.co...")
+        # Jarvis CFO: Wikipedia fallback (the FMP plan may not include this endpoint)
+        print("[UNIVERSE] FMP S&P 500 list empty, trying Wikipedia...")
+        from services.hybrid_importer import fetch_sp500_list_from_wikipedia
+        sp500_list = [{"symbol": c["ticker"]} for c in fetch_sp500_list_from_wikipedia()]
+    if not sp500_list:
+        print("[UNIVERSE] Trying sp500live.co...")
         try:
             resp = requests.get("https://www.sp500live.co/sp500_companies.json", timeout=15)
             data = resp.json()

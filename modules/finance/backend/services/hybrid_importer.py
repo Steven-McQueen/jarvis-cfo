@@ -88,6 +88,52 @@ def fetch_sp500_list_from_fmp() -> List[Dict]:
     return constituents
 
 
+def fetch_sp500_list_from_wikipedia() -> List[Dict]:
+    """Jarvis CFO: free constituent list from Wikipedia (no API key needed)."""
+    import html as _html
+    import re
+
+    url = "https://en.wikipedia.org/w/api.php"
+    params = {
+        "action": "parse",
+        "page": "List_of_S&P_500_companies",
+        "prop": "text",
+        "section": 1,
+        "format": "json",
+        "formatversion": 2,
+    }
+    try:
+        resp = requests.get(
+            url, params=params, timeout=30, headers={"User-Agent": "AlphaStreamIntelligence/1.0"}
+        )
+        resp.raise_for_status()
+        page = resp.json()["parse"]["text"]
+        table = re.search(r'<table[^>]*id="constituents".*?</table>', page, re.S)
+        if not table:
+            return []
+        constituents = []
+        for row in re.findall(r"<tr>(.*?)</tr>", table.group(0), re.S):
+            cells = [
+                _html.unescape(re.sub(r"<[^>]+>", "", c)).strip()
+                for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+            ]
+            if len(cells) < 4 or not cells[0]:
+                continue
+            constituents.append(
+                {
+                    "ticker": cells[0].replace(".", "-"),
+                    "name": cells[1],
+                    "sector": cells[2],
+                    "industry": cells[3],
+                }
+            )
+        print(f"  [OK] Parsed {len(constituents)} constituents from Wikipedia")
+        return constituents
+    except Exception as e:
+        print(f"  [ERROR] Failed to fetch Wikipedia list: {e}")
+        return []
+
+
 def fetch_sp500_list_from_db() -> List[Dict]:
     """
     Fallback constituent source: the symbols table already carries is_sp500
@@ -146,7 +192,10 @@ def fetch_and_import_sp500_hybrid() -> int:
         print("Fetching S&P 500 list from FMP...")
         constituents = fetch_sp500_list_from_fmp()
         if not constituents:
-            print("[WARN] FMP list unavailable, trying SP500Live.co...")
+            print("[WARN] FMP list unavailable (plan may not include it), trying Wikipedia...")
+            constituents = fetch_sp500_list_from_wikipedia()
+        if not constituents:
+            print("[WARN] Wikipedia unavailable, trying SP500Live.co...")
             constituents = fetch_sp500_list_from_sp500live()
         if not constituents:
             print("[WARN] SP500Live unavailable, falling back to DB constituent list...")
