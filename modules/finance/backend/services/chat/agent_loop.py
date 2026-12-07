@@ -22,6 +22,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from typing import Any, AsyncIterator, Dict, List, Optional
 
 from services.chat import tools
@@ -260,6 +261,74 @@ async def run_anthropic_agent(
 
 
 # --------------------------------------------------------------------------- #
+# Plan CLIs (Claude Code / Codex): tools through a text protocol
+# --------------------------------------------------------------------------- #
+# The CLIs have no function-calling hook we can drive, so the model is told to
+# ask for tools with <tool_call>{...}</tool_call> blocks. We run them, send the
+# results back as the next message and repeat, exactly like the SDK runners.
+
+_TOOL_CALL_RE = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.DOTALL)
+
+
+def _tool_catalog(tool_names: Optional[List[str]]) -> str:
+    lines = []
+    for spec in tools.get_specs(tool_names):
+        lines.append(
+            f"- {spec.name}: {spec.description}\n  parameters (JSON schema): "
+            + json.dumps(spec.parameters, separators=(",", ":"))
+        )
+    return "\n".join(lines)
+
+
+_TEXT_TOOL_PROTOCOL = """\
+You can use tools. To call tools, reply with ONLY tool-call blocks, one per call, no other text:
+<tool_call>{"name": "<tool name>", "arguments": {...}}</tool_call>
+You may put several blocks in one reply when the calls do not depend on each other; prefer that, it is faster.
+The results come back in the next message as <tool_result name="..."> blocks. Then call more tools or, when you are done, answer in plain text with no tool-call blocks.
+Never write a tool-call block inside your final answer. Use only these tools and exactly these argument names:
+"""
+
+
+async def run_text_agent(
+    provider: str,
+    system_prompt: str,
+    history: List[Dict[str, str]],
+    api_model_name: str,
+    tool_names: Optional[List[str]] = None,
+    max_iterations: int = MAX_ITERATIONS,
+) -> AsyncIterator[Dict[str, Any]]:
+    from services.chat import cli_provider
+
+    msgs: List[Dict[str, str]] = [{"role": m["role"], "content": m["content"]} for m in history]
+    sys_prompt = system_prompt + "\n\n" + _TEXT_TOOL_PROTOCOL + _tool_catalog(tool_names)
+    # Some rounds are spent on the final answer.
+    for round_no in range(max_iterations + 1):
+        last = round_no == max_iterations
+        prompt_sys = sys_prompt + ("\n\nTool budget is used up: answer now in plain text." if last else "")
+        text = await asyncio.to_thread(cli_provider._run, provider, prompt_sys, msgs, api_model_name)
+        calls = [] if last else _TOOL_CALL_RE.findall(text)
+        if not calls:
+            final = _TOOL_CALL_RE.sub("", text).strip()
+            for piece in _chunk(final):
+                yield {"token": piece}
+            return
+        msgs.append({"role": "assistant", "content": text})
+        results = []
+        for raw in calls:
+            try:
+                call = json.loads(raw)
+                name = str(call.get("name", ""))
+                args = call.get("arguments") or {}
+            except Exception:
+                name, args = "", {}
+            yield {"tool_call": {"name": name, "arguments": args}}
+            result = tools.execute_tool(name, args if isinstance(args, dict) else {})
+            yield {"tool_result": {"name": name, "ok": _ok(result)}}
+            results.append(f'<tool_result name="{name}">{result}</tool_result>')
+        msgs.append({"role": "user", "content": "\n".join(results)})
+
+
+# --------------------------------------------------------------------------- #
 # Dispatch
 # --------------------------------------------------------------------------- #
 
@@ -291,6 +360,12 @@ async def run_agent(
     max_iterations: int = MAX_ITERATIONS,
 ) -> AsyncIterator[Dict[str, Any]]:
     """Dispatch to the correct provider runner and relay its event stream."""
+    if provider in ("claude_cli", "codex_cli"):
+        async for event in run_text_agent(
+            provider, system_prompt, history, api_model_name, tool_names, max_iterations
+        ):
+            yield event
+        return
     client = _client_for(provider)
     if provider in _OPENAI_FAMILY:
         runner = run_openai_agent
