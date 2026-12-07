@@ -34,6 +34,7 @@ import {
   reloadCloudKeys,
   deleteToolCredential,
   isTauri,
+  getBase,
   type InferenceSource,
   type MemoryStats,
 } from '../lib/api';
@@ -209,6 +210,43 @@ function CloudProviderStatus({ label, keyName }: { label: string; keyName: strin
       }} />
       {label}
     </span>
+  );
+}
+
+// Jarvis CFO: Claude and ChatGPT through the user's own plans (Claude Code / Codex CLI), no API key.
+type PlanCli = { id: string; label: string; installed: boolean; signed_in: boolean; ready: boolean; install: string; login: string };
+
+function PlanModelsStatus() {
+  const [clis, setClis] = useState<PlanCli[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(() => {
+    fetch(`${getBase()}/finance-api/api/chat/plan-models`)
+      .then(r => (r.ok ? r.json() : Promise.reject()))
+      .then(d => { setClis(d.clis || []); setFailed(false); })
+      .catch(() => setFailed(true));
+  }, []);
+  useEffect(load, [load]);
+  if (failed) {
+    return <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>The finance backend is not running</span>;
+  }
+  if (!clis) return <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>Checking...</span>;
+  return (
+    <div className="flex flex-col gap-2 items-end">
+      {clis.map(c => (
+        <div key={c.id} className="text-xs text-right" style={{ color: 'var(--color-text-secondary)' }}>
+          <span className="flex items-center gap-1.5 justify-end">
+            <span style={{ width: 6, height: 6, borderRadius: '50%', display: 'inline-block', background: c.ready ? 'var(--color-success)' : 'var(--color-text-tertiary)' }} />
+            {c.label}: {c.ready ? 'ready' : c.installed ? 'not signed in' : 'not installed'}
+          </span>
+          {!c.ready && (
+            <span className="block mt-0.5" style={{ color: 'var(--color-text-tertiary)' }}>
+              {!c.installed ? <>Install: <code>{c.install}</code>, then sign in.</> : c.login}
+            </span>
+          )}
+        </div>
+      ))}
+      <button onClick={load} className="text-xs underline" style={{ color: 'var(--color-text-tertiary)' }}>Check again</button>
+    </div>
   );
 }
 
@@ -665,6 +703,10 @@ export function SettingsPage() {
                 <CloudProviderStatus label="DeepSeek" keyName="DEEPSEEK_API_KEY" />
                 <CloudProviderStatus label="Kimi" keyName="MOONSHOT_API_KEY" />
               </div>
+            </SettingRow>
+            {/* Jarvis CFO: plan-based models */}
+            <SettingRow label="Your Claude and ChatGPT plans" description="No API key. Uses Claude Code or Codex signed in on this computer, counts against your plan limits, adds a few seconds per answer. Pick them in any model picker (chat, Workspace).">
+              <PlanModelsStatus />
             </SettingRow>
           </Section>
 

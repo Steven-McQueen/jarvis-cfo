@@ -222,8 +222,22 @@ def _claude_models() -> Dict[str, ModelSpec]:
     }
 
 
+def _plan_models() -> Dict[str, ModelSpec]:
+    """Claude and ChatGPT through the CLIs signed in to the user's plans (no API key)."""
+    return {
+        "claude-plan": ModelSpec(
+            model_id="claude-plan", provider="claude_cli", api_model_name="default",
+            display_label="Claude (your plan)", provider_display="anthropic",
+        ),
+        "chatgpt-plan": ModelSpec(
+            model_id="chatgpt-plan", provider="codex_cli", api_model_name="default",
+            display_label="ChatGPT (your plan)", provider_display="openai",
+        ),
+    }
+
+
 def _get_models() -> Dict[str, ModelSpec]:
-    return {**_claude_models(), **_load_runtime_models(), **_local_models()}
+    return {**_claude_models(), **_load_runtime_models(), **_local_models(), **_plan_models()}
 
 
 class UnknownModelError(ValueError):
@@ -289,7 +303,23 @@ def get_provider_module(provider_name: str) -> Any:
         from services.chat import ollama_provider
 
         return ollama_provider
+    if provider_name == "claude_cli":
+        from services.chat.cli_provider import claude_cli_provider
+
+        return claude_cli_provider
+    if provider_name == "codex_cli":
+        from services.chat.cli_provider import codex_cli_provider
+
+        return codex_cli_provider
     raise ValueError(f"Unknown provider: {provider_name}")
+
+
+def _spec_available(spec: ModelSpec) -> bool:
+    if spec.provider in ("claude_cli", "codex_cli"):
+        from services.chat import cli_provider
+
+        return cli_provider.is_ready(spec.provider)
+    return _provider_has_api_key(spec.provider_display)
 
 
 def list_enabled_models() -> List[Dict[str, str]]:
@@ -301,7 +331,7 @@ def list_enabled_models() -> List[Dict[str, str]]:
             "provider": spec.provider_display,
         }
         for spec in _get_models().values()
-        if spec.enabled and spec.visible and _provider_has_api_key(spec.provider_display)
+        if spec.enabled and spec.visible and _spec_available(spec)
     ]
 
 
