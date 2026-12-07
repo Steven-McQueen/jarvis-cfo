@@ -1,0 +1,7 @@
+This installs AlphaStream Intelligence for your Windows account.
+
+Setup downloads what the app needs the first time: Python packages, Ollama (the program that runs AI models on your computer) and one small starter model. Keep the computer online and allow 10 to 20 minutes.
+
+Already have OpenJarvis, Ollama or models? They are detected and left as they are. Your settings, keys, chats and watchlist are never replaced.
+
+Windows may show a blue "Windows protected your PC" notice because this installer is not code-signed yet. Choose "More info", then "Run anyway".

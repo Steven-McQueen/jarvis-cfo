@@ -1,0 +1,119 @@
+name: Build Windows installer
+
+# Runs when a version tag such as v0.1.0 is pushed, or by hand from the Actions tab.
+# A tag build publishes the installer and the update package as a GitHub Release.
+# A manual run only uploads them as a downloadable build artifact (no release).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      UV_VERSION: "0.5.11"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") { $v = "${{ github.ref_name }}".TrimStart('v') }
+          else { $v = (Get-Content VERSION | Select-Object -First 1).Trim() + "-dev" }
+          Set-Content VERSION $v
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the app web UI
+        working-directory: platform/openjarvis/frontend
+        run: |
+          npx -y npm@11 ci --no-audit --no-fund
+          npx -y npm@11 run build
+
+      - name: Build the Finance web UI
+        working-directory: modules/finance/ui
+        env:
+          # Public values by design (the publishable key ships in every web build).
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          npx -y npm@11 ci --no-audit --no-fund
+          npx -y npm@11 run build:jarvis
+
+      - name: Build the native memory extension (optional)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          pip install maturin
+          maturin build --release -m platform/openjarvis/rust/crates/openjarvis-python/Cargo.toml -o wheels
+
+      - name: Stage the program files
+        shell: pwsh
+        run: |
+          $p = "payload"
+          New-Item -ItemType Directory -Force $p | Out-Null
+          function Copy-Tree($src, $dst, $excludeDirs) {
+            New-Item -ItemType Directory -Force $dst | Out-Null
+            robocopy $src $dst /E /NFL /NDL /NJH /NJS /NP /XD @excludeDirs | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy $src failed" }
+          }
+          $common = @("node_modules", ".venv", "__pycache__", ".git", "target", "src-tauri")
+          # The app: Python sources plus the built web UI (inside src\...\static). No frontend sources.
+          Copy-Tree platform\openjarvis "$p\platform\openjarvis" ($common + @("frontend", "tests", "docs", "desktop", "examples", "assets"))
+          # Finance: backend, tool server, built UI only.
+          Copy-Tree modules\finance\backend "$p\modules\finance\backend" $common
+          Copy-Tree modules\finance\mcp "$p\modules\finance\mcp" $common
+          Copy-Tree modules\finance\ui\dist "$p\modules\finance\ui\dist" @()
+          Copy-Tree scripts "$p\scripts" $common
+          Copy-Tree assets\brand "$p\assets\brand" @()
+          Copy-Tree config "$p\config" @()
+          Copy-Item VERSION, LICENSE, CLAUDE.md "$p\" -ErrorAction SilentlyContinue
+          if (Test-Path wheels) { Copy-Tree wheels "$p\wheels" @() }
+          # uv: installs Python and the packages on the user's computer.
+          New-Item -ItemType Directory -Force "$p\tools" | Out-Null
+          Invoke-WebRequest "https://github.com/astral-sh/uv/releases/download/$env:UV_VERSION/uv-x86_64-pc-windows-msvc.zip" -OutFile uv.zip
+          Expand-Archive uv.zip -DestinationPath uvx
+          Copy-Item uvx\uv.exe "$p\tools\uv.exe"
+          # Never ship local secrets or runtime state.
+          Get-ChildItem $p -Recurse -Force -Include ".env", "credentials.toml", "workspace_inbox.json" | Remove-Item -Force
+          if (-not (Test-Path "$p\platform\openjarvis\src\openjarvis\server\static\index.html")) { throw "App web UI was not built" }
+          if (-not (Test-Path "$p\modules\finance\ui\dist\index.html")) { throw "Finance web UI was not built" }
+
+      - name: Package the update bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Compress-Archive -Path payload\* -DestinationPath out\AlphaStream-app-win.zip -CompressionLevel Optimal
+          $h = (Get-FileHash out\AlphaStream-app-win.zip -Algorithm SHA256).Hash.ToLower()
+          "$h  AlphaStream-app-win.zip" | Set-Content out\AlphaStream-app-win.zip.sha256
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc "/DPayload=$PWD\payload" "/DAppVersion=${{ steps.ver.outputs.version }}" "/DOutDir=$PWD\out" scripts\installer\alphastream.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alphastream-windows-${{ steps.ver.outputs.version }}
+          path: out/*
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true
