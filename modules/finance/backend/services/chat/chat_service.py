@@ -225,7 +225,12 @@ async def _stream_chat(
         agent_tools = []
     ui_names = ui_tools.tool_names_for_mode(copilot_mode) if screen else []
     screen_block = ui_tools.screen_prompt(screen, copilot_mode) if screen else None
-    use_tools = CHAT_AGENTIC_ENABLED and bool(agent_tools or ui_names)
+    # The plan CLIs only answer in text, so they use grounded context, not tool calls.
+    use_tools = (
+        CHAT_AGENTIC_ENABLED
+        and bool(agent_tools or ui_names)
+        and spec.provider not in ("claude_cli", "codex_cli")
+    )
     logger.info(
         "[CHAT] agent=%s mode=%s model_id=%r -> %s/%s tools=%d",
         agent.slug, agent.grounding_mode, model_id,
