@@ -222,15 +222,14 @@ class FMPClient:
         Fetch S&P 500 constituent list from FMP.
         Returns list of {symbol, name, sector, subSector, ...}.
         """
-        # Jarvis CFO: try the stable endpoint first, then the legacy v3 one.
-        for endpoint in ("/stable/sp500-constituent", "/sp500_constituent"):
-            try:
-                data = self._make_request(endpoint)
-                if isinstance(data, list) and data:
-                    print(f"[FMP] Fetched {len(data)} S&P 500 constituents")
-                    return data
-            except Exception as e:
-                print(f"[FMP] Error fetching S&P 500 constituents via {endpoint}: {e}")
+        # Jarvis CFO: stable endpoint only (the legacy v3 endpoint is deprecated).
+        try:
+            data = self._make_request("/stable/sp500-constituent")
+            if isinstance(data, list) and data:
+                print(f"[FMP] Fetched {len(data)} S&P 500 constituents")
+                return data
+        except Exception as e:
+            print(f"[FMP] Error fetching S&P 500 constituents: {e}")
         return []
 
     # ========= NEWS =========

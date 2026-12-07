@@ -76,21 +76,10 @@ def fetch_and_set_sp500_flags() -> int:
     sp500_list = fmp_client.get_sp500_constituents()
 
     if not sp500_list:
-        # Fallback to sp500live.co
-        print("[UNIVERSE] FMP S&P 500 list empty, trying sp500live.co...")
-        try:
-            resp = requests.get("https://www.sp500live.co/sp500_companies.json", timeout=15)
-            data = resp.json()
-            sp500_list = [{"symbol": ticker} for ticker in data.keys()]
-        except Exception as e:
-            print(f"[UNIVERSE] Error fetching from sp500live: {e}")
-            return 0
-
-    if not sp500_list:
         print("[UNIVERSE] No S&P 500 constituents found")
         return 0
 
-    # Extract ticker symbols and normalize (SP500Live uses dots, FMP uses hyphens)
+    # Extract ticker symbols and normalize (constituent lists may use dots, the symbols table uses hyphens)
     sp500_tickers = []
     for item in sp500_list:
         symbol = item.get("symbol")
@@ -104,39 +93,6 @@ def fetch_and_set_sp500_flags() -> int:
 
     print(f"[UNIVERSE] Flagged {len(sp500_tickers)} S&P 500 symbols")
     return len(sp500_tickers)
-
-
-def enrich_sp500_sector_industry() -> int:
-    """
-    Enrich S&P 500 stocks with sector/industry data from SP500Live.
-    This runs after setting S&P 500 flags.
-
-    Returns: Number of stocks enriched
-    """
-    print("\n[UNIVERSE] Enriching S&P 500 stocks with sector/industry...")
-
-    try:
-        # Fetch from SP500Live (includes sector/industry)
-        resp = requests.get("https://www.sp500live.co/sp500_companies.json", timeout=15)
-        data = resp.json()
-
-        # Update symbols table with sector/industry
-        count = 0
-        for ticker, info in data.items():
-            # Normalize ticker: SP500Live uses dots, FMP uses hyphens
-            normalized_ticker = ticker.replace(".", "-")
-            sector = info.get("sector", "").strip()
-            industry = info.get("industry", "").strip()
-
-            if sector or industry:
-                db.update_symbol_sector_industry(normalized_ticker, sector, industry)
-                count += 1
-
-        print(f"[UNIVERSE] Enriched {count} S&P 500 stocks with sector/industry")
-        return count
-    except Exception as e:
-        print(f"[ERROR] Failed to enrich S&P 500 sector/industry: {e}")
-        return 0
 
 
 def refresh_universe_quotes_tiered() -> Dict[str, int]:
@@ -497,7 +453,6 @@ def run_daily_universe_refresh() -> Dict[str, int]:
     results["sp500_flagged"] = fetch_and_set_sp500_flags()
 
     # 2.5 Enrich S&P 500 with sector/industry
-    results["sp500_enriched"] = enrich_sp500_sector_industry()
 
     # 3. Refresh all quotes
     results["quotes_updated"] = refresh_full_universe_quotes()

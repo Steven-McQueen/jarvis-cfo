@@ -1,6 +1,6 @@
 """
 Hybrid Data Importer
-- Constituents from SP500Live (free)
+- Constituents from FMP
 - Real-time quotes from FMP (Starter)
 - Sector + movers calculated locally
 """
@@ -18,55 +18,6 @@ from services.fmp_client import fmp_client
 
 
 BATCH_SIZE = 20
-
-
-def fetch_sp500_list_from_sp500live() -> List[Dict]:
-    """
-    Fetch S&P 500 constituent list from SP500Live.co (ticker keyed dict).
-    JSON format:
-    {
-      "AAPL": {...},
-      "MSFT": {...},
-      ...
-    }
-    """
-    url = "https://www.sp500live.co/sp500_companies.json"
-
-    try:
-        print(f"  Fetching from {url}...")
-        response = requests.get(url, timeout=30)
-        response.raise_for_status()
-        raw_data = response.json()
-
-        print(f"  Raw response type: {type(raw_data)}")
-
-        if not isinstance(raw_data, dict):
-            raise ValueError(f"Unexpected response format: {type(raw_data)}")
-
-        print(f"  Processing {len(raw_data)} items...")
-
-        constituents = []
-        for ticker, data in raw_data.items():
-            if not ticker or not isinstance(data, dict):
-                continue
-            constituents.append(
-                {
-                    "ticker": ticker.strip(),
-                    "name": data.get("name", "").strip(),
-                    "sector": data.get("sector", "").strip(),
-                    "industry": data.get("industry", "").strip(),
-                }
-            )
-
-        print(f"  [OK] Parsed {len(constituents)} valid constituents")
-        return constituents
-
-    except Exception as e:
-        print(f"  [ERROR] Failed to fetch SP500Live list: {e}")
-        import traceback
-
-        traceback.print_exc()
-        return []
 
 
 def fetch_sp500_list_from_fmp() -> List[Dict]:
@@ -92,7 +43,7 @@ def fetch_sp500_list_from_db() -> List[Dict]:
     """
     Fallback constituent source: the symbols table already carries is_sp500
     flags plus name/sector/industry, so quote refreshes keep working even when
-    the external list provider is down (sp500live.co is offline as of 2026).
+    FMP has no constituent list.
     """
     try:
         rows = db.get_sp500_constituent_rows()
@@ -131,12 +82,12 @@ def _normalize_ticker_for_fmp(ticker: str) -> str:
 def fetch_and_import_sp500_hybrid() -> int:
     """
     Hybrid S&P 500 import:
-    1) Constituents from SP500Live
+    1) Constituents from FMP
     2) Quotes from FMP
     3) Merge and store in DB
     """
     print("\n" + "=" * 60)
-    print("HYBRID S&P 500 IMPORT (SP500Live + FMP)")
+    print("HYBRID S&P 500 IMPORT (FMP)")
     print("=" * 60)
 
     start_time = time.time()
@@ -146,10 +97,7 @@ def fetch_and_import_sp500_hybrid() -> int:
         print("Fetching S&P 500 list from FMP...")
         constituents = fetch_sp500_list_from_fmp()
         if not constituents:
-            print("[WARN] FMP list unavailable, trying SP500Live.co...")
-            constituents = fetch_sp500_list_from_sp500live()
-        if not constituents:
-            print("[WARN] SP500Live unavailable, falling back to DB constituent list...")
+            print("[WARN] FMP list unavailable, falling back to DB constituent list...")
             constituents = fetch_sp500_list_from_db()
         if not constituents:
             print("[ERROR] Failed to fetch S&P 500 list")
@@ -220,7 +168,7 @@ def fetch_and_import_sp500_hybrid() -> int:
                     "zip": None,
                     "weight": 0.0,
                     "last_updated": datetime.now().isoformat(),
-                    "data_source": "hybrid_sp500live_fmp",
+                    "data_source": "hybrid_fmp",
                     "is_sp500": True,
                 }
             )
@@ -237,7 +185,7 @@ def fetch_and_import_sp500_hybrid() -> int:
 
         db.log_refresh(
             stocks_updated=success_count,
-            data_source="hybrid_sp500live_fmp",
+            data_source="hybrid_fmp",
             success=True,
             duration=duration,
         )
@@ -247,7 +195,7 @@ def fetch_and_import_sp500_hybrid() -> int:
         print(f"[ERROR] Import failed: {exc}")
         db.log_refresh(
             stocks_updated=0,
-            data_source="hybrid_sp500live_fmp",
+            data_source="hybrid_fmp",
             success=False,
             duration=duration,
             error_msg=str(exc),
