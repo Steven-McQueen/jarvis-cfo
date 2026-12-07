@@ -224,16 +224,25 @@ def _claude_models() -> Dict[str, ModelSpec]:
 
 def _plan_models() -> Dict[str, ModelSpec]:
     """Claude and ChatGPT through the CLIs signed in to the user's plans (no API key)."""
-    return {
-        "claude-plan": ModelSpec(
-            model_id="claude-plan", provider="claude_cli", api_model_name="sonnet",
-            display_label="Claude (your plan)", provider_display="anthropic",
-        ),
-        "chatgpt-plan": ModelSpec(
-            model_id="chatgpt-plan", provider="codex_cli", api_model_name="default",
-            display_label="ChatGPT (your plan)", provider_display="openai",
-        ),
-    }
+    from services.chat import cli_provider as cli
+
+    specs: Dict[str, ModelSpec] = {}
+    for models, provider, display in (
+        (cli.CLAUDE_PLAN_MODELS, "claude_cli", "anthropic"),
+        (cli.codex_plan_models(), "codex_cli", "openai"),
+    ):
+        for model_id, api_name, label in models:
+            if cli.access_of(model_id) == "needs_credits":
+                label += " - needs extra usage"
+            specs[model_id] = ModelSpec(
+                model_id=model_id, provider=provider, api_model_name=api_name,
+                display_label=label, provider_display=display,
+            )
+    # Earlier ids keep working (hidden from the picker).
+    for old, new in (("claude-plan", "claude-plan-sonnet"), ("chatgpt-plan", "chatgpt-plan")):
+        if new in specs and old != new:
+            specs[old] = ModelSpec(**{**specs[new].__dict__, "model_id": old, "visible": False})
+    return specs
 
 
 def _get_models() -> Dict[str, ModelSpec]:

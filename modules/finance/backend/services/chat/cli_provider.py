@@ -225,6 +225,11 @@ def _run_codex(prompt: str, model: str) -> str:
 def _friendly(provider: str, err: str) -> str:
     low = err.lower()
     hint = INSTALL_HINTS[provider]
+    if "usage_credits" in low or "usage credits" in low or "extra usage" in low:
+        return (
+            f"{hint['label']}: this model needs extra usage credits on your plan. "
+            "Turn them on at claude.ai/settings/usage or pick another model."
+        )
     if any(s in low for s in ("login", "log in", "sign in", "unauthorized", "401", "not authenticated")):
         return f"{hint['label']} is not signed in. {hint['login']}"
     if any(s in low for s in ("usage limit", "rate limit", "limit reached", "quota")):
@@ -236,10 +241,86 @@ def _run(provider: str, system_prompt: str, messages: List[Dict[str, str]], mode
     prompt = _transcript(system_prompt, messages)
     try:
         return _run_claude(prompt, model) if provider == CLAUDE_CLI else _run_codex(prompt, model)
+    except RuntimeError as exc:
+        for mid, api, _l in (CLAUDE_PLAN_MODELS if provider == CLAUDE_CLI else codex_plan_models()):
+            if api == model:
+                note_failure(mid, str(exc))
+        raise
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(
             f"{INSTALL_HINTS[provider]['label']} took longer than {CALL_TIMEOUT_SECONDS}s"
         ) from exc
+
+
+# --- the models each plan can offer ---------------------------------------
+
+# (model id, name passed to the CLI, label)
+CLAUDE_PLAN_MODELS = (
+    ("claude-plan-fable", "claude-fable-5-2", "Claude Fable 5.2 (your plan)"),
+    ("claude-plan-opus", "opus", "Claude Opus (your plan)"),
+    ("claude-plan-sonnet", "sonnet", "Claude Sonnet (your plan)"),
+    ("claude-plan-haiku", "haiku", "Claude Haiku (your plan)"),
+)
+
+
+def codex_plan_models() -> List[tuple]:
+    """ChatGPT models: the account default, plus what the Codex CLI itself lists as available."""
+    out = [("chatgpt-plan", "default", "ChatGPT (your plan)")]
+    base = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    try:
+        data = json.loads((base / "models_cache.json").read_text(encoding="utf-8"))
+        for m in data.get("models", []):
+            slug = m.get("slug")
+            if slug and m.get("visibility", "list") == "list":
+                label = m.get("display_name") or slug
+                out.append((f"chatgpt-plan-{slug}", slug, f"{label} (your plan)"))
+    except Exception:
+        pass
+    return out
+
+
+# model id -> {"access": "ok" | "needs_credits" | "error", "seconds": float, "detail": str}
+_probe_results: Dict[str, Dict[str, object]] = {}
+
+
+def access_of(model_id: str) -> Optional[str]:
+    hit = _probe_results.get(model_id)
+    return str(hit["access"]) if hit else None
+
+
+def note_failure(model_id: str, err: str) -> None:
+    low = err.lower()
+    if "usage credits" in low or "usage_credits" in low:
+        _probe_results[model_id] = {"access": "needs_credits", "seconds": 0.0, "detail": err[-200:]}
+
+
+def probe_models() -> List[Dict[str, object]]:
+    """Ask every plan model for one word and record which ones the plan allows."""
+    entries = [(m, CLAUDE_CLI) for m in CLAUDE_PLAN_MODELS] + [(m, CODEX_CLI) for m in codex_plan_models()]
+    results: List[Dict[str, object]] = []
+    for (model_id, api_name, label), provider in entries:
+        if not is_ready(provider):
+            continue
+        started = time.monotonic()
+        try:
+            _run(provider, "Answer in one word.", [{"role": "user", "content": "Reply with exactly: ok"}], api_name)
+            res = {"access": "ok", "detail": ""}
+        except Exception as exc:
+            msg = str(exc)
+            needs = "extra usage credits" in msg
+            res = {"access": "needs_credits" if needs else "error", "detail": msg[-200:]}
+        res["seconds"] = round(time.monotonic() - started, 1)
+        _probe_results[model_id] = res
+        results.append({"id": model_id, "label": label, **res})
+    return results
+
+
+def plan_model_status() -> List[Dict[str, object]]:
+    rows = []
+    for models, provider in ((CLAUDE_PLAN_MODELS, CLAUDE_CLI), (codex_plan_models(), CODEX_CLI)):
+        for model_id, _api, label in models:
+            rows.append({"id": model_id, "label": label, "provider": provider, **_probe_results.get(model_id, {})})
+    return rows
 
 
 def _chunks(text: str, size: int = 48) -> List[str]:
