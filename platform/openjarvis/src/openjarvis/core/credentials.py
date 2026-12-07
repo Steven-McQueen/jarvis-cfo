@@ -171,6 +171,54 @@ def _validate_credential_key(tool_name: str, key: str) -> None:
         raise ValueError(f"Unknown credential key '{key}' for tool '{tool_name}'")
 
 
+# Jarvis CFO: keys for the finance app are also written to the finance
+# backend's .env (modules/finance/backend/.env), so what is typed in Settings
+# replaces the value there. Set JARVIS_CFO_FINANCE_ENV to use another file.
+_ENV_MIRRORED_TOOLS = frozenset({"finance", "cloud_models"})
+
+
+def finance_env_path() -> Path | None:
+    """The finance backend's .env, or None when this checkout has no backend."""
+    env = os.environ.get("JARVIS_CFO_FINANCE_ENV", "").strip()
+    if env:
+        return Path(env).expanduser()
+    backend = Path(__file__).resolve().parents[5] / "modules" / "finance" / "backend"
+    return backend / ".env" if backend.is_dir() else None
+
+
+def _is_line_for(line: str, key: str) -> bool:
+    text = line.strip()
+    if text.startswith("export "):
+        text = text[len("export ") :].lstrip()
+    name, sep, _ = text.partition("=")
+    return bool(sep) and name.strip() == key
+
+
+def _mirror_to_env(tool_name: str, key: str, value: str | None) -> None:
+    """Set (or, with None, remove) KEY in the finance .env, keeping every other line."""
+    if tool_name not in _ENV_MIRRORED_TOOLS:
+        return
+    path = finance_env_path()
+    if path is None:
+        return
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+        out: list[str] = []
+        written = False
+        for line in lines:
+            if _is_line_for(line, key):
+                if value is not None and not written:
+                    out.append(f"{key}={value}")
+                    written = True
+                continue
+            out.append(line)
+        if value is not None and not written:
+            out.append(f"{key}={value}")
+        secure_write_text(path, "\n".join(out) + "\n", mode=0o600, encoding="utf-8")
+    except OSError as exc:
+        logger.warning("Could not update %s: %s", path, exc)
+
+
 def _write_credentials(creds: dict[str, dict[str, str]], path: Path) -> None:
     document = tomlkit.document()
     for section, kvs in creds.items():
@@ -201,6 +249,8 @@ def save_credential(
             creds[tool_name] = {}
         creds[tool_name][key] = stripped
         _write_credentials(creds, p)
+        if path is None:
+            _mirror_to_env(tool_name, key, stripped)
 
     os.environ[key] = stripped
 
@@ -222,6 +272,8 @@ def delete_credential(
             if not tool_creds:
                 creds.pop(tool_name, None)
             _write_credentials(creds, p)
+        if path is None:
+            _mirror_to_env(tool_name, key, None)
 
     os.environ.pop(key, None)
 

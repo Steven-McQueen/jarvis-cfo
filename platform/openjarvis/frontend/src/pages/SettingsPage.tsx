@@ -64,7 +64,7 @@ function OllamaModelList() {
 }
 
 // Jarvis CFO: cloud model keys typed in the browser are stored by the local
-// server in credentials.toml [cloud_models], where the finance backend reads them.
+// server (credentials.toml [cloud_models] and modules/finance/backend/.env).
 const CLOUD_MODELS = 'cloud_models';
 
 function ApiKeyInput({
@@ -692,6 +692,11 @@ export function SettingsPage() {
             <SettingRow label="Kimi (Moonshot)" description="Kimi models in Finance">
               <ApiKeyInput keyName="MOONSHOT_API_KEY" placeholder="sk-..." toolName={CLOUD_MODELS} />
             </SettingRow>
+            {!isTauri() && (
+              <div className="text-xs mt-2 px-1" style={{ color: 'var(--color-text-tertiary)' }}>
+                Keys are saved on this computer in modules\finance\backend\.env and replace the value there.
+              </div>
+            )}
           </Section>
 
           {/* Tools */}
