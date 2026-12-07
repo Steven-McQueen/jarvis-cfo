@@ -1,42 +1,41 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ChevronDown } from 'lucide-react';
 import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
-import { HeroStream } from '@/components/welcome/HeroStream';
-import { TiltPreview } from '@/components/welcome/TiltPreview';
-import { HowItWorks } from '@/components/welcome/HowItWorks';
-import { CopilotDemo } from '@/components/welcome/CopilotDemo';
-import { ModelChoice } from '@/components/welcome/ModelChoice';
-import { Automations } from '@/components/welcome/Automations';
-import { Modules } from '@/components/welcome/Modules';
-import { Principles } from '@/components/welcome/Principles';
-import { useInView } from '@/hooks/useInView';
+import { Btn, Label, ProductPreview, Tape, line } from '@/components/welcome/FrameHome';
 import { markWelcomeSeen } from '@/lib/onboarding';
-import '@/styles/onboarding.css';
 
-function Section({ id, index, kicker, title, lead, children }: { id: string; index: string; kicker: string; title: string; lead: string; children: (seen: boolean) => React.ReactNode }) {
-  const [ref, seen] = useInView<HTMLElement>(0.15);
-  return (
-    <section id={id} ref={ref} data-pending={!seen} className="as-reveal relative">
-      <div className="as-hair absolute inset-x-0 top-0 h-px bg-border" aria-hidden="true" />
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[280px_1fr] lg:gap-16">
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-dim">
-            <span className="tabular-nums">{index}</span>
-            <span className="mx-2 text-border">/</span>
-            {kicker}
-          </p>
-          <h2 className="as-head font-page-heading mt-4 text-[28px] font-semibold leading-[1.15] text-foreground">{title}</h2>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{lead}</p>
-        </div>
-        <div className="min-w-0">{children(seen)}</div>
-      </div>
-    </section>
-  );
-}
+// Jarvis CFO: layout and feel follow the FMP home page (hairline-framed single column,
+// numbered rows, label + serif heading + muted text). Spec: docs/design/ui-cloner/04-final-prompt.md
+
+const STEPS: [string, string, string[]][] = [
+  ['01', 'Plan', ['You state a goal in a sentence.', 'The agent shows its plan before it builds.']],
+  ['02', 'Build', ['Charts, tables and notes appear live in a report.', 'Every figure comes from a tool and shows its source.']],
+  ['03', 'Refresh', ['Reports keep themselves up to date.', 'You see what changed since you last looked.']],
+];
+
+const ATLAS: Record<string, [string, string][]> = {
+  'Market data': [['Quotes and charts', 'Live and historical prices for stocks, ETFs, indexes, crypto and forex.'], ['Heatmaps and movers', 'Sector heatmaps, top gainers and losers, market regime.'], ['Macro', 'Rates, inflation and growth series from FRED.']],
+  Fundamentals: [['Financial statements', 'Income statement, balance sheet and cash flow, annual and quarterly.'], ['Ratios and valuation', 'Margins, returns, multiples and DCF inputs.'], ['Earnings', 'Calendar, estimates versus actuals, call transcripts.']],
+  News: [['Company news', 'Headlines tied to the tickers you follow.'], ['Market brief', 'A daily written summary with its sources listed.'], ['Calendar', 'Earnings, dividends and economic releases.']],
+  Ownership: [['Politicians', 'Trades disclosed by members of Congress.'], ['Insiders', 'Filings from company officers and directors.'], ['Institutions', 'Large holder positions and changes.']],
+};
+
+const DOORS: [string, string, string][] = [
+  ['(01)', 'Look it up', 'Open any ticker and read price, fundamentals and news in one place instead of five.'],
+  ['(02)', 'Ask it', 'Describe what you want to see. The agent builds the report and cites the data behind it.'],
+  ['(03)', 'Let it run', 'Set a routine once. It runs on schedule and tells you only what changed.'],
+];
+
+const TRUST: [string, string][] = [
+  ['Local models', 'Runs with a model on your own computer by default.'],
+  ['Keys stay on disk', 'API keys live in your own settings file.'],
+  ['Open source', 'You can read every line that touches your data.'],
+  ['Read and build only', 'The agent cannot trade or move money.'],
+];
 
 export default function Welcome() {
   const navigate = useNavigate();
+  const [tab, setTab] = useState<keyof typeof ATLAS>('Market data');
   useEffect(() => {
     const previousTitle = document.title;
     document.title = 'Welcome | AlphaStream Intelligence';
@@ -52,104 +51,167 @@ export default function Welcome() {
   };
 
   return (
-    <div className="h-screen overflow-y-auto scroll-smooth bg-background text-foreground antialiased">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-6 py-3.5">
-          <AlphaStreamMark className="h-5 w-5 text-primary" />
-          <span className="font-page-heading text-[15px] font-semibold tracking-tight">AlphaStream Intelligence</span>
-          <nav className="ml-auto hidden items-center gap-7 text-[13px] text-muted-foreground md:flex">
-            <a href="#how" className="transition-colors hover:text-foreground">How it works</a>
-            <a href="#copilot" className="transition-colors hover:text-foreground">Co-pilot</a>
-            <a href="#models" className="transition-colors hover:text-foreground">Models</a>
-            <a href="#automations" className="transition-colors hover:text-foreground">Automations</a>
-            <a href="#modules" className="transition-colors hover:text-foreground">Modules</a>
+    <div className="h-screen overflow-y-auto bg-background text-foreground antialiased">
+      <header className="sticky top-0 z-20 px-4 pt-3">
+        <div className="mx-auto flex h-14 max-w-[1360px] items-center gap-4 rounded-lg bg-card px-4">
+          <AlphaStreamMark className="h-5 w-5 text-brand" />
+          <span className="text-[15px] font-semibold tracking-tight">AlphaStream Intelligence</span>
+          <nav className="ml-6 hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+            <a href="#how" className="transition-colors duration-150 hover:text-foreground">How it works</a>
+            <a href="#data" className="transition-colors duration-150 hover:text-foreground">Data</a>
+            <a href="#trust" className="transition-colors duration-150 hover:text-foreground">Trust</a>
           </nav>
-          <button type="button" onClick={start} className="ml-auto rounded-lg px-3 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:ml-2">Skip tour</button>
+          <div className="ml-auto flex items-center gap-2">
+            <Link to="/" className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors duration-150 hover:bg-foreground/[0.06] hover:text-foreground">Go to Investing</Link>
+            <Btn onClick={start}>Open the Workspace</Btn>
+          </div>
         </div>
       </header>
 
-      {/* Masthead */}
-      <div className="relative overflow-hidden">
-        <HeroStream />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
-        <div className="pointer-events-none absolute -bottom-6 left-1/2 w-full -translate-x-1/2 select-none whitespace-nowrap text-center text-[11.5vw] font-semibold leading-none tracking-[0.08em] as-ghost" style={{ fontFamily: 'var(--font-page-heading)' }} aria-hidden="true">ALPHASTREAM</div>
-        <div className="pointer-events-none absolute left-1/2 top-[58%] h-[900px] w-[1500px] -translate-x-1/2 rounded-[50%] border-t border-foreground/10" aria-hidden="true" />
+      <Tape />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-24 pt-24 sm:pt-32 lg:grid-cols-[1.15fr_1fr]">
+      <main className={`mx-auto max-w-[1360px] border-x-[0.8px] ${line}`}>
+        {/* The Wire Hero */}
+        <section className="px-6 pb-[93px] pt-16">
+          <div className="flex flex-col items-center">
+            <div className={`flex h-[88px] w-[88px] items-center justify-center rounded-xl border-[0.8px] ${line} bg-card`}>
+              <AlphaStreamMark className="h-10 w-10 text-brand" />
+            </div>
+            <div className={`h-[120px] w-px bg-foreground/[0.16]`} aria-hidden="true" />
+          </div>
+          <div className={`grid gap-10 border-[0.8px] ${line} px-6 py-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-end`}>
+            <div>
+              <h1 className="font-page-heading text-[48px] font-medium leading-[1.1] md:text-[64px] md:leading-[72px]">Research that keeps itself up to date.</h1>
+              <span className={`mt-6 inline-block rounded-full border-[0.8px] ${line} px-3 py-0.5 text-xs`}>Scroll</span>
+            </div>
+            <div>
+              <p className="text-xl leading-7 text-muted-foreground">An AI agent builds your stock reports on your own computer, shows its sources, and refreshes them as the market moves.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Btn onClick={start}>Start a report</Btn>
+                <Btn variant="outline" href="#how">See how it works</Btn>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* The Challenge Grid */}
+        <section className={`grid border-t-[0.8px] ${line} md:grid-cols-2`}>
+          <div className={`grid grid-cols-2 border-b-[0.8px] ${line} md:border-b-0 md:border-r-[0.8px]`}>
+            {['Prices', 'Filings', 'News', 'Earnings calls', 'Notes', 'AI chats'].map((t, i) => (
+              <div key={t} className={`flex min-h-[107px] items-end px-6 py-5 text-sm text-muted-foreground ${i % 2 === 0 ? `border-r-[0.8px] ${line}` : ''} ${i < 4 ? `border-b-[0.8px] ${line}` : ''}`}>{t}</div>
+            ))}
+          </div>
+          <div className="px-6 py-[93px] md:px-12">
+            <Label>The problem</Label>
+            <h2 className="font-page-heading mt-4 text-[32px] font-medium leading-[48px]">Financial research lives in a dozen tabs.</h2>
+            <p className="mt-3 max-w-md text-lg leading-7 text-muted-foreground">Prices, filings, notes and AI chats, spread across tools that rarely agree.</p>
+          </div>
+        </section>
+
+        {/* The Product Panel */}
+        <section id="how" className="px-6 py-[93px]">
+          <div className="rounded-xl bg-card p-[21px]">
+            <div className="flex flex-col gap-[27px]">
+              <Label>How it works</Label>
+              <div className="grid gap-6 md:grid-cols-2 md:items-end">
+                <h2 className="font-page-heading text-[32px] font-medium leading-[48px]">A report that writes itself.</h2>
+                <p className="text-base leading-6 text-muted-foreground">Ask for a stock, a sector or a theme. The agent collects the data, builds the report and keeps it current, in the same place you read it.</p>
+              </div>
+              <ProductPreview />
+            </div>
+          </div>
+        </section>
+
+        {/* The Numbered Ledger */}
+        <section className={`grid gap-10 border-t-[0.8px] ${line} px-6 py-[93px] md:grid-cols-[286px_1fr]`}>
           <div>
-            <p className="as-rise text-xs font-semibold uppercase tracking-[0.14em] text-dim" style={{ ['--delay' as string]: '0.05s' }}>Welcome</p>
-            <h1 className="as-rise font-page-heading mt-5 text-[44px] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-[58px]" style={{ ['--delay' as string]: '0.15s' }}>
-              Research that stays on your machine.
-            </h1>
-            <p className="as-rise mt-6 max-w-xl text-base leading-relaxed text-muted-foreground" style={{ ['--delay' as string]: '0.3s' }}>
-              AlphaStream pairs a market terminal with a co-pilot that reads real data, builds your analysis in the Workspace and shows its sources. Local models by default. Nothing leaves your computer unless you say so.
-            </p>
-            <div className="as-rise mt-9 flex flex-wrap items-center gap-3" style={{ ['--delay' as string]: '0.45s' }}>
-              <button type="button" onClick={start} className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90">
-                Open the Workspace <ArrowRight className="h-4 w-4" />
+            <Label>How it runs</Label>
+            <h2 className="font-page-heading mt-4 text-[32px] font-medium leading-[48px]">Plan. Build. Refresh.</h2>
+          </div>
+          <ol>
+            {STEPS.map(([n, title, items]) => (
+              <li key={n} className={`grid gap-4 border-t-[0.8px] ${line} py-8 first:border-t-0 first:pt-0 md:grid-cols-[64px_1fr]`}>
+                <span className="text-sm tabular-nums text-muted-foreground">{n}</span>
+                <div>
+                  <h3 className="text-xl font-medium leading-6">{title}</h3>
+                  <ul className="mt-3 space-y-1 text-base leading-6 text-muted-foreground">
+                    {items.map((t) => <li key={t}>{t}</li>)}
+                  </ul>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* The Dataset Atlas */}
+        <section id="data" className={`border-t-[0.8px] ${line} py-[133px]`}>
+          <div className="px-6">
+            <Label>The data</Label>
+            <h2 className="font-page-heading mt-4 text-[32px] font-medium leading-[48px]">Everything the agent can read.</h2>
+            <p className="mt-3 text-lg text-muted-foreground">Explore by category.</p>
+          </div>
+          <div className={`mt-10 flex gap-1 overflow-x-auto border-b-[0.8px] ${line} px-6`} role="tablist">
+            {(Object.keys(ATLAS) as (keyof typeof ATLAS)[]).map((k) => (
+              <button
+                key={k}
+                role="tab"
+                aria-selected={tab === k}
+                onClick={() => setTab(k)}
+                className={`-mb-px whitespace-nowrap px-5 py-2.5 transition-colors duration-150 ${tab === k ? 'border-b-2 border-primary text-base font-semibold' : 'text-sm text-muted-foreground hover:text-foreground'}`}
+              >
+                {k}
               </button>
-              <a href="#how" className="inline-flex items-center gap-2 rounded-lg border border-border bg-background/40 px-5 py-2.5 text-sm text-foreground backdrop-blur transition-colors hover:bg-muted">
-                How it works <ChevronDown className="h-4 w-4" />
-              </a>
-            </div>
+            ))}
           </div>
-          <TiltPreview />
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-6xl px-6">
-        <dl className="grid border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-border">
-          {[
-            ['Local first', 'Models and data run on this computer by default.'],
-            ['Sourced numbers', 'Every figure comes from a tool and shows where.'],
-            ['Read and build only', 'The co-pilot cannot trade or move money.'],
-          ].map(([t, d]) => (
-            <div key={t} className="py-6 sm:px-6 sm:first:pl-0">
-              <dt className="text-sm font-semibold text-foreground">{t}</dt>
-              <dd className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{d}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <Section id="how" index="01" kicker="How it works" title="One question in, a finished piece of work out." lead="Four steps happen behind every answer. Press a step to follow it, or let it play.">
-        {(seen) => <HowItWorks active={seen} />}
-      </Section>
-
-      <Section id="copilot" index="02" kicker="Workspace co-pilot" title="Describe it. The Workspace builds it." lead="The Workspace is a canvas of panels. Tell the co-pilot what you want to see and it creates the charts, tables and notes for you. You can still move and edit everything by hand.">
-        {(seen) => <CopilotDemo active={seen} />}
-      </Section>
-
-      <Section id="models" index="03" kicker="Model choice" title="You pick the brain." lead="Everything works with a model on your own computer. When a task needs more power, you can choose a cloud model deliberately.">
-        {() => <ModelChoice />}
-      </Section>
-
-      <Section id="automations" index="04" kicker="Automations" title="Let it work while you are away." lead="Set a routine once. The co-pilot runs it on schedule and tells you only what matters.">
-        {(seen) => <Automations active={seen} />}
-      </Section>
-
-      <Section id="modules" index="05" kicker="Modules" title="One platform, growing by module." lead="Investing is ready today. Banking and Accounting are next, and they will work with local models only.">
-        {(seen) => (seen ? <Modules /> : <div className="h-40" />)}
-      </Section>
-
-      <Section id="principles" index="06" kicker="Our rules" title="Built to be trusted with your money questions." lead="Three rules the whole platform follows.">
-        {() => <Principles />}
-      </Section>
-
-      <section className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 py-24 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="font-page-heading text-[34px] font-semibold leading-tight">Ready when you are.</h2>
-            <p className="mt-3 text-sm text-muted-foreground">You can reopen this tour any time from the sidebar.</p>
+          <div className="grid gap-4 px-6 pt-8 md:grid-cols-3">
+            {ATLAS[tab].map(([t, d]) => (
+              <div key={t} className={`rounded-lg border-[0.8px] ${line} p-6`}>
+                <h3 className="text-[28px] font-medium leading-8">{t}</h3>
+                <p className="mt-3 text-base leading-6 text-muted-foreground">{d}</p>
+              </div>
+            ))}
           </div>
-          <div className="flex items-center gap-4">
-            <Link to="/" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Go to Investing</Link>
-            <button type="button" onClick={start} className="inline-flex items-center gap-2 rounded-lg bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90">
-              Open the Workspace <ArrowRight className="h-4 w-4" />
-            </button>
+        </section>
+
+        {/* The Three Doors */}
+        <section className={`border-t-[0.8px] ${line} px-6 py-[93px]`}>
+          <h2 className="font-page-heading text-[32px] font-medium leading-[48px]">Look it up. Ask it. Let it run.</h2>
+          <div className="mt-10 grid gap-[27px] md:grid-cols-3">
+            {DOORS.map(([n, t, d]) => (
+              <div key={n}>
+                <p className="text-sm tabular-nums text-muted-foreground">{n}</p>
+                <h3 className="mt-2 text-xl font-semibold leading-6">{t}</h3>
+                <p className="mt-2 text-base leading-6 text-muted-foreground">{d}</p>
+              </div>
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* The Trust Strip */}
+        <section id="trust" className={`border-t-[0.8px] ${line} py-[93px]`}>
+          <h2 className="px-6 text-xl font-medium">Local first. Your data stays on your machine.</h2>
+          <dl className={`mt-8 grid border-y-[0.8px] ${line} sm:grid-cols-2 lg:grid-cols-4 lg:divide-x-[0.8px] lg:divide-foreground/[0.16]`}>
+            {TRUST.map(([t, d]) => (
+              <div key={t} className="px-6 py-6">
+                <dt className="text-sm font-semibold">{t}</dt>
+                <dd className="mt-1 text-sm leading-5 text-muted-foreground">{d}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* The Closing Frame */}
+        <section className="px-6 pb-16">
+          <div className={`flex flex-col items-start gap-5 border-[0.8px] border-border p-[27px]`}>
+            <h2 className="font-page-heading text-[32px] font-medium leading-[48px]">Build on a foundation you can trust.</h2>
+            <Btn onClick={start}>Start a report</Btn>
+          </div>
+        </section>
+      </main>
+
+      <footer className={`mx-auto max-w-[1360px] border-t-[0.8px] ${line} px-6 py-10 text-sm text-muted-foreground`}>
+        AlphaStream Intelligence. You can reopen this page any time from the sidebar.
+      </footer>
     </div>
   );
 }

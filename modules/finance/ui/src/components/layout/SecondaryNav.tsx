@@ -316,7 +316,7 @@ export function SecondaryNav() {
 
         {/* Active indicator line */}
         <div
-          className="absolute bottom-0 h-[2px] bg-white rounded-full transition-all duration-200 ease-out"
+          className="absolute bottom-0 h-[2px] bg-primary rounded-full transition-all duration-200 ease-out"
           style={{
             left: indicatorStyle.left,
             width: indicatorStyle.width,

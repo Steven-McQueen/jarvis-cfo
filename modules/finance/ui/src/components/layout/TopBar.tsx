@@ -21,7 +21,7 @@ export function TopBar({ title, onCommandPaletteOpen }: TopBarProps) {
         {/* Brand */}
         <Link to="/" className="flex items-center gap-2 text-foreground mr-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sidebar-accent border border-border">
-            <AlphaStreamMark className="h-4 w-4 text-primary" />
+            <AlphaStreamMark className="h-4 w-4 text-brand" />
           </div>
           <span className="text-sm font-semibold" style={{ fontFamily: 'var(font-widget-heading)' }}>
             AlphaStream Intelligence

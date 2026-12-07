@@ -83,7 +83,7 @@ export function CopilotDemo({ active }: { active: boolean }) {
         {/* Answer */}
         {phase >= 1 && (
           <div className="mt-6 flex gap-3">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-card"><AlphaStreamMark className="h-4 w-4 text-primary" /></span>
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-card"><AlphaStreamMark className="h-4 w-4 text-brand" /></span>
             <div className="min-w-0 flex-1">
               <ul className="space-y-1 font-mono text-[11.5px]">
                 {TOOLS.map((tl, i) => (
