@@ -118,6 +118,8 @@ export function GeneratedChart({ kind, symbols, range, metric, period, caption }
               tickLine={false}
               axisLine={false}
               width={56}
+              // Fit the axis to the data instead of starting at zero.
+              domain={['auto', 'auto']}
               tickFormatter={(v: number) => formatValue(v, format)}
             />
             <Tooltip
