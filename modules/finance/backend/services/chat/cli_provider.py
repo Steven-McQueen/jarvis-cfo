@@ -50,7 +50,35 @@ INSTALL_HINTS = {
 
 def _find(provider: str) -> Optional[str]:
     """Full path of the CLI (so Windows .cmd shims resolve), or None."""
-    return shutil.which(INSTALL_HINTS[provider]["command"])
+    cmd = INSTALL_HINTS[provider]["command"]
+    override = os.environ.get(f"JARVIS_CFO_{cmd.upper()}_PATH")
+    if override:
+        return override
+    # Microsoft Store Python (and every process it starts) cannot see %APPDATA%, where
+    # `npm install -g` puts the CLIs. A local prefix in the home folder works:
+    #   npm install --prefix %USERPROFILE%\.openjarvis\cli @anthropic-ai/claude-code @openai/codex
+    local = Path.home() / ".openjarvis" / "cli" / "node_modules" / ".bin"
+    for d in (str(local), None):
+        found = shutil.which(cmd, path=d)
+        if found:
+            return found
+    return shutil.which(cmd, path=str(Path.home() / ".local" / "bin"))
+
+
+def _workdir(name: str):
+    """Scratch folder for one CLI call, in the home folder (Store Python's temp folder is
+    virtualised and invisible to the CLI processes)."""
+    base = Path.home() / ".openjarvis" / "cli-work"
+    base.mkdir(parents=True, exist_ok=True)
+    return tempfile.TemporaryDirectory(prefix=f"alphastream-{name}-", dir=str(base))
+
+
+def _argv(exe: str) -> list:
+    """Command prefix: .cmd shims run through cmd.exe, which also sees folders that
+    Microsoft Store Python hides from its own process."""
+    if exe.lower().endswith((".cmd", ".bat")):
+        return ["cmd.exe", "/c", exe]
+    return [exe]
 
 
 def _signed_in(provider: str) -> bool:
@@ -69,7 +97,7 @@ def _signed_in(provider: str) -> bool:
         return False
     try:
         out = subprocess.run(
-            [exe, "auth", "status"], capture_output=True, text=True, timeout=10,
+            [*_argv(exe), "auth", "status"], capture_output=True, text=True, timeout=10,
             stdin=subprocess.DEVNULL, env=_clean_env(),
         )
         text = (out.stdout or "").lower()
@@ -139,13 +167,13 @@ def _run_claude(prompt: str, model: str) -> str:
     exe = _find(CLAUDE_CLI)
     if not exe:
         raise RuntimeError("Claude Code is not installed. " + INSTALL_HINTS[CLAUDE_CLI]["install"])
-    base = [exe, "-p", "--output-format", "json", "--no-session-persistence"]
+    base = [*_argv(exe), "-p", "--output-format", "json", "--no-session-persistence"]
     if model and model != "default":
         base += ["--model", model]
     # --tools "" switches Claude Code's own tools off; older versions lack the flag.
     attempts = [base + ["--tools", ""], base]
     last_err = ""
-    with tempfile.TemporaryDirectory(prefix="alphastream-claude-") as cwd:
+    with _workdir("claude") as cwd:
         for cmd in attempts:
             proc = subprocess.run(
                 cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
@@ -174,10 +202,10 @@ def _run_codex(prompt: str, model: str) -> str:
     exe = _find(CODEX_CLI)
     if not exe:
         raise RuntimeError("Codex is not installed. " + INSTALL_HINTS[CODEX_CLI]["install"])
-    with tempfile.TemporaryDirectory(prefix="alphastream-codex-") as cwd:
+    with _workdir("codex") as cwd:
         out_file = Path(cwd) / "answer.txt"
         cmd = [
-            exe, "exec", "--skip-git-repo-check", "--sandbox", "read-only",
+            *_argv(exe), "exec", "--skip-git-repo-check", "--sandbox", "read-only",
             "--output-last-message", str(out_file),
         ]
         if model and model != "default":
