@@ -260,6 +260,84 @@ async def run_anthropic_agent(
 
 
 # --------------------------------------------------------------------------- #
+# Plan CLIs (Claude Code / Codex): tools through a text protocol
+# --------------------------------------------------------------------------- #
+
+_CLI_PROTOCOL = """## Tools
+You can call tools. To call one or more tools, reply with ONLY tool-call blocks and nothing else, one per tool:
+<tool_call>{"name": "tool_name", "arguments": {"arg": "value"}}</tool_call>
+You will then receive the results and may call more tools. Independent calls can go in the same reply.
+When you have everything you need, reply with the final answer as plain text and no <tool_call> block.
+Only use the tools listed below, with exactly their argument names.
+
+"""
+
+
+def _cli_tool_help(tool_names: Optional[List[str]]) -> str:
+    lines = []
+    for t in tools.to_anthropic_tools(tool_names):
+        schema = json.dumps(t.get("input_schema", {}).get("properties", {}), separators=(",", ":"))
+        req = t.get("input_schema", {}).get("required", [])
+        lines.append(f"- {t['name']}: {t.get('description', '')} arguments={schema} required={req}")
+    return "\n".join(lines)
+
+
+def _parse_cli_calls(text: str) -> List[Dict[str, Any]]:
+    import re
+
+    calls: List[Dict[str, Any]] = []
+    for raw in re.findall(r"<tool_call>(.*?)</tool_call>", text, flags=re.DOTALL):
+        try:
+            data = json.loads(raw.strip())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(data, dict) and isinstance(data.get("name"), str):
+            args = data.get("arguments")
+            calls.append({"name": data["name"], "arguments": args if isinstance(args, dict) else {}})
+    return calls
+
+
+async def run_cli_agent(
+    provider: str,
+    api_model_name: str,
+    system_prompt: str,
+    history: List[Dict[str, str]],
+    tool_names: Optional[List[str]] = None,
+    max_iterations: int = MAX_ITERATIONS,
+) -> AsyncIterator[Dict[str, Any]]:
+    """Tool loop for the plan CLIs, which have no native tool-calling API here."""
+    from services.chat import cli_provider
+
+    full_system = system_prompt + "\n\n" + _CLI_PROTOCOL + _cli_tool_help(tool_names)
+    msgs: List[Dict[str, str]] = [dict(m) for m in history]
+
+    for turn in range(max_iterations + 1):
+        final_turn = turn == max_iterations
+        system = full_system + (
+            "\n\nTool budget used up: answer now in plain text, with no tool calls." if final_turn else ""
+        )
+        text = await asyncio.to_thread(cli_provider._run, provider, system, msgs, api_model_name)
+        calls = [] if final_turn else _parse_cli_calls(text)
+        if not calls:
+            import re
+
+            answer = re.sub(r"<tool_call>.*?</tool_call>", "", text, flags=re.DOTALL).strip()
+            for piece in _chunk(answer or text):
+                yield {"token": piece}
+            return
+        results = []
+        for call in calls:
+            name, args = call["name"], call["arguments"]
+            yield {"tool_call": {"name": name, "arguments": args}}
+            result = await asyncio.to_thread(tools.execute_tool, name, args)
+            results.append(f"Result of {name}: {result}")
+            yield {"tool_result": {"name": name, "ok": _ok(result)}}
+        msgs.append({"role": "assistant", "content": text})
+        msgs.append({"role": "user", "content": "Tool results:\n" + "\n".join(results)})
+    yield {"error": "Agent stopped after too many tool calls."}
+
+
+# --------------------------------------------------------------------------- #
 # Dispatch
 # --------------------------------------------------------------------------- #
 
@@ -291,6 +369,12 @@ async def run_agent(
     max_iterations: int = MAX_ITERATIONS,
 ) -> AsyncIterator[Dict[str, Any]]:
     """Dispatch to the correct provider runner and relay its event stream."""
+    if provider in ("claude_cli", "codex_cli"):
+        async for event in run_cli_agent(
+            provider, api_model_name, system_prompt, history, tool_names, max_iterations
+        ):
+            yield event
+        return
     client = _client_for(provider)
     if provider in _OPENAI_FAMILY:
         runner = run_openai_agent
