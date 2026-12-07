@@ -62,14 +62,14 @@ export function useComposerChatModels() {
   }, []);
 
   // Jarvis CFO: a backend that is still starting fails the first request.
-  // Keep asking for a minute, so the menu does not stay on the stored
+  // Keep asking (5 s, then backing off to once a minute), so the menu does not stay on the stored
   // fallback list, whose ids the backend may no longer know.
   useEffect(() => {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const attempt = async (n: number) => {
       const ok = await refresh();
-      if (!ok && !cancelled && n < 12) timer = setTimeout(() => void attempt(n + 1), 5000);
+      if (!ok && !cancelled) timer = setTimeout(() => void attempt(n + 1), Math.min(5000 * 2 ** n, 60_000));
     };
     void attempt(0);
     return () => {

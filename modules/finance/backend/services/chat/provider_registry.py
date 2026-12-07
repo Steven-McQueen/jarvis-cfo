@@ -7,6 +7,7 @@ Falls back to static seed when DB is unavailable or lookup fails.
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
@@ -144,24 +145,39 @@ def _spec_from_row(row: Dict[str, Any]) -> ModelSpec:
     )
 
 
+# Jarvis CFO: when the catalog could not be read (for example the database
+# was unreachable at startup), try again after this many seconds instead of
+# keeping the built-in list until the backend restarts.
+_DB_RETRY_SECONDS = 60.0
+_db_failed_at: Optional[float] = None
+
+
 def _load_runtime_models() -> Dict[str, ModelSpec]:
-    global _runtime_cache
+    global _runtime_cache, _db_failed_at
     if _runtime_cache is not None:
         return _runtime_cache
 
     models: Dict[str, ModelSpec] = dict(_STATIC_MODELS)
+    if _db_failed_at is not None and time.monotonic() - _db_failed_at < _DB_RETRY_SECONDS:
+        return models
 
     try:
         from database.ai_model_store import get_runtime_specs
 
         db_specs = get_runtime_specs()
-        if db_specs:
-            models = {
-                mid: _spec_from_row(row) for mid, row in db_specs.items()
-            }
+        if not db_specs:
+            # None means the database could not be reached: retry later.
+            _db_failed_at = time.monotonic()
+            return models
+        models = {
+            mid: _spec_from_row(row) for mid, row in db_specs.items()
+        }
     except Exception as exc:
         logger.warning("[REGISTRY] DB load failed, using static fallback: %s", exc)
+        _db_failed_at = time.monotonic()
+        return models
 
+    _db_failed_at = None
     _runtime_cache = models
     return models
 

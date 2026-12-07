@@ -250,6 +250,11 @@ async def _stream_chat(
             async for event in agent_loop.run_agent(
                 spec.provider, spec.api_model_name, system_prompt, cleaned,
                 tool_names=list(agent_tools) + ui_names,
+                max_iterations=(
+                    agent_loop.BUILD_MAX_ITERATIONS
+                    if screen and copilot_mode == "build"
+                    else agent_loop.MAX_ITERATIONS
+                ),
             ):
                 emitted = True
                 yield _sse_event(event)

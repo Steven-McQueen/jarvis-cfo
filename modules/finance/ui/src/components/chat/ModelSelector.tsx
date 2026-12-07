@@ -67,7 +67,7 @@ function PlaceholderChip({ text }: { text: string }) {
 }
 
 export function ModelSelector({ activeModelId, onChange, className, placeholder }: ModelSelectorProps) {
-  const { models, isLoading } = useComposerChatModels();
+  const { models, isLoading, refresh } = useComposerChatModels();
 
   // Never silently vanish: surface a disabled placeholder chip while the
   // catalog is still loading or when no models are available.
@@ -98,7 +98,8 @@ export function ModelSelector({ activeModelId, onChange, className, placeholder 
 
   return (
     <SelectorShell className={className}>
-      <DropdownMenu>
+      {/* Jarvis CFO: reload the list on open, so a menu loaded early is never stale */}
+      <DropdownMenu onOpenChange={(open) => open && void refresh()}>
         <DropdownMenuTrigger
           className="chat-model-trigger flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.7rem] cursor-pointer transition-all duration-150 min-w-0 max-w-[11rem] outline-none focus-visible:ring-1 focus-visible:ring-[var(--chat-text)]"
           aria-label="Select AI model"
