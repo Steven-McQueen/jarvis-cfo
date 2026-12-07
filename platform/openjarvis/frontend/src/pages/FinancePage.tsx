@@ -14,13 +14,34 @@ export function FinancePage() {
   const [status, setStatus] = useState<'checking' | 'ok' | 'down'>('checking');
   const [reloadKey, setReloadKey] = useState(0);
 
+  // Jarvis CFO: the servers can take a while to start or wake up after sleep.
+  // Keep checking every few seconds and only show the frame once the app
+  // answers, so the window never sticks on a "refused to connect" page.
   useEffect(() => {
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let tries = 0;
     setStatus('checking');
-    fetch(`${getBase()}/finance-api/`)
-      .then((r) => { if (!cancelled) setStatus(r.ok ? 'ok' : 'down'); })
-      .catch(() => { if (!cancelled) setStatus('down'); });
-    return () => { cancelled = true; };
+    const check = () => {
+      Promise.all([
+        fetch(`${getBase()}/finance-app/`, { cache: 'no-store' }),
+        fetch(`${getBase()}/finance-api/`, { cache: 'no-store' }),
+      ])
+        .then(([app, api]) => {
+          if (cancelled) return;
+          if (app.ok && api.ok) { setStatus('ok'); return; }
+          throw new Error('not ready');
+        })
+        .catch(() => {
+          if (cancelled) return;
+          tries += 1;
+          // After about 20 s, say so; keep trying in the background.
+          if (tries >= 7) setStatus('down');
+          timer = setTimeout(check, 3000);
+        });
+    };
+    check();
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
   }, [reloadKey]);
 
   return (
@@ -31,8 +52,8 @@ export function FinancePage() {
           style={{ borderBottom: '1px solid var(--color-border)', color: 'var(--color-warning)' }}
         >
           <span>
-            The finance backend is not running, so live data will not load. Open AlphaStream
-            Intelligence from its desktop shortcut, or run scripts\start-finance.ps1.
+            The finance app is not answering yet. It keeps trying; if this stays, open AlphaStream
+            Intelligence from its desktop shortcut, which starts it.
           </span>
           <button
             onClick={() => setReloadKey((k) => k + 1)}
@@ -49,7 +70,7 @@ export function FinancePage() {
         </div>
       )}
       <div className="relative flex-1 min-h-0 overflow-hidden">
-        <iframe
+        {status === 'ok' && <iframe
           key={reloadKey}
           title="Finance"
           src={src}
@@ -61,7 +82,7 @@ export function FinancePage() {
             transformOrigin: '0 0',
           }}
           allow="clipboard-read; clipboard-write; fullscreen"
-        />
+        />}
       </div>
     </div>
   );
