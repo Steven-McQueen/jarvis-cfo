@@ -352,7 +352,7 @@ function WorkspaceBody() {
       {/* Header copied from the Intelligence Center: serif title, tabs on the right */}
       <div className="flex flex-shrink-0 items-center justify-between gap-4 border-b border-border/50 px-6 py-2.5">
         <p className="min-w-0 truncate text-[0.8125rem] text-[var(--chat-faint)]">
-          Reports <span aria-hidden>/</span> <span className="text-[var(--chat-muted)]">{active.focusSymbol ?? active.name}</span>
+          Reports <span aria-hidden>/</span> <span className="text-[var(--chat-muted)]">{active.name}</span>
         </p>
         <WorkspaceTabs />
       </div>

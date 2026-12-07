@@ -95,7 +95,7 @@ export function StockBox({ symbol }: { symbol: string }) {
         {d?.name && <span className="truncate text-[0.8125rem] text-[var(--chat-faint)]">{d.name}</span>}
       </div>
       <p className="mt-1 text-[1.75rem] leading-tight tabular-nums text-[var(--chat-text)]">
-        {detail.isLoading ? '...' : formatValue(d?.price, 'price')}
+        {detail.isLoading ? 'Loading' : formatValue(d?.price, 'price')}
       </p>
       <p
         className={cn(
@@ -103,7 +103,11 @@ export function StockBox({ symbol }: { symbol: string }) {
           change === null ? 'text-[var(--chat-faint)]' : change >= 0 ? 'text-positive' : 'text-negative',
         )}
       >
-        {change === null ? 'No change data' : `${formatValue(change, 'chg')} over ${range}`}
+        {change !== null
+          ? `${formatValue(change, 'chg')} over ${range}`
+          : detail.isLoading || chart.isLoading
+            ? 'Loading'
+            : 'No change data'}
       </p>
       <div className="mt-3 flex gap-1" role="tablist" aria-label="Range">
         {(Object.keys(RANGES) as Range[]).map((r) => (
