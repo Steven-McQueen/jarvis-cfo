@@ -86,7 +86,7 @@ function IndexCard({ symbol, name, value, change, changePercent, flashDir, serie
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div
-            className="line-clamp-2 min-h-[2.4rem] text-sm font-semibold leading-tight text-foreground"
+            className="min-h-[2.4rem] text-sm font-semibold leading-tight text-foreground"
             style={{ fontFamily: 'var(--font-page-heading)' }}
           >
             {name}
@@ -174,7 +174,7 @@ function IndexCard({ symbol, name, value, change, changePercent, flashDir, serie
 }
 
 export function IndicesOverview() {
-  const { indices } = useMarket();
+  const { indices, isLive } = useMarket();
   const { openIndexDetail } = useStockDetail();
   const [flashMap, setFlashMap] = useState<Record<string, FlashDir>>({});
   const prevValues = useRef<Record<string, number>>({});
@@ -198,8 +198,28 @@ export function IndicesOverview() {
     }
   }, [indices]);
 
+  // Cards size to the space they get (a full page or a report column), so
+  // long names and five-digit values are never cut off.
+  const grid = 'grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3';
+
+  // Until real data arrives, show empty cards rather than placeholder numbers.
+  if (!isLive) {
+    return (
+      <div className={grid} aria-busy="true">
+        {indices.map((index) => (
+          <Card key={index.symbol} className="flex h-[11.5rem] flex-col p-4 bg-sidebar-accent border-border">
+            <div className="text-sm font-semibold leading-tight text-foreground" style={{ fontFamily: 'var(--font-page-heading)' }}>
+              {index.name}
+            </div>
+            <div className="mt-auto text-xs text-muted-foreground">Loading</div>
+          </Card>
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+    <div className={grid}>
       {indices.map((index) => (
         <IndexCard
           key={index.symbol}

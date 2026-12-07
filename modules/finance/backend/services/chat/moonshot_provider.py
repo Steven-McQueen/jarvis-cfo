@@ -10,13 +10,19 @@ from __future__ import annotations
 import logging
 from typing import AsyncIterator, Dict, List
 
-from config import MOONSHOT_API_KEY, MOONSHOT_BASE_URL
+import jarvis_credentials
+from config import MOONSHOT_API_KEY as _ENV_KEY, MOONSHOT_BASE_URL
+
+
+def _api_key() -> str:
+    """Jarvis CFO: the key saved in Settings wins; backend/.env is the fallback."""
+    return jarvis_credentials.cloud_key("MOONSHOT_API_KEY") or _ENV_KEY
 
 logger = logging.getLogger(__name__)
 
 
 def _get_client():
-    if not MOONSHOT_API_KEY:
+    if not _api_key():
         raise RuntimeError("MOONSHOT_API_KEY is not configured")
     try:
         from openai import AsyncOpenAI
@@ -24,7 +30,7 @@ def _get_client():
         raise RuntimeError(
             "openai package is not installed. Run: pip install openai"
         ) from exc
-    return AsyncOpenAI(api_key=MOONSHOT_API_KEY, base_url=MOONSHOT_BASE_URL)
+    return AsyncOpenAI(api_key=_api_key(), base_url=MOONSHOT_BASE_URL)
 
 
 def _to_openai_messages(
@@ -49,10 +55,10 @@ def chat(
         raise RuntimeError(
             "openai package is not installed. Run: pip install openai"
         ) from exc
-    if not MOONSHOT_API_KEY:
+    if not _api_key():
         raise RuntimeError("MOONSHOT_API_KEY is not configured")
 
-    client = OpenAI(api_key=MOONSHOT_API_KEY, base_url=MOONSHOT_BASE_URL)
+    client = OpenAI(api_key=_api_key(), base_url=MOONSHOT_BASE_URL)
     # No explicit temperature: the K2.x reasoning models reject anything other
     # than 1 ("only 1 is allowed for this model"), while moonshot-v1-* models
     # are happy with their own default. Omitting it works for the whole family.

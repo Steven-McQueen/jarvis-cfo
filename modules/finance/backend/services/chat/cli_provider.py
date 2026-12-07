@@ -1,0 +1,240 @@
+"""Claude and ChatGPT through your own subscription, with no API key.
+
+Claude Code (``claude -p``) and the Codex CLI (``codex exec``) are signed in to
+a Claude or ChatGPT plan on this computer. This module runs them headless and
+hands back their answer, so a model call is paid for by the plan, not per token.
+Same idea as Skriptr.ai. For personal use on a machine where you signed in.
+
+Every call starts a fresh process (a few seconds of startup) and counts against
+the plan's usage limits. The CLIs run in an empty temp folder with their own
+tools switched off, so they only answer; they never touch files.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+from typing import AsyncIterator, Dict, List, Optional
+
+logger = logging.getLogger(__name__)
+
+CLAUDE_CLI = "claude_cli"
+CODEX_CLI = "codex_cli"
+
+CALL_TIMEOUT_SECONDS = int(os.getenv("CLI_MODEL_TIMEOUT_SECONDS", "300"))
+_STATUS_TTL = 30.0
+_status_cache: Dict[str, tuple] = {}
+
+INSTALL_HINTS = {
+    CLAUDE_CLI: {
+        "label": "Claude (your plan)",
+        "command": "claude",
+        "install": "npm install -g @anthropic-ai/claude-code",
+        "login": "Run `claude` once and sign in with your Claude account.",
+    },
+    CODEX_CLI: {
+        "label": "ChatGPT (your plan)",
+        "command": "codex",
+        "install": "npm install -g @openai/codex",
+        "login": "Run `codex login` and sign in with your ChatGPT account.",
+    },
+}
+
+
+def _find(provider: str) -> Optional[str]:
+    """Full path of the CLI (so Windows .cmd shims resolve), or None."""
+    return shutil.which(INSTALL_HINTS[provider]["command"])
+
+
+def _signed_in(provider: str) -> bool:
+    """Best-effort sign-in check from the CLI's own files; never calls the network."""
+    home = Path.home()
+    if provider == CODEX_CLI:
+        base = Path(os.environ.get("CODEX_HOME") or home / ".codex")
+        return (base / "auth.json").is_file()
+    base = Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude")
+    if (base / ".credentials.json").is_file():
+        return True
+    # macOS keeps it in the keychain, and newer versions may move the file:
+    # ask the CLI, which answers locally.
+    exe = _find(provider)
+    if not exe:
+        return False
+    try:
+        out = subprocess.run(
+            [exe, "auth", "status"], capture_output=True, text=True, timeout=10,
+            stdin=subprocess.DEVNULL, env=_clean_env(),
+        )
+        text = (out.stdout or "").lower()
+        if out.returncode == 0 and text:
+            try:
+                data = json.loads(out.stdout)
+                return bool(data.get("loggedIn", data.get("logged_in", True)))
+            except ValueError:
+                return "not logged" not in text and "not signed" not in text
+    except Exception:
+        pass
+    return False
+
+
+def cli_status(provider: str) -> Dict[str, object]:
+    """installed / signed_in / hints for one CLI, cached for a few seconds."""
+    now = time.monotonic()
+    hit = _status_cache.get(provider)
+    if hit and now - hit[0] < _STATUS_TTL:
+        return hit[1]  # type: ignore[return-value]
+    hint = INSTALL_HINTS[provider]
+    installed = _find(provider) is not None
+    signed_in = installed and _signed_in(provider)
+    status = {
+        "id": provider,
+        "label": hint["label"],
+        "installed": installed,
+        "signed_in": signed_in,
+        "ready": installed and signed_in,
+        "install": hint["install"],
+        "login": hint["login"],
+    }
+    _status_cache[provider] = (now, status)
+    return status
+
+
+def all_status() -> List[Dict[str, object]]:
+    return [cli_status(CLAUDE_CLI), cli_status(CODEX_CLI)]
+
+
+def is_ready(provider: str) -> bool:
+    return bool(cli_status(provider)["ready"])
+
+
+def _clean_env() -> Dict[str, str]:
+    """Environment without API keys, so the CLIs use the signed-in plan."""
+    env = dict(os.environ)
+    for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY", "CODEX_API_KEY"):
+        env.pop(key, None)
+    return env
+
+
+def _transcript(system_prompt: str, messages: List[Dict[str, str]]) -> str:
+    """One text block for the CLI: instructions, then the conversation."""
+    parts = [system_prompt.strip(), ""]
+    if len(messages) == 1:
+        parts.append(messages[0]["content"])
+    else:
+        parts.append("Conversation so far (answer the last user message):")
+        for m in messages:
+            who = "User" if m["role"] == "user" else "Assistant"
+            parts.append(f"\n{who}: {m['content']}")
+    return "\n".join(parts).strip() + "\n"
+
+
+def _run_claude(prompt: str, model: str) -> str:
+    exe = _find(CLAUDE_CLI)
+    if not exe:
+        raise RuntimeError("Claude Code is not installed. " + INSTALL_HINTS[CLAUDE_CLI]["install"])
+    base = [exe, "-p", "--output-format", "json", "--no-session-persistence"]
+    if model and model != "default":
+        base += ["--model", model]
+    # --tools "" switches Claude Code's own tools off; older versions lack the flag.
+    attempts = [base + ["--tools", ""], base]
+    last_err = ""
+    with tempfile.TemporaryDirectory(prefix="alphastream-claude-") as cwd:
+        for cmd in attempts:
+            proc = subprocess.run(
+                cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=CALL_TIMEOUT_SECONDS, cwd=cwd, env=_clean_env(),
+            )
+            out = (proc.stdout or "").strip()
+            if proc.returncode == 0 and out:
+                try:
+                    data = json.loads(out)
+                except ValueError:
+                    return out
+                if data.get("is_error"):
+                    raise RuntimeError(str(data.get("result") or "Claude Code reported an error"))
+                text = str(data.get("result") or "").strip()
+                if text:
+                    return text
+                last_err = "Claude Code returned an empty answer"
+                break
+            last_err = (proc.stderr or out or f"exit code {proc.returncode}").strip()
+            if "unknown option" not in last_err.lower() and "--tools" not in last_err:
+                break
+    raise RuntimeError(_friendly(CLAUDE_CLI, last_err))
+
+
+def _run_codex(prompt: str, model: str) -> str:
+    exe = _find(CODEX_CLI)
+    if not exe:
+        raise RuntimeError("Codex is not installed. " + INSTALL_HINTS[CODEX_CLI]["install"])
+    with tempfile.TemporaryDirectory(prefix="alphastream-codex-") as cwd:
+        out_file = Path(cwd) / "answer.txt"
+        cmd = [
+            exe, "exec", "--skip-git-repo-check", "--sandbox", "read-only",
+            "--output-last-message", str(out_file),
+        ]
+        if model and model != "default":
+            cmd += ["--model", model]
+        cmd.append("-")  # prompt from stdin
+        proc = subprocess.run(
+            cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=CALL_TIMEOUT_SECONDS, cwd=cwd, env=_clean_env(),
+        )
+        text = out_file.read_text(encoding="utf-8", errors="replace").strip() if out_file.exists() else ""
+        if proc.returncode == 0 and text:
+            return text
+        err = (proc.stderr or proc.stdout or f"exit code {proc.returncode}").strip()
+    raise RuntimeError(_friendly(CODEX_CLI, err))
+
+
+def _friendly(provider: str, err: str) -> str:
+    low = err.lower()
+    hint = INSTALL_HINTS[provider]
+    if any(s in low for s in ("login", "log in", "sign in", "unauthorized", "401", "not authenticated")):
+        return f"{hint['label']} is not signed in. {hint['login']}"
+    if any(s in low for s in ("usage limit", "rate limit", "limit reached", "quota")):
+        return f"{hint['label']}: your plan's usage limit is reached. Try again later or pick another model."
+    return f"{hint['label']} failed: {err[-400:]}"
+
+
+def _run(provider: str, system_prompt: str, messages: List[Dict[str, str]], model: str) -> str:
+    prompt = _transcript(system_prompt, messages)
+    try:
+        return _run_claude(prompt, model) if provider == CLAUDE_CLI else _run_codex(prompt, model)
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(
+            f"{INSTALL_HINTS[provider]['label']} took longer than {CALL_TIMEOUT_SECONDS}s"
+        ) from exc
+
+
+def _chunks(text: str, size: int = 48) -> List[str]:
+    return [text[i : i + size] for i in range(0, len(text), size)]
+
+
+class _Module:
+    """Provider adapter with the same chat / stream_chat contract as the others."""
+
+    def __init__(self, provider: str) -> None:
+        self.provider = provider
+
+    def chat(self, system_prompt: str, messages: List[Dict[str, str]], api_model_name: str) -> str:
+        return _run(self.provider, system_prompt, messages, api_model_name)
+
+    async def stream_chat(
+        self, system_prompt: str, messages: List[Dict[str, str]], api_model_name: str
+    ) -> AsyncIterator[str]:
+        # The CLI answers in one piece; a worker thread keeps the server responsive.
+        text = await asyncio.to_thread(_run, self.provider, system_prompt, messages, api_model_name)
+        for piece in _chunks(text):
+            yield piece
+
+
+claude_cli_provider = _Module(CLAUDE_CLI)
+codex_cli_provider = _Module(CODEX_CLI)

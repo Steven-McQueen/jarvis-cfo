@@ -99,12 +99,33 @@ def mtime() -> float:
 
 
 def cloud_key(name: str) -> str:
-    """A cloud-model key saved in Jarvis Settings (Cloud Models), read fresh on every call.
+    """A cloud-model key saved in Jarvis Settings, read fresh on every call.
 
-    Settings writes these to cloud-keys.env next to credentials.toml. The process
-    environment (or backend/.env) is the fallback, so a key saved while the
+    Order: backend/.env (which Settings writes), credentials.toml
+    [cloud_models], cloud-keys.env (older setups), then the process
+    environment. Files are read on each call, so a key saved while the
     backend is running works without a restart.
     """
+    # backend/.env comes first: Settings writes there, and a hand edit of the
+    # file also takes effect without a restart.
+    try:
+        from dotenv import dotenv_values
+
+        value = str(dotenv_values(Path(__file__).parent / ".env").get(name) or "").strip()
+        if value:
+            return value
+    except (ImportError, OSError):
+        pass
+    # Settings also keeps a copy in credentials.toml [cloud_models].
+    path = credentials_path()
+    if path is not None:
+        try:
+            with open(path, "rb") as f:
+                value = str(tomllib.load(f).get("cloud_models", {}).get(name, "")).strip()
+            if value:
+                return value
+        except (OSError, ValueError):
+            pass
     file = _home_dir() / "cloud-keys.env"
     try:
         for raw in file.read_text(encoding="utf-8").splitlines():

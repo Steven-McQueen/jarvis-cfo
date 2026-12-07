@@ -30,6 +30,9 @@ logger = logging.getLogger(__name__)
 
 # Safety bound on tool round-trips before we force a final answer.
 MAX_ITERATIONS = 5
+# Jarvis CFO: building a Workspace report takes more rounds (plan, data reads,
+# then one call per section), so build mode gets a larger budget.
+BUILD_MAX_ITERATIONS = 14
 
 # Providers whose SDK is OpenAI-compatible and share one runner.
 _OPENAI_FAMILY = {"openai", "moonshot", "deepseek", "ollama"}
@@ -70,12 +73,13 @@ async def run_openai_agent(
     history: List[Dict[str, str]],
     api_model_name: str,
     tool_names: Optional[List[str]] = None,
+    max_iterations: int = MAX_ITERATIONS,
 ) -> AsyncIterator[Dict[str, Any]]:
     msgs: List[Dict[str, Any]] = [{"role": "system", "content": system_prompt}]
     msgs.extend({"role": m["role"], "content": m["content"]} for m in history)
     openai_tools = tools.to_openai_tools(tool_names)
 
-    for _ in range(MAX_ITERATIONS):
+    for _ in range(max_iterations):
         resp = await client.chat.completions.create(
             model=api_model_name,
             messages=msgs,
@@ -116,6 +120,23 @@ async def run_openai_agent(
             msgs.append({"role": "tool", "tool_call_id": tc.id, "content": result})
             yield {"tool_result": {"name": name, "ok": _ok(result)}}
 
+    # Jarvis CFO: out of rounds. Ask once more with tools switched off, so the
+    # user gets an answer from what was gathered instead of only an error.
+    try:
+        resp = await client.chat.completions.create(
+            model=api_model_name,
+            messages=msgs,
+            tools=openai_tools,
+            tool_choice="none",
+        )
+        text = resp.choices[0].message.content or ""
+    except Exception as exc:  # noqa: BLE001 - report, do not crash the stream
+        logger.warning("[AGENT] final answer after tool budget failed: %s", exc)
+        text = ""
+    if text.strip():
+        for piece in _chunk(text):
+            yield {"token": piece}
+        return
     yield {"error": "Agent stopped after too many tool calls."}
 
 
@@ -129,6 +150,7 @@ async def run_gemini_agent(
     history: List[Dict[str, str]],
     api_model_name: str,
     tool_names: Optional[List[str]] = None,
+    max_iterations: int = MAX_ITERATIONS,
 ) -> AsyncIterator[Dict[str, Any]]:
     from google.genai import types
 
@@ -147,7 +169,7 @@ async def run_gemini_agent(
         for m in history
     ]
 
-    for _ in range(MAX_ITERATIONS):
+    for _ in range(max_iterations):
         def _call():
             return client.models.generate_content(
                 model=api_model_name, contents=contents, config=config
@@ -194,13 +216,14 @@ async def run_anthropic_agent(
     history: List[Dict[str, str]],
     api_model_name: str,
     tool_names: Optional[List[str]] = None,
+    max_iterations: int = MAX_ITERATIONS,
 ) -> AsyncIterator[Dict[str, Any]]:
     anthro_tools = tools.to_anthropic_tools(tool_names)
     msgs: List[Dict[str, Any]] = [
         {"role": m["role"], "content": m["content"]} for m in history
     ]
 
-    for _ in range(MAX_ITERATIONS):
+    for _ in range(max_iterations):
         resp = await client.messages.create(
             model=api_model_name,
             max_tokens=4096,
@@ -265,6 +288,7 @@ async def run_agent(
     system_prompt: str,
     history: List[Dict[str, str]],
     tool_names: Optional[List[str]] = None,
+    max_iterations: int = MAX_ITERATIONS,
 ) -> AsyncIterator[Dict[str, Any]]:
     """Dispatch to the correct provider runner and relay its event stream."""
     client = _client_for(provider)
@@ -277,5 +301,7 @@ async def run_agent(
     else:
         raise ValueError(f"No agent runner for provider: {provider}")
 
-    async for event in runner(client, system_prompt, history, api_model_name, tool_names):
+    async for event in runner(
+        client, system_prompt, history, api_model_name, tool_names, max_iterations
+    ):
         yield event

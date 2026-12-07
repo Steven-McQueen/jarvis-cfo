@@ -4,7 +4,29 @@
  * small models can use it too. The backend's ui_tools.screen_prompt reads it.
  */
 import type { WorkspaceSpec } from '../spec';
-import { getPanelType, listPanelTypes } from '../registry';
+import { getPanelType, listAddablePanelTypes } from '../registry';
+
+function list(v: unknown): string {
+  return Array.isArray(v) ? v.join(', ') : '';
+}
+
+/** One line on what an AI-composed module or note holds, so the AI can refer to it. */
+function describe(type: string, props: Record<string, unknown>): string | undefined {
+  switch (type) {
+    case 'chart':
+      return props.kind === 'price'
+        ? `price chart of ${list(props.symbols)}, ${String(props.range ?? '1Y')}`
+        : `${String(props.metric)} history of ${list(props.symbols)}, ${String(props.period ?? 'annual')}`;
+    case 'table':
+      return `table of ${list(props.symbols)}: ${list(props.fields)}`;
+    case 'metrics':
+      return `key numbers for ${String(props.symbol)}: ${list(props.fields)}`;
+    case 'note':
+      return typeof props.text === 'string' ? `text starting "${props.text.slice(0, 80)}"` : undefined;
+    default:
+      return undefined;
+  }
+}
 
 export interface ScreenContext {
   workspace: string;
@@ -20,7 +42,11 @@ export interface ScreenContext {
     symbol?: string | null;
     w: number;
     h: number;
+    /** What an AI-composed module shows, e.g. "price, NVDA vs AMD, 1Y". */
+    detail?: string;
   }[];
+  /** The page's goal, when it was started from one. */
+  goal?: string;
   panelTypes: { type: string; label: string; description: string; usesSymbol: boolean; defaultW: number }[];
   highlighted?: number;
 }
@@ -47,9 +73,11 @@ export function buildScreenContext(
         symbol: t?.usesSymbol ? own ?? ws.focusSymbol : undefined,
         w: p.w,
         h: p.h,
+        detail: describe(p.type, p.props),
       };
     }),
-    panelTypes: listPanelTypes().map((t) => ({
+    goal: ws.goal ?? undefined,
+    panelTypes: listAddablePanelTypes().map((t) => ({
       type: t.type,
       label: t.label,
       description: t.description,

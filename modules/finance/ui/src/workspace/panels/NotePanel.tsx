@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import { MD_PLUGINS, mdComponents } from '@/components/chat/chatMarkdown';
 import { useWorkspace } from '../WorkspaceContext';
 
 /**
  * A Markdown note on the workspace. The copilot leaves findings here
  * (ui_add_note), and the user can write or edit notes too.
  */
-export function NotePanel({ panelId, text }: { panelId: string; text: string }) {
+export function NotePanel({ panelId, text, sources = [] }: { panelId: string; text: string; sources?: string[] }) {
   const { dispatch } = useWorkspace();
   const [editing, setEditing] = useState(!text);
   const [draft, setDraft] = useState(text);
@@ -52,14 +52,25 @@ export function NotePanel({ panelId, text }: { panelId: string; text: string }) 
   }
 
   return (
-    <div className="group relative p-3">
-      <div className="prose prose-sm max-w-none text-foreground dark:prose-invert">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
+    <div className="group relative px-1 py-1">
+      {/* Rendered like Intelligence answers (chat-md-* classes in index.css) */}
+      <div className="text-[0.9rem] text-[var(--chat-text)]">
+        <ReactMarkdown remarkPlugins={MD_PLUGINS} components={mdComponents}>{text}</ReactMarkdown>
       </div>
+      {sources.length > 0 && (
+        <p className="mt-2 flex flex-wrap gap-1.5 text-[0.7rem] text-[var(--chat-faint)]">
+          Sources:
+          {sources.map((src) => (
+            <span key={src} className="rounded border border-[var(--chat-border)] px-1.5">
+              {src}
+            </span>
+          ))}
+        </p>
+      )}
       <button
         type="button"
         onClick={() => setEditing(true)}
-        className="absolute right-2 top-2 rounded-md border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground opacity-0 hover:text-foreground group-hover:opacity-100 focus:opacity-100"
+        className="mt-1 text-[0.75rem] text-[var(--chat-faint)] opacity-0 transition-opacity hover:text-[var(--chat-text)] focus-visible:opacity-100 group-hover:opacity-100"
       >
         Edit
       </button>

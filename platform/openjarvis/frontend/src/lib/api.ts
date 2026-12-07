@@ -987,6 +987,20 @@ export async function saveToolCredentials(
   if (!res.ok) throw new Error(`Failed: ${res.status}`);
 }
 
+// Jarvis CFO: after a cloud model key is saved on the server (browser
+// Settings), rebuild the cloud engine so chat sees it without a restart.
+export async function reloadCloudKeys(keys: Record<string, string>): Promise<void> {
+  try {
+    await apiFetch('/v1/cloud/reload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ keys }),
+    });
+  } catch {
+    // The key is saved either way; cloud chat picks it up on the next start.
+  }
+}
+
 export async function fetchToolCredentialStatus(
   toolName: string,
 ): Promise<Record<string, boolean>> {
