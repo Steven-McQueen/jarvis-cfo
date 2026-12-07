@@ -283,7 +283,7 @@ def _tool_catalog(tool_names: Optional[List[str]]) -> str:
 _TEXT_TOOL_PROTOCOL = """\
 You can use tools. To call tools, reply with ONLY tool-call blocks, one per call, no other text:
 <tool_call>{"name": "<tool name>", "arguments": {...}}</tool_call>
-You may put several blocks in one reply when the calls do not depend on each other; prefer that, it is faster.
+Every round trip takes 10-20 seconds, so be economical: put ALL calls that do not depend on each other in ONE reply (for example every data read at once, then every panel and chart at once), and finish in as few rounds as possible, ideally three or fewer.
 The results come back in the next message as <tool_result name="..."> blocks. Then call more tools or, when you are done, answer in plain text with no tool-call blocks.
 Never write a tool-call block inside your final answer. Use only these tools and exactly these argument names:
 """
