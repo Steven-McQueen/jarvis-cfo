@@ -56,6 +56,7 @@ export function Watchtower() {
     isMarketOpen,
     refreshMarketData,
     isLoading,
+    isLive,
     scrollY 
   } = useMarket();
   const { openIndexDetail } = useStockDetail();
@@ -151,7 +152,9 @@ export function Watchtower() {
             </h4>
           </div>
           <div className="space-y-2">
-            {indices.slice(0, 5).map((index) => {
+            {/* Jarvis CFO: no placeholder numbers before live data arrives */}
+            {!isLive && <p className="text-xs text-muted-foreground">Loading</p>}
+            {isLive && indices.slice(0, 5).map((index) => {
               const isPositive = (index.changePercent ?? 0) >= 0;
               return (
                 <div 
@@ -194,7 +197,7 @@ export function Watchtower() {
             </h4>
           </div>
           <div className="space-y-1.5">
-            {[...sectorPerformance]
+            {isLive && [...sectorPerformance]
               .sort((a, b) => (b.change1D ?? 0) - (a.change1D ?? 0))
               .slice(0, 8)
               .map((sector) => {
@@ -231,7 +234,7 @@ export function Watchtower() {
         </div>
 
         {/* Macro Indicators */}
-        {macroIndicators.length > 0 && (
+        {isLive && macroIndicators.length > 0 && (
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Activity className="w-3.5 h-3.5 text-dim" />
@@ -284,7 +287,7 @@ export function Watchtower() {
             </h4>
           </div>
           <div className="space-y-2">
-            {[...sectorPerformance]
+            {isLive && [...sectorPerformance]
               .sort((a, b) => (b.change1D ?? 0) - (a.change1D ?? 0))
               .slice(0, 3)
               .map((sector, idx) => (
@@ -315,7 +318,7 @@ export function Watchtower() {
             </h4>
           </div>
           <div className="space-y-2">
-            {[...sectorPerformance]
+            {isLive && [...sectorPerformance]
               .sort((a, b) => (a.change1D ?? 0) - (b.change1D ?? 0))
               .slice(0, 3)
               .map((sector, idx) => (

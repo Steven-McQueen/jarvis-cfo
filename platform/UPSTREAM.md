@@ -18,13 +18,14 @@ commit above and applies that diff here with a three-way merge, then updates thi
 ## Changes from upstream
 
 - `src/openjarvis/core/credentials.py`: new `finance` entry in `TOOL_CREDENTIALS` (FMP required; Finnhub, FRED, NewsAPI optional).
+- `src/openjarvis/core/credentials.py`: new `cloud_models` entry (OpenAI, Anthropic, Gemini, DeepSeek, Kimi, OpenRouter, Atlas Cloud keys, all optional). `frontend/src/pages/SettingsPage.tsx` and `lib/api.ts`: in the browser, Settings > API Keys saves cloud model keys to the local server (credentials.toml) and reloads the cloud engine, instead of being greyed out; DeepSeek and Kimi rows added. The desktop app keeps its secure storage. `save_credential`/`delete_credential` also write `finance` and `cloud_models` keys into `modules/finance/backend/.env` (or `JARVIS_CFO_FINANCE_ENV`), replacing the value there.
 - `frontend/src/pages/SettingsPage.tsx`: new **Finance** section for those keys; `ApiKeyInput` gains `serverStored` so they are kept in `credentials.toml` in the desktop app too.
 - `src/openjarvis/connectors/oauth.py`: the Spotify sign-in also asks for playback scopes.
 - `src/openjarvis/tools/spotify_control.py` (new) and `tools/__init__.py`: a `spotify` tool (play, pause, skip, volume, shuffle, queue, devices, transfer, now playing, recent) that uses the Spotify connector's tokens and refreshes them.
 - `src/openjarvis/server/finance_mount.py` (new) and `server/app.py`: the server serves the AlphaStream UI build at `/finance-app/` and forwards `/finance-api/` to the finance backend on 8001 (event streams, such as chat answers, are relayed as they arrive).
 - `src/openjarvis/system/orchestrator.py`: tools named in a scheduled task or `ask(tools=[...])` also resolve against MCP server tools (the finance tools), instead of being dropped.
 - `src/openjarvis/server/middleware.py`: `/finance-app` and `/finance-api` responses may be framed by Jarvis and load web resources (market data, logos, sign-in).
-- `frontend/src/pages/FinancePage.tsx` (new; shows the finance app scaled to 65%), `App.tsx`, `components/Sidebar/Sidebar.tsx`: **Finance** in the sidebar shows the finance app.
+- `frontend/src/pages/FinancePage.tsx` (new; shows the finance app scaled to 65%, and only once it answers, retrying every 3 s), `App.tsx`, `components/Sidebar/Sidebar.tsx`: **Finance** in the sidebar shows the finance app.
 - `frontend/src/styles/jarvis-cfo-theme.css` (new), `main.tsx`: AlphaStream colours and fonts over the OpenJarvis palette.
 - `frontend/vite.config.ts`: the offline service worker leaves `/finance-app` and `/finance-api` to the server.
 - `frontend/src-tauri/tauri.conf.json`: the desktop app may frame the local server (for the Finance page).

@@ -5,13 +5,19 @@ from __future__ import annotations
 import logging
 from typing import AsyncIterator, Dict, List
 
-from config import OPENAI_API_KEY
+import jarvis_credentials
+from config import OPENAI_API_KEY as _ENV_KEY
+
+
+def _api_key() -> str:
+    """Jarvis CFO: the key saved in Settings wins; backend/.env is the fallback."""
+    return jarvis_credentials.cloud_key("OPENAI_API_KEY") or _ENV_KEY
 
 logger = logging.getLogger(__name__)
 
 
 def _get_client():
-    if not OPENAI_API_KEY:
+    if not _api_key():
         raise RuntimeError("OPENAI_API_KEY is not configured")
     try:
         from openai import AsyncOpenAI
@@ -19,7 +25,7 @@ def _get_client():
         raise RuntimeError(
             "openai package is not installed. Run: pip install openai"
         ) from exc
-    return AsyncOpenAI(api_key=OPENAI_API_KEY)
+    return AsyncOpenAI(api_key=_api_key())
 
 
 def chat(
@@ -34,10 +40,10 @@ def chat(
         raise RuntimeError(
             "openai package is not installed. Run: pip install openai"
         ) from exc
-    if not OPENAI_API_KEY:
+    if not _api_key():
         raise RuntimeError("OPENAI_API_KEY is not configured")
 
-    client = OpenAI(api_key=OPENAI_API_KEY)
+    client = OpenAI(api_key=_api_key())
     response = client.chat.completions.create(
         model=api_model_name,
         messages=_to_openai_messages(system_prompt, messages),

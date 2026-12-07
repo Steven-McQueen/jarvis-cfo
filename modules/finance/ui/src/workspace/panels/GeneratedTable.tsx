@@ -66,7 +66,7 @@ export function MetricTiles({ symbol, fields, caption }: { symbol: string; field
   const [r] = useDetails([symbol]);
   const d = r.data;
   return (
-    <div className="px-4 pb-4 pt-3">
+    <div className="px-1 pb-2 pt-1">
       <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
         {fields.map((f) => (
           <div key={f} className="min-w-0">

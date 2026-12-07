@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { getPanelType, listAddablePanelTypes } from './registry';
 import { useWorkspace } from './WorkspaceContext';
 import { useAsk } from './AskContext';
+import { StockBox } from './StockBox';
 
 /*
  * The Workspace's left rail, built like the Intelligence Center's chat
@@ -70,7 +71,7 @@ function clock(iso: string): string {
 
 const SHOWN_STEPS = 12;
 
-function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {
+export function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
       type="button"
@@ -81,14 +82,14 @@ function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on
       className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-[0.75rem] text-[var(--chat-muted)] hover:bg-[var(--chat-surface-up)] hover:text-[var(--chat-text)]"
     >
       <span>{label}</span>
-      {/* Switch track: on uses the send green (--chat-send), off the composer surface (--chat-surface-up) */}
+      {/* Switch track: on in the text tone (--chat-text), off the composer surface (--chat-surface-up); green stays for gains */}
       <span
         className="relative h-4 w-7 shrink-0 rounded-full border border-[var(--chat-border)] transition-colors"
-        style={{ background: on ? 'var(--chat-send)' : 'var(--chat-surface-up)' }}
+        style={{ background: on ? 'var(--chat-text)' : 'var(--chat-surface-up)' }}
       >
         <span
-          className="absolute top-[1px] h-3 w-3 rounded-full transition-all"
-          style={{ left: on ? 13 : 1, background: on ? 'var(--chat-send-fg)' : 'var(--chat-faint)' }}
+          className="absolute top-[1px] h-3 w-3 rounded-full transition-[left] duration-150"
+          style={{ left: on ? 13 : 1, background: on ? 'var(--chat-bg)' : 'var(--chat-faint)' }}
         />
       </span>
     </button>
@@ -104,13 +105,13 @@ function Plan() {
   return (
     <section aria-label="The AI's plan">
       <p className={LABEL}>
-        Plan &middot; {done} of {plan.length}
+        Plan, {done} of {plan.length} done
       </p>
       <ol className="space-y-1.5 px-3">
         {plan.map((st, i) => (
           <li key={i} className="flex items-start gap-2 text-[0.78rem] leading-snug">
             {st.status === 'done' ? (
-              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-positive" />
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--chat-muted)]" />
             ) : st.status === 'running' ? (
               <span
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-[1.5px]"
@@ -138,77 +139,97 @@ function Plan() {
   );
 }
 
-/** The page's goal, its settings and what the AI has done on it, newest at the bottom. */
-function GoalAndActivity() {
-  const { active, updateMeta } = useWorkspace();
+/** Next steps the AI offered; one click hands them back to it. */
+function Suggested() {
+  const { active, dismissSuggestion } = useWorkspace();
+  const { ask, prefill, busy } = useAsk();
+  const items = active.suggestions ?? [];
+  if (!items.length) return null;
+  return (
+    <section aria-label="Suggested next steps" className="px-3 pt-4">
+      <p className="text-[0.75rem] text-[var(--chat-faint)]">Suggested</p>
+      {items.map((sg) => (
+        <div key={sg.id} className="mt-1.5">
+          <p className="text-[0.8125rem] leading-snug text-[var(--chat-text)]">{sg.label}</p>
+          <div className="mt-1.5 flex gap-1.5">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                dismissSuggestion(sg.id);
+                if (!ask(sg.request, { mode: 'build' })) prefill(sg.request);
+              }}
+              className="rounded-md border border-[var(--chat-border-h)] px-2.5 py-1 text-[0.75rem] text-[var(--chat-text)] transition-colors hover:bg-[var(--chat-surface-up)] disabled:opacity-40"
+            >
+              Add it
+            </button>
+            <button
+              type="button"
+              onClick={() => dismissSuggestion(sg.id)}
+              className="rounded-md px-2.5 py-1 text-[0.75rem] text-[var(--chat-muted)] transition-colors hover:text-[var(--chat-text)]"
+            >
+              Not now
+            </button>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** The research agent that owns this report: what it is doing, its plan and what it changed. */
+function AgentColumn() {
+  const { active } = useWorkspace();
   const { busy, live } = useAsk();
   const [all, setAll] = useState(false);
   const entries = active.activity ?? [];
-  const shown = all ? entries : entries.slice(-SHOWN_STEPS);
+  const shown = (all ? entries : entries.slice(-SHOWN_STEPS)).slice().reverse();
+  const status = busy
+    ? `${live ?? 'Thinking'}...`
+    : active.goal && active.autoRefresh !== false
+      ? 'Keeping this report up to date. It checks the data when you open the page.'
+      : active.goal
+        ? 'Idle. Ask below to update or extend this report.'
+        : 'Ask below and the agent builds or changes this page.';
 
   return (
-    <>
-      {active.goal && (
-        <>
-          <p className={LABEL}>Goal</p>
-          <p className="px-3 text-[0.8125rem] leading-relaxed text-[var(--chat-text)]">{active.goal}</p>
-          <div className="mt-2 space-y-0.5">
-            <Toggle
-              label="Keep up to date"
-              hint="When you open this page, the AI checks what changed and adds a Since you last looked section."
-              on={active.autoRefresh !== false}
-              onChange={(v) => updateMeta(() => ({ autoRefresh: v }))}
-            />
-            <Toggle
-              label="Autopilot"
-              hint="The AI works through its own suggested next steps, up to 3 rounds, without waiting for you."
-              on={!!active.autopilot}
-              onChange={(v) => updateMeta(() => ({ autopilot: v }))}
-            />
-          </div>
-        </>
-      )}
+    <section aria-label="Research agent">
+      <p className="px-3 pt-5 text-[0.8125rem] font-medium text-[var(--chat-text)]">Research agent</p>
+      {/* The agent's own voice in the AI accent, --chat-accent */}
+      <p className="px-3 pt-1 text-[0.8125rem] leading-snug" style={{ color: busy ? 'var(--chat-accent)' : 'var(--chat-muted)' }}>
+        {status}
+      </p>
       <Plan />
-      {(entries.length > 0 || busy) && (
-        <section aria-label="What the AI did on this page">
-          <p className={LABEL}>Agent activity</p>
-          {entries.length > shown.length && (
-            <button type="button" onClick={() => setAll(true)} className="px-3 pb-1 text-[0.7rem] text-[var(--chat-faint)] hover:text-[var(--chat-text)]">
-              Show {entries.length - shown.length} earlier
-            </button>
+      <Suggested />
+      {entries.length > 0 && (
+        <ol className="ml-4 mt-4 border-l border-[var(--chat-border-h)] pl-4" aria-label="What the agent did">
+          {shown.map((e, i) => (
+            <li key={i} className="relative pb-3">
+              <span
+                aria-hidden
+                className="absolute -left-[20.5px] top-[5px] h-[7px] w-[7px] rounded-full border"
+                style={
+                  e.kind === 'request'
+                    ? { borderColor: 'var(--chat-accent)', background: 'var(--chat-accent)' }
+                    : { borderColor: 'var(--chat-faint)', background: 'var(--chat-bg)' }
+                }
+              />
+              <time className="block text-[0.72rem] tabular-nums text-[var(--chat-faint)]">{clock(e.at)}</time>
+              <p className={cn('text-[0.8125rem] leading-snug', e.ok ? 'text-[var(--chat-text)]' : 'text-negative')}>
+                {e.text.length > 110 ? `${e.text.slice(0, 108)}...` : e.text}
+              </p>
+            </li>
+          ))}
+          {entries.length > SHOWN_STEPS && !all && (
+            <li>
+              <button type="button" onClick={() => setAll(true)} className="text-[0.75rem] text-[var(--chat-faint)] hover:text-[var(--chat-text)]">
+                Show {entries.length - SHOWN_STEPS} earlier
+              </button>
+            </li>
           )}
-          <ol className="space-y-1 px-3">
-            {shown.map((e, i) =>
-              e.kind === 'request' ? (
-                <li key={i} className="pt-1.5 text-[0.72rem] leading-snug text-[var(--chat-faint)]">
-                  <span className="tabular-nums">{clock(e.at)}</span> &middot; {e.text.length > 70 ? `${e.text.slice(0, 68)}...` : e.text}
-                </li>
-              ) : (
-                <li key={i} className="flex items-start gap-1.5 text-[0.75rem] leading-snug text-[var(--chat-muted)]">
-                  {e.ok ? (
-                    // Done steps in the gains colour (--positive); failed ones in --negative
-                    <Check className="mt-0.5 h-3 w-3 shrink-0 text-[var(--chat-faint)]" />
-                  ) : (
-                    <X className="mt-0.5 h-3 w-3 shrink-0 text-negative" />
-                  )}
-                  <span className="min-w-0">{e.text}</span>
-                </li>
-              ),
-            )}
-            {busy && (
-              <li className="flex items-start gap-1.5 text-[0.75rem] leading-snug text-[var(--chat-text)]">
-                {/* Working indicator in the AI accent, --chat-accent */}
-                <span
-                  className="mt-0.5 h-3 w-3 shrink-0 animate-spin rounded-full border-[1.5px] border-t-transparent"
-                  style={{ borderColor: 'var(--chat-accent)', borderTopColor: 'transparent' }}
-                />
-                <span className="min-w-0">{live ?? 'Thinking'}...</span>
-              </li>
-            )}
-          </ol>
-        </section>
+        </ol>
       )}
-    </>
+    </section>
   );
 }
 
@@ -226,7 +247,7 @@ function OnThisPage() {
 
   return (
     <>
-      <p className={LABEL}>On this page</p>
+      <p className={LABEL}>Sections</p>
       {active.panels.length === 0 && <p className="px-3 py-1 text-xs text-[var(--chat-faint)]">No modules yet</p>}
       <ol className="space-y-0.5">
         {active.panels.map((p, i) => {
@@ -366,15 +387,19 @@ function FromScheduledJobs() {
 }
 
 export function WorkspaceRail({ className }: { className?: string }) {
+  const { active } = useWorkspace();
   return (
     <aside
-      className={cn('flex h-full w-[14.5rem] shrink-0 flex-col overflow-y-auto px-2 pb-4 pt-3 scrollbar-slim', className)}
+      className={cn('flex h-full w-[20rem] shrink-0 flex-col overflow-y-auto px-3 pb-6 pt-4 scrollbar-slim', className)}
       style={{ fontFamily: 'var(--font-sans, Inter, system-ui, sans-serif)' }}
-      aria-label="Workspace modules"
+      aria-label="Ticker and research agent"
     >
-      <AddModule />
-      <GoalAndActivity />
+      {active.focusSymbol && <StockBox symbol={active.focusSymbol} />}
+      <AgentColumn />
       <OnThisPage />
+      <div className="pt-2">
+        <AddModule />
+      </div>
       <FromScheduledJobs />
     </aside>
   );

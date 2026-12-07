@@ -141,7 +141,11 @@ def screen_prompt(screen: Dict[str, Any], mode: Optional[str]) -> str:
                 "came from in sources.\n"
                 "When the user gives the page a goal, build it like a short research report: "
                 "first a section with the answer in two or three sentences, then the evidence "
-                "(charts, tables, key numbers), each with a one-line caption saying what it shows."
+                "(charts, tables, key numbers), each with a one-line caption saying what it shows.\n"
+                "Build as you go, because you have a limited number of rounds: gather the data "
+                "you need in one or two rounds (several tool calls per round), then add the "
+                "answer section, then add each piece of evidence. Never spend the whole budget "
+                "reading data before the page has its first section."
             )
         lines.append(
             "For any work with more than one step, first show your plan with ui_set_plan "

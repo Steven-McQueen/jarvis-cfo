@@ -10,7 +10,7 @@ import {
 import { cn } from '@/lib/utils';
 import { WorkspaceComposer } from '@/workspace/WorkspaceComposer';
 import { WorkspaceGrid } from '@/workspace/WorkspaceGrid';
-import { WorkspaceRail } from '@/workspace/WorkspaceRail';
+import { Toggle, WorkspaceRail } from '@/workspace/WorkspaceRail';
 import { WorkspaceHistory } from '@/workspace/WorkspaceHistory';
 import { WorkspaceProvider, useWorkspace } from '@/workspace/WorkspaceContext';
 import { AskContext, useAsk, type AskApi } from '@/workspace/AskContext';
@@ -77,25 +77,10 @@ const TAB_IDLE = 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
 const ICON_BTN = 'rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:opacity-40';
 
 function WorkspaceTabs() {
-  const { workspaces, active, switchWorkspace, createWorkspace, undo, redo, canUndo, canRedo } = useWorkspace();
+  const { createWorkspace, undo, redo, canUndo, canRedo } = useWorkspace();
 
   return (
     <div className="flex min-w-0 items-center gap-1">
-      <div className="flex min-w-0 items-center gap-1 overflow-x-auto" role="tablist" aria-label="Workspace pages">
-        {/* Dashboards get tabs; pages built from a goal live in the history on the left */}
-        {workspaces.filter((w) => !w.goal || w.id === active.id).map((w) => (
-          <button
-            key={w.id}
-            type="button"
-            role="tab"
-            aria-selected={w.id === active.id}
-            onClick={() => switchWorkspace(w.id)}
-            className={cn(TAB, w.id === active.id ? 'bg-muted text-foreground' : TAB_IDLE)}
-          >
-            {w.goal ? (w.name.length > 28 ? `${w.name.slice(0, 26)}...` : w.name) : w.name}
-          </button>
-        ))}
-      </div>
       <DropdownMenu>
         <DropdownMenuTrigger className={ICON_BTN} aria-label="New page from a template" title="New page from a template">
           <Plus className="h-4 w-4" />
@@ -130,6 +115,11 @@ function WorkspaceTabs() {
       <button type="button" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo" className={ICON_BTN}>
         <Redo2 className="h-4 w-4" />
       </button>
+      <span className="mx-1 h-4 w-px bg-border" aria-hidden />
+      {/* The report prints as a document; the browser's print dialog saves it as PDF */}
+      <button type="button" onClick={() => window.print()} className="rounded-lg px-2 py-1 text-[0.8125rem] text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground">
+        Export PDF
+      </button>
     </div>
   );
 }
@@ -143,37 +133,75 @@ function timeAgo(iso: string): string {
   return new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 
-/** The page title block, like the opening of a report. */
+/** The opening of the report: byline, title and the properties the agent works by. */
 function PageHeading() {
-  const { active } = useWorkspace();
+  const { active, updateMeta } = useWorkspace();
   const { ask, busy } = useAsk();
   const n = active.panels.length;
   if (!n && !active.goal) return null;
-  const meta = [
-    active.goal ? (active.lastRunAt ? `AI checked ${timeAgo(active.lastRunAt)}` : 'Built with the AI') : null,
-    `${n} ${n === 1 ? 'module' : 'modules'}`,
-    active.focusSymbol ? `Following ${active.focusSymbol}` : null,
-    `Edited ${timeAgo(active.updatedAt)}`,
-  ].filter(Boolean);
+  const byline = active.goal
+    ? busy
+      ? 'The research agent is writing this report'
+      : `Written by the research agent, updated ${timeAgo(active.lastRunAt ?? active.updatedAt)}`
+    : `${n} ${n === 1 ? 'section' : 'sections'}, edited ${timeAgo(active.updatedAt)}`;
+  const row = 'contents';
+  const key = 'py-1 text-[var(--chat-faint)]';
+  const val = 'py-1 text-[var(--chat-text)]';
   return (
     <div className="mb-8">
-      <h2 className="text-[1.7rem] leading-tight text-foreground" style={{ fontFamily: 'var(--font-serif)' }}>
-        {active.goal ?? active.name}
-      </h2>
-      {/* Meta line in the Intelligence faint tone: --chat-faint */}
-      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 text-[0.8125rem] text-[var(--chat-faint)]" style={{ fontFamily: 'var(--font-sans, Inter, system-ui, sans-serif)' }}>
-        <span>{meta.join(' \u00b7 ')}</span>
-        {active.goal && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => ask(refreshPrompt(active.goal!, active.lastRunAt), { mode: 'build', label: 'Checked what changed' })}
-            className="text-[var(--chat-muted)] underline-offset-4 hover:text-[var(--chat-text)] hover:underline disabled:opacity-40"
-          >
-            Check for changes
-          </button>
-        )}
+      {/* Byline in the AI accent while the agent works: --chat-accent */}
+      <p className="text-[0.8125rem]" style={{ color: busy ? 'var(--chat-accent)' : 'var(--chat-faint)' }}>
+        {byline}
       </p>
+      <h1 className="mt-2 text-[2.25rem] leading-[1.15] tracking-[-0.015em] text-foreground" style={{ fontFamily: 'var(--font-serif)' }}>
+        {active.goal ?? active.name}
+      </h1>
+      {active.goal && (
+        <dl className="mt-5 grid grid-cols-[9.5rem_1fr] border-y border-[var(--chat-border)] py-2 text-[0.875rem]">
+          {active.focusSymbol && (
+            <div className={row}>
+              <dt className={key}>Ticker</dt>
+              <dd className={val}>{active.focusSymbol}</dd>
+            </div>
+          )}
+          <div className={row}>
+            <dt className={key}>Last checked</dt>
+            <dd className={cn(val, 'flex flex-wrap items-center gap-x-4')}>
+              <span>{active.lastRunAt ? timeAgo(active.lastRunAt) : 'Not yet'}</span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => ask(refreshPrompt(active.goal!, active.lastRunAt), { mode: 'build', label: 'Checked what changed' })}
+                className="text-[var(--chat-muted)] underline-offset-4 hover:text-[var(--chat-text)] hover:underline disabled:opacity-40"
+              >
+                Check now
+              </button>
+            </dd>
+          </div>
+          <div className={row}>
+            <dt className={key}>Keep up to date</dt>
+            <dd className="-ml-3 max-w-[22rem]">
+              <Toggle
+                label={active.autoRefresh !== false ? 'On, checks when you open the report' : 'Off'}
+                hint="When you open this report, the agent checks what changed and adds a Since you last looked section."
+                on={active.autoRefresh !== false}
+                onChange={(v) => updateMeta(() => ({ autoRefresh: v }))}
+              />
+            </dd>
+          </div>
+          <div className={row}>
+            <dt className={key}>Act without asking</dt>
+            <dd className="-ml-3 max-w-[22rem]">
+              <Toggle
+                label={active.autopilot ? 'On, takes up to 3 suggested steps' : 'Off, waits for you'}
+                hint="The agent works through its own suggested next steps, up to 3 rounds, without waiting for you."
+                on={!!active.autopilot}
+                onChange={(v) => updateMeta(() => ({ autopilot: v }))}
+              />
+            </dd>
+          </div>
+        </dl>
+      )}
     </div>
   );
 }
@@ -205,43 +233,6 @@ function StartFromGoal({ onGoal }: { onGoal: (goal: string) => void }) {
           </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-/** Next steps the AI offered; one click hands them back to it in Build mode. */
-function Suggestions() {
-  const { active, dismissSuggestion } = useWorkspace();
-  const { ask, prefill, busy } = useAsk();
-  const items = active.suggestions ?? [];
-  if (!items.length) return null;
-  return (
-    <div className="mt-8 space-y-2">
-      {items.map((sg) => (
-        // Dashed outline like a module that is not there yet: --chat-border, AI dot --chat-accent
-        <div key={sg.id} className="flex items-center gap-3 rounded-xl border border-[var(--chat-border)] px-4 py-3 text-[0.8125rem]">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: 'var(--chat-accent)' }} />
-          <span className="min-w-0 flex-1 text-[var(--chat-muted)]">
-            Suggested next: <span className="text-[var(--chat-text)]">{sg.label}</span>
-          </span>
-          <button type="button" onClick={() => dismissSuggestion(sg.id)} className="chat-suggest-row rounded-lg px-3 py-1 text-xs">
-            Not now
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              dismissSuggestion(sg.id);
-              if (!ask(sg.request, { mode: 'build' })) prefill(sg.request);
-            }}
-            className="rounded-lg px-3 py-1 text-xs font-medium disabled:opacity-40"
-            // Neutral primary: green stays reserved for gains
-            style={{ background: 'var(--chat-text)', color: 'var(--chat-bg)' }}
-          >
-            Add
-          </button>
-        </div>
-      ))}
     </div>
   );
 }
@@ -359,20 +350,20 @@ function WorkspaceBody() {
     <AskContext.Provider value={askApi}>
     <div className="relative flex h-full flex-col bg-background">
       {/* Header copied from the Intelligence Center: serif title, tabs on the right */}
-      <div className="flex flex-shrink-0 items-center justify-between gap-4 border-b border-border/50 px-6 pb-3 pt-4">
-        <h1 className="shrink-0 text-lg font-semibold text-foreground" style={{ fontFamily: 'var(--font-serif)' }}>
-          Workspace
-        </h1>
+      <div className="flex flex-shrink-0 items-center justify-between gap-4 border-b border-border/50 px-6 py-2.5">
+        <p className="min-w-0 truncate text-[0.8125rem] text-[var(--chat-faint)]">
+          Reports <span aria-hidden>/</span> <span className="text-[var(--chat-muted)]">{active.name}</span>
+        </p>
         <WorkspaceTabs />
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <WorkspaceHistory className="hidden border-r border-border/50 lg:flex" />
+        <WorkspaceHistory className="hidden border-r border-border/50 xl:flex" />
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* The only scrolling area on the page */}
           <div className="min-h-0 flex-1 overflow-y-auto scrollbar-slim">
-            <div className="mx-auto w-full max-w-[64rem] px-6 pb-10 pt-8">
+            <div className="mx-auto w-full max-w-[48rem] px-8 pb-12 pt-10">
               {isBlank && !copilot.isGenerating ? (
                 <StartFromGoal onGoal={startGoal} />
               ) : (
@@ -381,13 +372,12 @@ function WorkspaceBody() {
                   <AiReviewBar />
                   {active.panels.length > 0 && <WorkspaceGrid />}
                   <BuildingCard />
-                  <Suggestions />
                 </>
               )}
             </div>
           </div>
 
-          <div className="mx-auto w-full max-w-[48rem] shrink-0 px-6 pb-4 pt-2">
+          <div className="mx-auto w-full max-w-[48rem] shrink-0 px-8 pb-4 pt-2">
             {replyOpen && (
               <CopilotReply
                 messages={copilot.messages}
@@ -422,7 +412,7 @@ function WorkspaceBody() {
             />
           </div>
         </div>
-        <WorkspaceRail className="hidden border-l border-border/50 xl:flex" />
+        <WorkspaceRail className="hidden border-l border-border/50 lg:flex" />
       </div>
     </div>
     </AskContext.Provider>

@@ -5,7 +5,8 @@ from datetime import datetime, timedelta
 
 from fastapi import APIRouter, HTTPException
 
-from config import GEMINI_API_KEY
+import jarvis_credentials
+from config import GEMINI_API_KEY as _ENV_GEMINI_KEY
 from database.db_manager import db
 from services.fmp_client import fmp_client
 from services.earnings_importer import refresh_earnings_window
@@ -184,7 +185,7 @@ def get_earnings_summary():
 @router.post("/earnings-summary/refresh")
 def refresh_earnings_summary():
     """Force-generate a new upcoming-earnings summary via Gemini."""
-    if not GEMINI_API_KEY:
+    if not (jarvis_credentials.cloud_key("GEMINI_API_KEY") or _ENV_GEMINI_KEY):
         raise HTTPException(
             status_code=503,
             detail="GEMINI_API_KEY is not configured on the server.",

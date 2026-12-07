@@ -10,7 +10,13 @@ from typing import Any, Dict, List, Optional
 
 import pytz
 
-from config import GEMINI_API_KEY, GEMINI_MODEL
+import jarvis_credentials
+from config import GEMINI_API_KEY as _ENV_GEMINI_KEY, GEMINI_MODEL
+
+
+def _gemini_key() -> str:
+    """Jarvis CFO: the key saved in Settings wins; backend/.env is the fallback."""
+    return jarvis_credentials.cloud_key("GEMINI_API_KEY") or _ENV_GEMINI_KEY
 from database.db_manager import db
 from services.sector_importer import get_sector_performance_summary
 
@@ -298,7 +304,7 @@ def _parse_json_response(text: str) -> Dict[str, Any]:
 
 
 def _get_gemini_client():
-    if not GEMINI_API_KEY:
+    if not _gemini_key():
         raise RuntimeError("GEMINI_API_KEY is not configured")
     try:
         from google import genai
@@ -307,7 +313,7 @@ def _get_gemini_client():
             "google-genai is not installed. Run: pip install google-genai"
         ) from exc
 
-    return genai.Client(api_key=GEMINI_API_KEY)
+    return genai.Client(api_key=_gemini_key())
 
 
 def test_gemini_connection() -> str:
@@ -370,8 +376,8 @@ def generate_market_summary(force: bool = False) -> bool:
     """
     global _last_generation_error
 
-    if not GEMINI_API_KEY:
-        _last_generation_error = "GEMINI_API_KEY is not set in backend .env"
+    if not _gemini_key():
+        _last_generation_error = "GEMINI_API_KEY is not set (Settings > API Keys)"
         logger.warning("[MARKET_SUMMARY] GEMINI_API_KEY not set; skipping generation")
         return False
 
@@ -411,7 +417,7 @@ def maybe_generate_on_startup() -> None:
         return
     if _cache.get("summary") is not None:
         return
-    if not GEMINI_API_KEY:
+    if not _gemini_key():
         logger.warning("[MARKET_SUMMARY] Startup skip — GEMINI_API_KEY not set")
         return
     logger.info("[MARKET_SUMMARY] Startup generation (market hours, empty cache)")

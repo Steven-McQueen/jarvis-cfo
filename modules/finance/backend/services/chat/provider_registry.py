@@ -7,6 +7,7 @@ Falls back to static seed when DB is unavailable or lookup fails.
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
@@ -26,17 +27,25 @@ def _provider_has_api_key(provider_display: str) -> bool:
     )
 
     if provider_display == "google":
-        return bool(GEMINI_API_KEY)
+        import jarvis_credentials
+
+        return bool(jarvis_credentials.cloud_key("GEMINI_API_KEY") or GEMINI_API_KEY)
     if provider_display == "openai":
-        return bool(OPENAI_API_KEY)
+        import jarvis_credentials
+
+        return bool(jarvis_credentials.cloud_key("OPENAI_API_KEY") or OPENAI_API_KEY)
     if provider_display == "anthropic":
         import jarvis_credentials
 
         return bool(jarvis_credentials.cloud_key("ANTHROPIC_API_KEY") or ANTHROPIC_API_KEY)
     if provider_display == "moonshot":
-        return bool(MOONSHOT_API_KEY)
+        import jarvis_credentials
+
+        return bool(jarvis_credentials.cloud_key("MOONSHOT_API_KEY") or MOONSHOT_API_KEY)
     if provider_display == "deepseek":
-        return bool(DEEPSEEK_API_KEY)
+        import jarvis_credentials
+
+        return bool(jarvis_credentials.cloud_key("DEEPSEEK_API_KEY") or DEEPSEEK_API_KEY)
     if provider_display == "ollama":
         return True  # local, no key; only listed while Ollama is running
     return False
@@ -136,24 +145,39 @@ def _spec_from_row(row: Dict[str, Any]) -> ModelSpec:
     )
 
 
+# Jarvis CFO: when the catalog could not be read (for example the database
+# was unreachable at startup), try again after this many seconds instead of
+# keeping the built-in list until the backend restarts.
+_DB_RETRY_SECONDS = 60.0
+_db_failed_at: Optional[float] = None
+
+
 def _load_runtime_models() -> Dict[str, ModelSpec]:
-    global _runtime_cache
+    global _runtime_cache, _db_failed_at
     if _runtime_cache is not None:
         return _runtime_cache
 
     models: Dict[str, ModelSpec] = dict(_STATIC_MODELS)
+    if _db_failed_at is not None and time.monotonic() - _db_failed_at < _DB_RETRY_SECONDS:
+        return models
 
     try:
         from database.ai_model_store import get_runtime_specs
 
         db_specs = get_runtime_specs()
-        if db_specs:
-            models = {
-                mid: _spec_from_row(row) for mid, row in db_specs.items()
-            }
+        if not db_specs:
+            # None means the database could not be reached: retry later.
+            _db_failed_at = time.monotonic()
+            return models
+        models = {
+            mid: _spec_from_row(row) for mid, row in db_specs.items()
+        }
     except Exception as exc:
         logger.warning("[REGISTRY] DB load failed, using static fallback: %s", exc)
+        _db_failed_at = time.monotonic()
+        return models
 
+    _db_failed_at = None
     _runtime_cache = models
     return models
 
@@ -216,13 +240,37 @@ def _get_models() -> Dict[str, ModelSpec]:
     return {**_claude_models(), **_load_runtime_models(), **_local_models(), **_plan_models()}
 
 
+class UnknownModelError(ValueError):
+    """The page asked for a model id this backend does not offer."""
+
+
 def resolve_model(model_id: Optional[str]) -> ModelSpec:
-    """Resolve ``model_id`` to a ModelSpec; fall back to default Gemini."""
+    """Resolve ``model_id`` to a ModelSpec.
+
+    No id means the catalog default. Jarvis CFO: an id the catalog does not
+    know is matched to a built-in model of the same name (pages that cached an
+    older catalog, e.g. "kimi-k2"), and otherwise raises UnknownModelError
+    instead of quietly answering with another provider.
+    """
     models = _get_models()
     if model_id:
         spec = models.get(model_id)
         if spec is not None:
             return spec
+        legacy = _STATIC_MODELS.get(model_id)
+        if legacy is not None:
+            same = next(
+                (
+                    m
+                    for m in models.values()
+                    if m.provider == legacy.provider and m.api_model_name == legacy.api_model_name
+                ),
+                None,
+            )
+            return same or legacy
+        raise UnknownModelError(
+            f"The model '{model_id}' is not available. Pick a model in the model menu."
+        )
     default = models.get(DEFAULT_MODEL_ID)
     if default is not None:
         return default
