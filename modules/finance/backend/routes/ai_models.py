@@ -20,4 +20,15 @@ def plan_models_status():
     """Whether Claude Code and the Codex CLI are installed and signed in (for Settings)."""
     from services.chat import cli_provider
 
-    return {"clis": cli_provider.all_status()}
+    return {"clis": cli_provider.all_status(), "models": cli_provider.plan_model_status()}
+
+
+@router.post("/chat/plan-models/probe")
+async def probe_plan_models():
+    """Try each plan model once and report which ones the plan allows (takes a minute or two)."""
+    import asyncio
+
+    from services.chat import cli_provider
+
+    results = await asyncio.to_thread(cli_provider.probe_models)
+    return {"results": results, "models": cli_provider.plan_model_status()}

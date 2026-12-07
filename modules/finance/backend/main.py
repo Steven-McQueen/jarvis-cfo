@@ -96,6 +96,12 @@ app.include_router(atlas_router)
 async def startup_event():
     """Start background tasks on app startup."""
     try:
+        from services.chat import cli_provider
+
+        cli_provider.start_maintenance()
+    except Exception:
+        pass
+    try:
         stock_count = db.count_stocks()
         if stock_count < 100:
             print("[STARTUP] Stocks table is empty or has few records, bootstrapping S&P 500...")

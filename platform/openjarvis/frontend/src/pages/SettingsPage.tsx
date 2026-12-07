@@ -215,18 +215,31 @@ function CloudProviderStatus({ label, keyName }: { label: string; keyName: strin
 }
 
 // Jarvis CFO: Claude and ChatGPT through the user's own plans (Claude Code / Codex CLI), no API key.
+type PlanModel = { id: string; label: string; provider: string; access?: string; seconds?: number };
 type PlanCli = { id: string; label: string; installed: boolean; signed_in: boolean; ready: boolean; install: string; login: string };
 
 function PlanModelsStatus() {
   const [clis, setClis] = useState<PlanCli[] | null>(null);
+  const [models, setModels] = useState<PlanModel[]>([]);
+  const [testing, setTesting] = useState(false);
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
     fetch(`${getBase()}/finance-api/api/chat/plan-models`)
       .then(r => (r.ok ? r.json() : Promise.reject()))
-      .then(d => { setClis(d.clis || []); setFailed(false); })
+      .then(d => { setClis(d.clis || []); setModels(d.models || []); setFailed(false); })
       .catch(() => setFailed(true));
   }, []);
   useEffect(load, [load]);
+  const test = () => {
+    setTesting(true);
+    fetch(`${getBase()}/finance-api/api/chat/plan-models/probe`, { method: 'POST' })
+      .then(r => (r.ok ? r.json() : Promise.reject()))
+      .then(d => setModels(d.models || []))
+      .catch(() => {})
+      .finally(() => setTesting(false));
+  };
+  const accessText = (m: PlanModel) =>
+    m.access === 'ok' ? `works (${m.seconds}s)` : m.access === 'needs_credits' ? 'needs extra usage' : m.access === 'error' ? 'failed' : 'not tested';
   if (failed) {
     return <span className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>The finance backend is not running</span>;
   }
@@ -246,7 +259,19 @@ function PlanModelsStatus() {
           )}
         </div>
       ))}
-      <button onClick={load} className="text-xs underline" style={{ color: 'var(--color-text-tertiary)' }}>Check again</button>
+      {models.length > 0 && (
+        <div className="text-xs text-right" style={{ color: 'var(--color-text-secondary)' }}>
+          {models.map(m => (
+            <div key={m.id}>{m.label}: <span style={{ color: 'var(--color-text-tertiary)' }}>{accessText(m)}</span></div>
+          ))}
+        </div>
+      )}
+      <div className="flex gap-3">
+        <button onClick={test} disabled={testing || !clis.some(c => c.ready)} className="text-xs underline" style={{ color: 'var(--color-text-secondary)' }}>
+          {testing ? 'Testing, this takes a minute or two...' : 'Test which models my plan allows'}
+        </button>
+        <button onClick={load} className="text-xs underline" style={{ color: 'var(--color-text-tertiary)' }}>Check again</button>
+      </div>
     </div>
   );
 }
