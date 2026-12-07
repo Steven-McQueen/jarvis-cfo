@@ -86,7 +86,7 @@ function IndexCard({ symbol, name, value, change, changePercent, flashDir, serie
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div
-            className="line-clamp-2 min-h-[2.4rem] text-sm font-semibold leading-tight text-foreground"
+            className="min-h-[2.4rem] text-sm font-semibold leading-tight text-foreground"
             style={{ fontFamily: 'var(--font-page-heading)' }}
           >
             {name}

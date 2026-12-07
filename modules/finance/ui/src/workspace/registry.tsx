@@ -84,7 +84,6 @@ function symbolOf({ props, focusSymbol }: PanelRenderProps): string | null {
 const PANEL_TYPES: PanelType[] = [
   {
     type: 'indices',
-    fixedHeight: true,
     label: 'Indices',
     description: 'Intraday charts of the major stock indices.',
     aliases: ['INDICES', 'INDEX', 'IDX'],
