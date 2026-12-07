@@ -74,7 +74,7 @@ export function DistributionChart({ result, initialValue, targetReturn }: Distri
                 {histogramData.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}
-                    fill={entry.midpoint < 0 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'}
+                    fill={entry.midpoint < 0 ? 'hsl(var(--negative))' : 'hsl(var(--positive))'}
                     fillOpacity={0.7}
                   />
                 ))}

@@ -19,7 +19,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "SF Pro Display", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        sans: ["Inter Variable", "Inter", "SF Pro Display", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         mono: ["SF Mono", "Fira Code", "Fira Mono", "Consolas", "Roboto Mono", "JetBrains Mono", "monospace"],
       },
       fontSize: {
@@ -35,6 +35,7 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        brand: "hsl(var(--brand))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",

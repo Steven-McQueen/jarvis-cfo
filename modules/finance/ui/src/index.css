@@ -1,5 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap');
+/* Jarvis CFO: fonts are self-hosted (no Google Fonts request), local-first. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/source-serif-4/opsz.css';
+@import '@fontsource-variable/source-serif-4/opsz-italic.css';
 
 @tailwind base;
 @tailwind components;
@@ -23,8 +25,8 @@
     --text-tertiary: oklch(0.52 0.005 90);    /* Faint warm gray */
     --text-author: oklch(70.642% 0.12042 210.401);        /* Author names, turqouise */
 
-    --accent-primary: oklch(0.75 0.18 145);   /* Vibrant market green */
-    --accent-hover: oklch(0.68 0.16 145);     /* Darker green hover */
+    --accent-primary: oklch(0.65 0.21 277);   /* Indigo accent (interactive). Green is reserved for gains. */
+    --accent-hover: oklch(0.58 0.22 277);     /* Darker indigo hover */
     --accent-gold: oklch(0.78 0.16 75);       /* Gold/amber highlight */
 
     --border-color: oklch(0.90 0.002 70 / 0.10);  /* Subtle warm border */
@@ -47,7 +49,8 @@
     --popover: 40 5% 13%;
     --popover-foreground: 45 5% 95%;
 
-    --primary: 145 70% 50%;                   /* Market green */
+    --primary: 241 100% 69%;                  /* Indigo #615fff, the single UI accent */
+    --brand: 145 70% 50%;                     /* Logo green only; never a UI accent */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 40 5% 15%;                   /* Warm secondary */
@@ -67,15 +70,15 @@
 
     --border: 40 5% 20%;                      /* Warm border */
     --input: 40 5% 16%;                       /* Input bg */
-    --ring: 145 70% 50%;                      /* Focus ring green */
+    --ring: 241 100% 69%;                     /* Focus ring indigo */
 
-    --radius: 12px;
+    --radius: 8px;
 
 
     /* ── Typography — Font Families ── */
-    --font-page-heading: "Source Serif 4", Georgia, serif;  /* Page-level & section headings (e.g. "Markets Overview") */
-    --font-widget-heading: 'Inter', sans-serif;             /* Widget / card header labels (e.g. "Recent Developments") */
-    --font-body: 'Inter', sans-serif;                       /* Body / UI text, default sans */
+    --font-page-heading: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;  /* Page-level & section headings (e.g. "Markets Overview") */
+    --font-widget-heading: 'Inter Variable', 'Inter', sans-serif;             /* Widget / card header labels (e.g. "Recent Developments") */
+    --font-body: 'Inter Variable', 'Inter', sans-serif;                       /* Body / UI text, default sans */
 
     /* Legacy aliases (kept for backward-compat; prefer the names above) */
     --widget-headers: var(--font-widget-heading);
@@ -114,16 +117,16 @@
     /* Sidebar */
     --sidebar-background: 40 6% 10%;
     --sidebar-foreground: 45 5% 95%;
-    --sidebar-primary: 145 70% 50%;
+    --sidebar-primary: 241 100% 69%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 40 5% 16%;
     --sidebar-accent-foreground: 45 5% 95%;
     --sidebar-border: 40 5% 18%;
-    --sidebar-ring: 145 70% 50%;
+    --sidebar-ring: 241 100% 69%;
 
     /* Charts */
-    --chart-1: 145 70% 50%;                   /* Primary green */
-    --chart-2: 0 85% 55%;                     /* Red */
+    --chart-1: 241 100% 69%;                  /* Indigo */
+    --chart-2: 189 94% 43%;                   /* Cyan */
     --chart-3: 38 92% 55%;                    /* Amber */
     --chart-4: 200 15% 50%;                   /* Cool gray */
     --chart-5: 280 50% 60%;                   /* Purple */
@@ -137,7 +140,8 @@
     --card-foreground: 40 8% 10%;
     --popover: 45 8% 98%;
     --popover-foreground: 40 8% 10%;
-    --primary: 145 70% 42%;                   /* Market green */
+    --primary: 247 90% 59%;                   /* Indigo #4f39f5 */
+    --brand: 145 70% 42%;
     --primary-foreground: 0 0% 100%;
     --secondary: 45 6% 92%;
     --secondary-foreground: 40 8% 10%;
@@ -152,8 +156,8 @@
     --destructive-foreground: 0 0% 100%;
     --border: 45 5% 85%;
     --input: 45 5% 85%;
-    --ring: 145 70% 42%;
-    --radius: 12px;
+    --ring: 247 90% 59%;
+    --radius: 8px;
     --positive: 145 70% 42%;
     --positive-foreground: 0 0% 0%;
     --negative: 0 84% 55%;
@@ -162,14 +166,14 @@
     --warning-foreground: 0 0% 0%;
     --sidebar-background: 45 6% 94%;
     --sidebar-foreground: 40 8% 10%;
-    --sidebar-primary: 145 70% 42%;
+    --sidebar-primary: 247 90% 59%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 45 5% 88%;
     --sidebar-accent-foreground: 40 8% 10%;
     --sidebar-border: 45 5% 85%;
-    --sidebar-ring: 145 70% 42%;
-    --chart-1: 145 70% 42%;
-    --chart-2: 0 84% 55%;
+    --sidebar-ring: 247 90% 59%;
+    --chart-1: 247 90% 59%;
+    --chart-2: 189 94% 38%;
     --chart-3: 38 92% 50%;
     --chart-4: 200 15% 50%;
     --chart-5: 280 50% 60%;
@@ -208,7 +212,7 @@
 }
 
 .ticker-font {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
   font-feature-settings: 'tnum' 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -418,7 +422,7 @@
   --chat-text: hsl(var(--text-soft));       /* Exact match to the Today's Brief body tone (soft warm gray) */
   --chat-muted: oklch(0.72 0.006 90);
   --chat-faint: oklch(0.52 0.005 90);
-  --chat-send: oklch(0.75 0.18 145);
+  --chat-send: oklch(0.65 0.21 277);
   --chat-send-fg: oklch(0.15 0.006 70);
   --chat-accent: oklch(0.78 0.16 75);
   --chat-ease: cubic-bezier(0.16, 1, 0.3, 1);

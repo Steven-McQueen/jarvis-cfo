@@ -1,5 +1,5 @@
 // AlphaStream Intelligence mark: hexagon with a rising stream line.
-// Drawn in currentColor; give it text-primary (index.css --primary).
+// Drawn in currentColor; give it text-brand (index.css --brand, the logo green).
 export function AlphaStreamMark({ className }: { className?: string }) {
   return (
     <svg

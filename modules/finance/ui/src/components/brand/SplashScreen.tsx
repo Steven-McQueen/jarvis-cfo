@@ -94,7 +94,7 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
       <div className="as-glow absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-[60%]" />
 
       <div className="relative flex flex-col items-center">
-        <div className="relative h-28 w-28 text-primary">
+        <div className="relative h-28 w-28 text-brand">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={0.9} strokeLinecap="round" strokeLinejoin="round" className="h-full w-full" aria-hidden="true">
             <path
               pathLength={100}
@@ -117,7 +117,7 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
           className="as-rise mt-8 text-3xl tracking-tight"
           style={{ fontFamily: 'var(--font-page-heading)', ['--delay' as string]: '1.2s' }}
         >
-          AlphaStream <span className="text-primary">Intelligence</span>
+          AlphaStream <span className="text-brand">Intelligence</span>
         </h1>
         <p className="as-fade mt-2 text-sm text-muted-foreground" style={{ ['--delay' as string]: '1.6s' }}>
           Your AI finance workspace. Local first.
@@ -126,12 +126,12 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
         <div className="as-fade mt-10 w-64" style={{ ['--delay' as string]: '1.4s' }}>
           <div className="relative h-px w-full overflow-hidden bg-border">
             <div
-              className="as-scan absolute inset-y-0 left-0 overflow-hidden bg-primary transition-all duration-700 ease-out"
+              className="as-scan absolute inset-y-0 left-0 overflow-hidden bg-brand transition-all duration-700 ease-out"
               style={{ width: `${((stage + 1) / STAGES.length) * 100}%` }}
             />
           </div>
           <div className="mt-3 flex h-5 items-center justify-between font-mono text-xs text-muted-foreground">
-            <span>{STAGES[stage]}<span className="as-caret text-primary">_</span></span>
+            <span>{STAGES[stage]}<span className="as-caret text-brand">_</span></span>
             <span className="tabular-nums">{String(stage + 1).padStart(2, '0')}/{String(STAGES.length).padStart(2, '0')}</span>
           </div>
           {offline && (

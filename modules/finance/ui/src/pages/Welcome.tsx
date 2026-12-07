@@ -55,7 +55,7 @@ export default function Welcome() {
     <div className="h-screen overflow-y-auto scroll-smooth bg-background text-foreground antialiased">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-6 py-3.5">
-          <AlphaStreamMark className="h-5 w-5 text-primary" />
+          <AlphaStreamMark className="h-5 w-5 text-brand" />
           <span className="font-page-heading text-[15px] font-semibold tracking-tight">AlphaStream Intelligence</span>
           <nav className="ml-auto hidden items-center gap-7 text-[13px] text-muted-foreground md:flex">
             <a href="#how" className="transition-colors hover:text-foreground">How it works</a>
