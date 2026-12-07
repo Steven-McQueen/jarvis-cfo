@@ -240,7 +240,15 @@ def _friendly(provider: str, err: str) -> str:
 def _run(provider: str, system_prompt: str, messages: List[Dict[str, str]], model: str) -> str:
     prompt = _transcript(system_prompt, messages)
     try:
-        return _run_claude(prompt, model) if provider == CLAUDE_CLI else _run_codex(prompt, model)
+        try:
+            return _run_claude(prompt, model) if provider == CLAUDE_CLI else _run_codex(prompt, model)
+        except RuntimeError as exc:
+            # Aliases (opus, sonnet, haiku, fable) track the newest model. If this CLI version
+            # does not know the "fable" alias yet, use the pinned id instead.
+            low = str(exc).lower()
+            if provider == CLAUDE_CLI and model == "fable" and ("model" in low and ("not found" in low or "invalid" in low or "unknown" in low or "issue with the selected model" in low)):
+                return _run_claude(prompt, "claude-fable-5-2")
+            raise
     except RuntimeError as exc:
         for mid, api, _l in (CLAUDE_PLAN_MODELS if provider == CLAUDE_CLI else codex_plan_models()):
             if api == model:
@@ -256,7 +264,7 @@ def _run(provider: str, system_prompt: str, messages: List[Dict[str, str]], mode
 
 # (model id, name passed to the CLI, label)
 CLAUDE_PLAN_MODELS = (
-    ("claude-plan-fable", "claude-fable-5-2", "Claude Fable 5.2 (your plan)"),
+    ("claude-plan-fable", "fable", "Claude Fable 5.2 (your plan)"),
     ("claude-plan-opus", "opus", "Claude Opus (your plan)"),
     ("claude-plan-sonnet", "sonnet", "Claude Sonnet (your plan)"),
     ("claude-plan-haiku", "haiku", "Claude Haiku (your plan)"),
@@ -347,3 +355,81 @@ class _Module:
 
 claude_cli_provider = _Module(CLAUDE_CLI)
 codex_cli_provider = _Module(CODEX_CLI)
+
+
+# --- keeping everything current ---------------------------------------------
+
+UPDATE_EVERY_SECONDS = 24 * 3600
+_maintenance_started = False
+
+
+def _state_file() -> Path:
+    return Path.home() / ".openjarvis" / "cli" / "maintenance.json"
+
+
+def _load_state() -> Dict[str, float]:
+    try:
+        return json.loads(_state_file().read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save_state(state: Dict[str, float]) -> None:
+    try:
+        _state_file().parent.mkdir(parents=True, exist_ok=True)
+        _state_file().write_text(json.dumps(state), encoding="utf-8")
+    except Exception as exc:
+        logger.debug("[PLAN-CLI] could not save state: %s", exc)
+
+
+def update_clis() -> bool:
+    """Update Claude Code and Codex in ~/.openjarvis/cli to their latest versions."""
+    npm = shutil.which("npm")
+    if not npm:
+        return False
+    prefix = Path.home() / ".openjarvis" / "cli"
+    prefix.mkdir(parents=True, exist_ok=True)
+    try:
+        proc = subprocess.run(
+            [npm, "install", "--prefix", str(prefix), "--no-audit", "--no-fund",
+             "@anthropic-ai/claude-code@latest", "@openai/codex@latest"],
+            capture_output=True, text=True, timeout=600, stdin=subprocess.DEVNULL,
+        )
+        ok = proc.returncode == 0
+        if not ok:
+            logger.warning("[PLAN-CLI] update failed: %s", (proc.stderr or "")[-300:])
+        _status_cache.clear()
+        return ok
+    except Exception as exc:
+        logger.warning("[PLAN-CLI] update failed: %s", exc)
+        return False
+
+
+def _maintenance_loop() -> None:
+    while True:
+        try:
+            state = _load_state()
+            now = time.time()
+            # Only touch a local install: never update a copy the user manages elsewhere.
+            if (Path.home() / ".openjarvis" / "cli" / "node_modules").is_dir() and now - state.get("updated", 0) > UPDATE_EVERY_SECONDS:
+                update_clis()
+                state["updated"] = time.time()
+                _save_state(state)
+            if now - state.get("probed", 0) > UPDATE_EVERY_SECONDS and (is_ready(CLAUDE_CLI) or is_ready(CODEX_CLI)):
+                probe_models()
+                state["probed"] = time.time()
+                _save_state(state)
+        except Exception as exc:
+            logger.warning("[PLAN-CLI] maintenance error: %s", exc)
+        time.sleep(3600)
+
+
+def start_maintenance() -> None:
+    """Background thread: daily CLI update and plan-access check. Safe to call twice."""
+    global _maintenance_started
+    if _maintenance_started or os.getenv("JARVIS_CFO_CLI_AUTOUPDATE", "1") == "0":
+        return
+    _maintenance_started = True
+    import threading
+
+    threading.Thread(target=_maintenance_loop, name="plan-cli-maintenance", daemon=True).start()
