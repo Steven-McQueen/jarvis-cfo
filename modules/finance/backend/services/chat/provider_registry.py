@@ -226,7 +226,7 @@ def _plan_models() -> Dict[str, ModelSpec]:
     """Claude and ChatGPT through the CLIs signed in to the user's plans (no API key)."""
     return {
         "claude-plan": ModelSpec(
-            model_id="claude-plan", provider="claude_cli", api_model_name="default",
+            model_id="claude-plan", provider="claude_cli", api_model_name="sonnet",
             display_label="Claude (your plan)", provider_display="anthropic",
         ),
         "chatgpt-plan": ModelSpec(
