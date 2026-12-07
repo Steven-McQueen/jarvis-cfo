@@ -210,13 +210,37 @@ def _get_models() -> Dict[str, ModelSpec]:
     return {**_claude_models(), **_load_runtime_models(), **_local_models()}
 
 
+class UnknownModelError(ValueError):
+    """The page asked for a model id this backend does not offer."""
+
+
 def resolve_model(model_id: Optional[str]) -> ModelSpec:
-    """Resolve ``model_id`` to a ModelSpec; fall back to default Gemini."""
+    """Resolve ``model_id`` to a ModelSpec.
+
+    No id means the catalog default. Jarvis CFO: an id the catalog does not
+    know is matched to a built-in model of the same name (pages that cached an
+    older catalog, e.g. "kimi-k2"), and otherwise raises UnknownModelError
+    instead of quietly answering with another provider.
+    """
     models = _get_models()
     if model_id:
         spec = models.get(model_id)
         if spec is not None:
             return spec
+        legacy = _STATIC_MODELS.get(model_id)
+        if legacy is not None:
+            same = next(
+                (
+                    m
+                    for m in models.values()
+                    if m.provider == legacy.provider and m.api_model_name == legacy.api_model_name
+                ),
+                None,
+            )
+            return same or legacy
+        raise UnknownModelError(
+            f"The model '{model_id}' is not available. Pick a model in the model menu."
+        )
     default = models.get(DEFAULT_MODEL_ID)
     if default is not None:
         return default

@@ -43,7 +43,7 @@ export function useComposerChatModels() {
   const [models, setModels] = useState<ChatModelDefinition[]>(localFallback);
   const [isLoading, setIsLoading] = useState(true);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<boolean> => {
     setIsLoading(true);
     try {
       const apiModels = await fetchComposerModels();
@@ -52,15 +52,30 @@ export function useComposerChatModels() {
       } else {
         setModels(localFallback());
       }
+      return true;
     } catch {
       setModels(localFallback());
+      return false;
     } finally {
       setIsLoading(false);
     }
   }, []);
 
+  // Jarvis CFO: a backend that is still starting fails the first request.
+  // Keep asking for a minute, so the menu does not stay on the stored
+  // fallback list, whose ids the backend may no longer know.
   useEffect(() => {
-    refresh();
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = async (n: number) => {
+      const ok = await refresh();
+      if (!ok && !cancelled && n < 12) timer = setTimeout(() => void attempt(n + 1), 5000);
+    };
+    void attempt(0);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [refresh]);
 
   useEffect(() => {

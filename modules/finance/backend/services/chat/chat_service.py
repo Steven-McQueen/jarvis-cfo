@@ -219,7 +219,11 @@ async def _stream_chat(
     if agent_slug == "auto":
         agent_slug = select_agent(_latest_user_message(cleaned), context_label)
     agent = agent_registry.resolve_agent(agent_slug)
-    spec = resolve_model(model_id or agent.suggested_model_id)
+    try:
+        spec = resolve_model(model_id or agent.suggested_model_id)
+    except ValueError as exc:
+        yield _sse_event({"error": str(exc)})
+        return
     agent_tools = [t for t in agent.tool_names if tools.has_tools([t])]
     if agent.grounding_mode != "tools":
         agent_tools = []
