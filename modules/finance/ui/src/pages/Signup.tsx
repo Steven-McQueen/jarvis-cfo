@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AuthStage } from '@/components/auth/AuthStage';
+import { GlassButton } from '@/components/motion/GlassButton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, TrendingUp, AlertCircle, CheckCircle } from 'lucide-react';
+import { Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { z } from 'zod';
 
 const signupSchema = z.object({
@@ -72,121 +72,94 @@ export default function Signup() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-        <Card className="w-full max-w-md border-border bg-card">
-          <CardContent className="pt-6">
-            <div className="flex flex-col items-center space-y-4 text-center">
-              <CheckCircle className="h-12 w-12 text-positive" />
-              <div className="space-y-2">
-                <h3 className="text-lg font-semibold text-foreground">Account created!</h3>
-                <p className="text-sm text-muted-foreground">
-                  Check your email for a confirmation link, then you can log in.
-                </p>
-              </div>
-              <Button asChild className="w-full">
-                <Link to="/login">Go to Login</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <AuthStage
+        lead="Account created."
+        follow="One step left."
+        intro="Check your email for a confirmation link, then sign in."
+        footer={null}
+      >
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-card/60 px-4 py-3 text-sm text-muted-foreground">
+          <CheckCircle className="h-4 w-4 flex-none text-ember" strokeWidth={1.8} />
+          We sent it to {email}.
+        </div>
+        <GlassButton finish="ember" size="lg" className="mt-6 w-full" asChild>
+          <Link to="/login">Go to sign in</Link>
+        </GlassButton>
+      </AuthStage>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md space-y-6">
-        {/* Logo/Brand */}
-        <div className="flex flex-col items-center space-y-2 text-center">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-8 w-8 text-primary" />
-            <span className="text-2xl font-bold text-foreground">AlphaStream</span>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Create your account
-          </p>
-        </div>
-
-        {/* Signup Card */}
-        <Card className="border-border bg-card">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-xl text-foreground">Sign up</CardTitle>
-            <CardDescription>
-              Enter your details to create an account
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <Alert variant="destructive" className="border-negative/50 bg-negative/10">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={isLoading}
-                  autoComplete="email"
-                  className="bg-background"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isLoading}
-                  autoComplete="new-password"
-                  className="bg-background"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm Password</Label>
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  placeholder="••••••••"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  disabled={isLoading}
-                  autoComplete="new-password"
-                  className="bg-background"
-                />
-              </div>
-
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Creating account...
-                  </>
-                ) : (
-                  'Create account'
-                )}
-              </Button>
-            </form>
-
-            <div className="mt-4 text-center text-sm">
-              <span className="text-muted-foreground">Already have an account? </span>
-              <Link to="/login" className="text-primary hover:underline">
-                Sign in
-              </Link>
+    <AuthStage
+      lead="Start here."
+      follow="One account, your machine."
+      intro="Create an account to keep your workspace and watchlist."
+      footer={
+        <>
+          Already have an account?{' '}
+          <Link to="/login" className="text-foreground underline decoration-ember/60 underline-offset-4 hover:decoration-ember">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
+            {error && (
+              <Alert variant="destructive" className="border-negative/50 bg-negative/10">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="email" className="font-label text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
+                autoComplete="email"
+                className="h-11 bg-card/60"
+              />
             </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+            <div className="space-y-2">
+              <Label htmlFor="password" className="font-label text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
+                autoComplete="new-password"
+                className="h-11 bg-card/60"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="confirmPassword" className="font-label text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">Confirm password</Label>
+              <Input
+                id="confirmPassword"
+                type="password"
+                placeholder="••••••••"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                disabled={isLoading}
+                autoComplete="new-password"
+                className="h-11 bg-card/60"
+              />
+            </div>
+        <GlassButton type="submit" finish="ember" size="lg" className="mt-2 w-full" disabled={isLoading}>
+          {isLoading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Creating account
+            </>
+          ) : (
+            'Sign up'
+          )}
+        </GlassButton>
+      </form>
+    </AuthStage>
   );
 }

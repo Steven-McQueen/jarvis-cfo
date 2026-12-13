@@ -1,0 +1,256 @@
+/*
+ * Ember Graphite motion components: the ember core, the chroma wordmark, the
+ * orbit dock and the glass buttons, plus the small shared marks (eyebrow,
+ * grain). Every colour is a token from index.css; nothing is hardcoded here.
+ */
+
+/* ── EmberCore (WebGL sphere) ── */
+.ember-core {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+/* Shown only when the GPU has no WebGL2: a quiet static glow in the same place. */
+.ember-core[data-fallback='true'] {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 31%, hsl(var(--ember) / 0.55) 33%, transparent 36%),
+    radial-gradient(circle at 50% 62%, hsl(var(--ember) / 0.18), transparent 42%);
+}
+
+/* ── ChromaWordmark ── */
+.chroma-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  font-family: var(--font-intro);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1;
+  white-space: nowrap;
+  color: hsl(var(--foreground));
+}
+.chroma-wordmark__mark {
+  display: inline-flex;
+  width: 0.86em;
+  height: 0.86em;
+  color: hsl(var(--ember));
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.chroma-wordmark__mark svg {
+  width: 100%;
+  height: 100%;
+}
+.chroma-wordmark__letters {
+  display: inline-flex;
+}
+.chroma-wordmark__letter {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+/* ── OrbitDock ── */
+.orbit-dock {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  height: 38px;
+  padding: 4px;
+  overflow: visible;
+  border: 1px solid hsl(var(--hairline) / 0.09);
+  border-radius: 11px;
+  background: hsl(var(--graphite-glass) / 0.86);
+  box-shadow: 0 12px 34px hsl(var(--shadow-deep) / 0.48), inset 0 1px hsl(var(--hairline) / 0.04);
+  backdrop-filter: blur(18px) saturate(75%);
+  -webkit-backdrop-filter: blur(18px) saturate(75%);
+}
+.orbit-dock__item {
+  position: relative;
+  z-index: 6;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  outline: none;
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--foreground) / 0.03);
+  font: 400 10.5px/1 var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+.orbit-dock__item[data-near='true'],
+.orbit-dock__item:focus-visible {
+  z-index: 7;
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--hairline) / 0.16);
+  background: hsl(var(--foreground) / 0.07);
+  box-shadow: 0 7px 16px hsl(var(--shadow-deep) / 0.26);
+}
+.orbit-dock__item:focus-visible {
+  border-color: hsl(var(--ember) / 0.7);
+}
+.orbit-dock__link[aria-current='page'] {
+  color: hsl(var(--background));
+  border-color: hsl(var(--foreground));
+  background: hsl(var(--foreground));
+  box-shadow: 0 7px 18px hsl(var(--shadow-deep) / 0.28);
+}
+.orbit-dock__lead {
+  width: 28px;
+  padding: 0;
+  color: hsl(var(--ember));
+  background: hsl(var(--foreground) / 0.06);
+}
+.orbit-dock__lead svg {
+  width: 16px;
+  height: 16px;
+}
+.orbit-dock__icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  opacity: 0.62;
+  transition: opacity 0.16s ease;
+}
+.orbit-dock__item[data-near='true'] .orbit-dock__icon,
+.orbit-dock__item:focus-visible .orbit-dock__icon,
+.orbit-dock__link[aria-current='page'] .orbit-dock__icon {
+  opacity: 1;
+}
+
+/* ── GlassButton ── */
+.glass-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+  border: 0;
+  font-family: var(--font-body);
+  font-weight: 550;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-font-smoothing: antialiased;
+  transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease, color 0.24s ease, filter 0.18s ease;
+}
+.glass-button:focus-visible {
+  outline: 2px solid hsl(var(--ember));
+  outline-offset: 4px;
+}
+.glass-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.glass-button--md { height: 44px; padding: 0 22px; font-size: 14px; border-radius: 11px; }
+.glass-button--lg { height: 52px; padding: 0 30px; font-size: 15px; border-radius: 13px; }
+.glass-button svg { width: 15px; height: 15px; flex: none; }
+
+.glass-button--ember {
+  color: hsl(var(--primary-foreground));
+  background: linear-gradient(180deg, hsl(var(--ember-soft)) 0%, hsl(var(--ember)) 48%, hsl(var(--ember-deep)) 100%);
+  box-shadow: inset 0 1px hsl(var(--hairline) / 0.26), 0 8px 28px hsl(var(--ember) / 0.28);
+}
+.glass-button--ember:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px hsl(var(--hairline) / 0.3), 0 12px 34px hsl(var(--ember) / 0.36);
+}
+.glass-button--ember:active:not(:disabled) { transform: translateY(0); filter: brightness(0.97); }
+
+.glass-button--glass {
+  color: hsl(var(--foreground) / 0.86);
+  border: 1px solid hsl(var(--hairline) / 0.16);
+  background: linear-gradient(180deg, hsl(var(--hairline) / 0.07), hsl(var(--shadow-deep) / 0.36));
+  box-shadow: 0 15px 36px hsl(var(--shadow-deep) / 0.42), inset 0 1px hsl(var(--hairline) / 0.08);
+}
+.glass-button--glass::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 17%, hsl(var(--ember) / 0.2) 48%, transparent 76%);
+  transform: translateX(-125%);
+  transition: transform 0.65s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.glass-button--glass:hover:not(:disabled) {
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--ember) / 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px hsl(var(--shadow-deep) / 0.52), 0 0 24px hsl(var(--ember) / 0.1);
+}
+.glass-button--glass:hover:not(:disabled)::before { transform: translateX(125%); }
+
+/* ── Shared marks ── */
+/* Eyebrow: a tiny ember square, then a tracked mono label. */
+.as-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 11px/1 var(--font-label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.as-eyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: hsl(var(--ember));
+  box-shadow: 0 0 10px hsl(var(--ember) / 0.6);
+}
+/* Film grain over hero sections, kept very faint. */
+.as-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-button, .glass-button::before, .orbit-dock__item { transition: none; }
+}
+
+/* Splash and hero vignette: lets the constellation fade into the page edges. */
+.as-splash-vignette {
+  background: radial-gradient(ellipse at center, transparent 0 28%, hsl(var(--background) / 0.86) 78%);
+}
+
+/* Soft light pools behind product shots (Ledgely-style): one warm, one cool. */
+.as-glow-ember {
+  background: radial-gradient(closest-side, hsl(var(--ember) / 0.42), transparent);
+  filter: blur(40px);
+}
+.as-glow-frost {
+  background: radial-gradient(closest-side, hsl(var(--frost) / 0.3), transparent);
+  filter: blur(40px);
+}
+
+/* In the app bar the dock is compact: icons only appear on wide screens. */
+.orbit-dock--app { gap: 2px; }
+.orbit-dock--app .orbit-dock__item { padding: 0 8px; font-size: 10px; letter-spacing: 0.06em; }
+.orbit-dock--app .orbit-dock__icon { display: none; }
+/* Inside Jarvis the app is shown at 65% scale on a wide frame, so labels grow back to a readable size. */
+@media (min-width: 1760px) {
+  .orbit-dock--app .orbit-dock__item { padding: 0 11px; font-size: 11.5px; }
+  .orbit-dock--app .orbit-dock__icon { display: inline-block; }
+}

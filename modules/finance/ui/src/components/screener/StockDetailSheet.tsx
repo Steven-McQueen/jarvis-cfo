@@ -300,6 +300,7 @@ export function StockDetailSheet({ stock, index = null, open, onOpenChange }: St
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent 
         side="right" 
+        data-surface="stocksheet"
         className="w-full max-w-none p-0 !max-w-[100vw]"
         style={{ width: '100vw', maxWidth: '100vw' }}
       >

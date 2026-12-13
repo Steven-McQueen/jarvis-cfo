@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowRight } from 'lucide-react';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
+import { TAG_TONES } from '@/lib/tagTones';
 
 export function StandoutsCard() {
   const navigate = useNavigate();
@@ -75,11 +76,11 @@ export function StandoutsCard() {
 
   const getTagColor = (tag: string) => {
     if (tag.includes('High') || tag.includes('Beat')) return 'bg-positive/20 text-positive border-positive/30';
-    if (tag.includes('Insider')) return 'bg-warning/20 text-warning border-warning/30';
-    if (tag.includes('Upgrade') || tag.includes('Growth')) return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-    if (tag.includes('Momentum') || tag.includes('Breakout')) return 'bg-purple-500/20 text-purple-400 border-purple-500/30';
-    if (tag.includes('Dividend')) return 'bg-positive/20 text-positive border-positive/30';
-    return 'bg-muted text-muted-foreground';
+    if (tag.includes('Insider')) return TAG_TONES.caution;
+    if (tag.includes('Upgrade') || tag.includes('Growth')) return TAG_TONES.frost;
+    if (tag.includes('Momentum') || tag.includes('Breakout')) return TAG_TONES.lilac;
+    if (tag.includes('Dividend')) return TAG_TONES.sand;
+    return TAG_TONES.neutral;
   };
 
   return (

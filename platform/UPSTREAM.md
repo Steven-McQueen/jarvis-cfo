@@ -26,7 +26,7 @@ commit above and applies that diff here with a three-way merge, then updates thi
 - `src/openjarvis/system/orchestrator.py`: tools named in a scheduled task or `ask(tools=[...])` also resolve against MCP server tools (the finance tools), instead of being dropped.
 - `src/openjarvis/server/middleware.py`: `/finance-app` and `/finance-api` responses may be framed by Jarvis and load web resources (market data, logos, sign-in).
 - `frontend/src/pages/FinancePage.tsx` (new; shows the finance app scaled to 65%, and only once it answers, retrying every 3 s), `App.tsx`, `components/Sidebar/Sidebar.tsx`: **Finance** in the sidebar shows the finance app.
-- `frontend/src/styles/jarvis-cfo-theme.css` (new), `main.tsx`: AlphaStream colours and fonts over the OpenJarvis palette.
+- `frontend/src/styles/jarvis-cfo-theme.css` (new), `main.tsx`: AlphaStream colours and fonts over the OpenJarvis palette (Ember Graphite since PR 26: ember accent on graphite, frost secondary, and a calmer `.hud-backdrop` wash and grain).
 - `frontend/vite.config.ts`: the offline service worker leaves `/finance-app` and `/finance-api` to the server.
 - `frontend/src-tauri/tauri.conf.json`: the desktop app may frame the local server (for the Finance page).
 - `frontend/src/App.tsx`: the analytics/leaderboard pop-up no longer opens by itself.

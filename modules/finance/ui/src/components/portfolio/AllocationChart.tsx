@@ -4,27 +4,22 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recha
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { Sector } from '@/types';
+import { strategyFill } from '@/lib/tagTones';
 
+// Ember Graphite chart palette: five token hues, then the same hues lighter.
+// Green and red are left out, because they mean gains and losses.
 const SECTOR_COLORS: Record<Sector, string> = {
-  'Technology': 'hsl(217, 91%, 60%)',
-  'Healthcare': 'hsl(142, 71%, 45%)',
-  'Financials': 'hsl(38, 92%, 50%)',
-  'Consumer Discretionary': 'hsl(280, 65%, 60%)',
-  'Consumer Staples': 'hsl(340, 75%, 55%)',
-  'Industrials': 'hsl(200, 70%, 50%)',
-  'Energy': 'hsl(25, 95%, 53%)',
-  'Materials': 'hsl(160, 60%, 45%)',
-  'Utilities': 'hsl(45, 85%, 55%)',
-  'Real Estate': 'hsl(190, 70%, 50%)',
-  'Communication Services': 'hsl(260, 60%, 55%)',
-};
-
-const STRATEGY_COLORS = {
-  'Core Quality': 'hsl(217, 91%, 60%)',
-  'Growth': 'hsl(142, 71%, 45%)',
-  'Tactical': 'hsl(38, 92%, 50%)',
-  'Macro Bet': 'hsl(280, 65%, 60%)',
-  'Income': 'hsl(340, 75%, 55%)',
+  'Technology': 'hsl(var(--chart-2))',
+  'Healthcare': 'hsl(var(--chart-5))',
+  'Financials': 'hsl(var(--chart-3))',
+  'Consumer Discretionary': 'hsl(var(--chart-1))',
+  'Consumer Staples': 'hsl(var(--chart-4))',
+  'Industrials': 'hsl(var(--chart-2) / 0.55)',
+  'Energy': 'hsl(var(--chart-1) / 0.55)',
+  'Materials': 'hsl(var(--chart-3) / 0.55)',
+  'Utilities': 'hsl(var(--chart-5) / 0.55)',
+  'Real Estate': 'hsl(var(--chart-4) / 0.55)',
+  'Communication Services': 'hsl(var(--foreground) / 0.45)',
 };
 
 export function AllocationChart() {
@@ -59,7 +54,7 @@ export function AllocationChart() {
         name: strategy,
         value: data.weight,
         amount: data.value,
-        color: STRATEGY_COLORS[strategy as keyof typeof STRATEGY_COLORS] || 'hsl(var(--muted))',
+        color: strategyFill(strategy),
       }))
       .sort((a, b) => b.value - a.value);
   }, [holdings]);

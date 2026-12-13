@@ -13,6 +13,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { TAG_TONES } from '@/lib/tagTones';
 
 type EarningsFilter = 'upcoming' | 'recent';
 type DateFilter = 'today' | 'week';
@@ -76,11 +77,11 @@ export function EarningsHub() {
       case 'High IV':
         return 'bg-warning/20 text-warning border-warning/30';
       case 'Growth':
-        return 'bg-positive/20 text-positive border-positive/30';
+        return TAG_TONES.lilac;
       case 'Value':
-        return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+        return TAG_TONES.frost;
       case 'Dividend':
-        return 'bg-purple-500/20 text-purple-400 border-purple-500/30';
+        return TAG_TONES.sand;
       default:
         return 'bg-muted text-muted-foreground';
     }

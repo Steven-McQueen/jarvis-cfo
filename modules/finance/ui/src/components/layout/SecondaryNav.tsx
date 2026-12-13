@@ -1,23 +1,38 @@
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
-import { Search } from 'lucide-react';
+import {
+  Search,
+  LayoutGrid,
+  FileText,
+  Newspaper,
+  Sparkles,
+  SlidersHorizontal,
+  CalendarClock,
+  Landmark,
+  Star,
+  PieChart,
+  Target,
+  NotebookPen,
+} from 'lucide-react';
+import { OrbitDock, type OrbitDockItem } from '@/components/motion/OrbitDock';
 import { useMarket } from '@/contexts/MarketContext';
 import { useStockDetail } from '@/contexts/StockDetailContext';
 import { API_BASE_URL } from '@/config/api';
 import { cn } from '@/lib/utils';
 
-const NAV_TABS = [
-  { path: '/', label: 'Overview' },
-  { path: '/workspace', label: 'Workspace' },
-  { path: '/news', label: 'News' },
-  { path: '/intelligence', label: 'Intelligence' },
-  { path: '/screener', label: 'Screener' },
-  { path: '/earnings', label: 'Earnings' },
-  { path: '/politicians', label: 'Politicians' },
-  { path: '/watchlist', label: 'Watchlist' },
-  { path: '/portfolio', label: 'Portfolio' },
-  { path: '/optimizer', label: 'Optimizer' },
-  { path: '/notebook', label: 'Notebook' },
+// The main navigation, shown in the orbit dock (Ember Graphite redesign).
+const NAV_TABS: OrbitDockItem[] = [
+  { id: '/', to: '/', label: 'Overview', icon: LayoutGrid },
+  { id: '/workspace', to: '/workspace', label: 'Workspace', icon: FileText },
+  { id: '/news', to: '/news', label: 'News', icon: Newspaper },
+  { id: '/intelligence', to: '/intelligence', label: 'Intelligence', icon: Sparkles },
+  { id: '/screener', to: '/screener', label: 'Screener', icon: SlidersHorizontal },
+  { id: '/earnings', to: '/earnings', label: 'Earnings', icon: CalendarClock },
+  { id: '/politicians', to: '/politicians', label: 'Politicians', icon: Landmark },
+  { id: '/watchlist', to: '/watchlist', label: 'Watchlist', icon: Star },
+  { id: '/portfolio', to: '/portfolio', label: 'Portfolio', icon: PieChart },
+  { id: '/optimizer', to: '/optimizer', label: 'Optimizer', icon: Target },
+  { id: '/notebook', to: '/notebook', label: 'Notebook', icon: NotebookPen },
 ];
 
 /* ── VIX → Score mapping ── */
@@ -199,8 +214,9 @@ function StockSearch() {
           value={query}
           onChange={(e) => handleSearch(e.target.value)}
           onFocus={() => results.length > 0 && setShowDropdown(true)}
-          placeholder="Search for stocks, crypto, and more..."
-          className="h-7 w-40 2xl:w-56 rounded-full border border-secondary bg-muted/80 pl-8 pr-3 text-xs text-foreground placeholder:text-dim focus:outline-none focus:border-secondary transition-colors"
+          placeholder="Search stocks..."
+          aria-label="Search stocks"
+          className="peer h-8 w-8 cursor-pointer rounded-[9px] border border-border bg-card/70 pl-8 pr-3 text-xs text-foreground placeholder:text-transparent transition-[width,border-color] duration-200 focus:w-48 focus:cursor-text focus:outline-none focus:border-ember/60 focus:placeholder:text-dim min-[1500px]:w-44 min-[1500px]:cursor-text min-[1500px]:placeholder:text-dim 2xl:w-56"
         />
       </div>
 
@@ -269,67 +285,22 @@ function MarketStatusBadge() {
 /* ── Main SecondaryNav ── */
 export function SecondaryNav() {
   const location = useLocation();
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0 });
-
-  const currentPath = location.pathname;
-
-  const isActive = (path: string) => {
-    if (path === '/' && (currentPath === '/' || currentPath === '/finance')) return true;
-    if (path !== '/') return currentPath === path;
-    return false;
-  };
-
-  // Update indicator position when path changes
-  useEffect(() => {
-    if (!tabsRef.current) return;
-    const activeTab = tabsRef.current.querySelector('[data-active="true"]') as HTMLElement;
-    if (activeTab) {
-      setIndicatorStyle({
-        left: activeTab.offsetLeft,
-        width: activeTab.offsetWidth,
-      });
-    }
-  }, [currentPath]);
+  const currentPath = location.pathname === '/finance' ? '/' : location.pathname;
+  const activeId = NAV_TABS.find((t) => t.id === currentPath)?.id;
 
   return (
-    <nav className="flex items-center justify-between gap-4 h-9 px-5 border-b border-border bg-background">
-      {/* Tab Links */}
-      <div ref={tabsRef} className="relative flex items-center gap-0 h-full min-w-0 overflow-x-auto overflow-y-hidden scrollbar-none">
-        {NAV_TABS.map((tab) => {
-          const active = isActive(tab.path);
-          return (
-            <Link
-              key={tab.path}
-              to={tab.path}
-              data-active={active}
-              className={cn(
-                // Tighter tab padding below 2xl so all ten tabs fit next to the search box
-                'relative flex items-center h-full px-2 2xl:px-3 text-[13px] font-normal whitespace-nowrap transition-colors',
-                active ? 'text-foreground' : 'text-dim hover:text-soft'
-              )}
-            >
-              {tab.label}
-            </Link>
-          );
-        })}
-
-        {/* Active indicator line */}
-        <div
-          className="absolute bottom-0 h-[2px] bg-primary rounded-full transition-all duration-200 ease-out"
-          style={{
-            left: indicatorStyle.left,
-            width: indicatorStyle.width,
-          }}
-        />
+    <nav aria-label="Pages" className="flex h-14 items-center justify-between gap-4 border-b border-border bg-background px-4">
+      {/* The dock scrolls sideways when the window is too narrow for every page. */}
+      <div className="relative flex h-full min-w-0 items-start overflow-x-auto overflow-y-hidden pt-[7px] scrollbar-none">
+        <OrbitDock items={NAV_TABS} activeId={activeId} className="orbit-dock--app" />
       </div>
 
       {/* Right side: Sentiment + Search + Market Status */}
       <div className="flex items-center gap-4 shrink-0">
-        {/* Narrow windows keep the tabs and search; these come back when there is room */}
-        <div className="hidden 2xl:flex"><SentimentIndicator /></div>
+        {/* The dock and search come first; these come back when there is room for all of them */}
+        <div className="hidden min-[2240px]:flex"><SentimentIndicator /></div>
         <StockSearch />
-        <div className="hidden 2xl:flex"><MarketStatusBadge /></div>
+        <div className="hidden min-[2400px]:flex"><MarketStatusBadge /></div>
       </div>
     </nav>
   );

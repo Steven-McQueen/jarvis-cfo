@@ -1,5 +1,5 @@
 // AlphaStream Intelligence mark: hexagon with a rising stream line.
-// Drawn in currentColor; give it text-brand (index.css --brand, the logo green).
+// Drawn in currentColor; give it text-brand (index.css --brand, which follows the ember accent).
 export function AlphaStreamMark({ className }: { className?: string }) {
   return (
     <svg

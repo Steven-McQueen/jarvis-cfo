@@ -1,5 +1,6 @@
 /* Jarvis CFO: fonts are self-hosted (no Google Fonts request), local-first. */
 @import '@fontsource-variable/inter';
+@import '@fontsource/fragment-mono/400.css';
 @import '@fontsource-variable/source-serif-4/opsz.css';
 @import '@fontsource-variable/source-serif-4/opsz-italic.css';
 
@@ -7,30 +8,33 @@
 @tailwind components;
 @tailwind utilities;
 
-/* AlphaStream Design System - Warm Dark (tokenized) */
+/* AlphaStream Design System - "Ember Graphite" (tokenized, 2026-12 redesign)
+   Near-black graphite surfaces, one warm accent (ember, the colour of the
+   intelligence core) and one cool counterpart (frost) for data and links.
+   Green and red stay reserved for gains and losses. */
 
 @layer base {
   :root {
     /* Core tokens (warm dark default - inspired by market terminal aesthetic) */
 
     /* Backgrounds */
-    --bg-primary: oklch(0.15 0.006 70);       /* Warm zinc-900 equivalent */
-    --bg-secondary: oklch(0.18 0.005 70);     /* Card surfaces */
-    --bg-tertiary: oklch(0.22 0.005 70);      /* Elevated surfaces */
-    --bg-hover: oklch(0.26 0.006 70);         /* Hover states */
+    --bg-primary: oklch(0.155 0.003 60);      /* Graphite page */
+    --bg-secondary: oklch(0.19 0.003 60);     /* Card surfaces */
+    --bg-tertiary: oklch(0.23 0.004 60);      /* Elevated surfaces */
+    --bg-hover: oklch(0.27 0.005 60);         /* Hover states */
 
     /* Text */
-    --text-primary: oklch(0.84 0.004 90);     /* Soft warm gray base text (matches the Today's Brief body tone) */
+    --text-primary: oklch(0.85 0.005 80);     /* Soft warm gray base text (matches the Today's Brief body tone) */
     --text-secondary: oklch(0.72 0.006 90);   /* Muted warm gray */
     --text-tertiary: oklch(0.52 0.005 90);    /* Faint warm gray */
-    --text-author: oklch(70.642% 0.12042 210.401);        /* Author names, turqouise */
+    --text-author: hsl(var(--frost));         /* Author names and section bars: frost, the cool secondary */
 
-    --accent-primary: oklch(0.65 0.21 277);   /* Indigo accent (interactive). Green is reserved for gains. */
-    --accent-hover: oklch(0.58 0.22 277);     /* Darker indigo hover */
+    --accent-primary: oklch(0.746 0.166 53.5); /* Ember #FF8A2A (interactive). Green is reserved for gains. */
+    --accent-hover: oklch(0.69 0.18 47);      /* Deeper ember hover */
     --accent-gold: oklch(0.78 0.16 75);       /* Gold/amber highlight */
 
-    --border-color: oklch(0.90 0.002 70 / 0.10);  /* Subtle warm border */
-    --border-color-h: oklch(0.90 0.002 70 / 0.20); /* Border hover */
+    --border-color: oklch(0.92 0.003 70 / 0.09);  /* Hairline */
+    --border-color-h: oklch(0.92 0.003 70 / 0.18); /* Hairline hover */
 
     --success: oklch(0.75 0.18 145);          /* Green */
     --error: oklch(0.65 0.22 25);             /* Red */
@@ -40,54 +44,65 @@
     --chart-bear: oklch(0.65 0.22 25);        /* Red for losses */
 
     /* Shadcn/Tailwind mapped vars (HSL where expected) */
-    --background: 40 6% 10%;                  /* Warm zinc-900 equivalent */
-    --foreground: 45 5% 83%;                  /* Soft warm gray for headings/titles (pulled down toward body text to kill glare) */
+    --background: 30 5% 6%;                   /* Graphite page #100f0e */
+    --foreground: 40 7% 87%;                  /* Soft warm white for headings (kept off pure white to avoid glare) */
 
-    --card: 40 5% 13%;                        /* Card surface */
-    --card-foreground: 45 5% 95%;
+    --card: 30 4% 9%;                         /* Card surface #181716 */
+    --card-foreground: 40 7% 92%;
 
-    --popover: 40 5% 13%;
-    --popover-foreground: 45 5% 95%;
+    --popover: 30 4% 10%;
+    --popover-foreground: 40 7% 92%;
 
-    --primary: 241 100% 69%;                  /* Indigo #615fff, the single UI accent */
-    --brand: 145 70% 50%;                     /* Logo green only; never a UI accent */
-    --primary-foreground: 0 0% 100%;
+    --primary: 27 100% 58%;                   /* Ember #FF8A2A, the single UI accent */
+    --brand: 27 100% 58%;                     /* Logo mark follows the accent */
+    --primary-foreground: 24 70% 7%;          /* Dark ink on ember (white on orange fails contrast) */
 
-    --secondary: 40 5% 15%;                   /* Warm secondary */
-    --secondary-foreground: 45 5% 95%;
+    --secondary: 30 4% 12%;
+    --secondary-foreground: 40 7% 92%;
 
-    --muted: 40 5% 18%;                       /* Warm muted */
-    --muted-foreground: 40 4% 55%;            /* Warm gray text */
-    --text-dim: 40 4% 55%;
-    --text-sub: 40 4% 63%;
-    --text-soft: 45 4% 75%;                   /* Slightly dimmed emphasis text (bold labels) - softer than foreground */
+    --muted: 30 4% 13%;
+    --muted-foreground: 30 4% 56%;            /* Graphite gray text */
+    --text-dim: 30 4% 52%;
+    --text-sub: 30 4% 62%;
+    --text-soft: 40 5% 76%;                   /* Slightly dimmed emphasis text (bold labels) - softer than foreground */
 
-    --accent: 40 5% 18%;                      /* Warm accent bg */
-    --accent-foreground: 45 5% 95%;
+    --accent: 30 4% 14%;                      /* Hover / selected surface */
+    --accent-foreground: 40 7% 92%;
 
     --destructive: 0 85% 55%;                 /* Red */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 5% 20%;                      /* Warm border */
-    --input: 40 5% 16%;                       /* Input bg */
-    --ring: 241 100% 69%;                     /* Focus ring indigo */
+    --border: 30 4% 16%;                      /* Hairline border */
+    --input: 30 4% 11%;                       /* Input bg */
+    --ring: 27 100% 58%;                      /* Focus ring ember */
 
-    --radius: 8px;
+    --radius: 10px;
+
+    /* ── Ember Graphite signature tokens ── */
+    --ember: 27 100% 58%;                     /* #FF8A2A: core, primary buttons, focus */
+    --ember-deep: 20 92% 47%;                 /* Pressed / gradient foot */
+    --ember-soft: 32 100% 74%;                /* Gradient head, highlights */
+    --frost: 222 70% 72%;                     /* #8fa9f0: constellation, links, second data series */
+    --graphite-glass: 30 4% 9%;               /* Dock and glass surfaces (used with alpha) */
+    --hairline: 0 0% 100%;                    /* Used as hsl(var(--hairline) / 0.08) for glass edges */
+    --shadow-deep: 0 0% 0%;                   /* Used as hsl(var(--shadow-deep) / 0.5) for lifted surfaces */
 
 
     /* ── Typography — Font Families ── */
     --font-page-heading: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;  /* Page-level & section headings (e.g. "Markets Overview") */
     --font-widget-heading: 'Inter Variable', 'Inter', sans-serif;             /* Widget / card header labels (e.g. "Recent Developments") */
     --font-body: 'Inter Variable', 'Inter', sans-serif;                       /* Body / UI text, default sans */
+    --font-label: 'Fragment Mono', ui-monospace, 'SF Mono', Consolas, monospace; /* Eyebrows, dock labels, readouts (uppercase, tracked) */
+    --font-intro: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif; /* Splash wordmark only: the face of the threeui intro */
 
     /* Legacy aliases (kept for backward-compat; prefer the names above) */
     --widget-headers: var(--font-widget-heading);
     --font-serif: var(--font-page-heading);
 
     /* ── Tooltip / Popover ── */
-    --tooltip-bg: 240 6% 10%;              /* Tooltip background  (#18181b) */
-    --tooltip-border: 240 5% 16%;          /* Tooltip border      (#27272a) */
-    --tooltip-border-light: 240 5% 26%;    /* Lighter border      (#3f3f46) */
+    --tooltip-bg: 30 4% 10%;               /* Tooltip background (graphite) */
+    --tooltip-border: 30 4% 16%;           /* Tooltip border */
+    --tooltip-border-light: 30 4% 26%;     /* Lighter border */
     --tooltip-label: 0 0% 63%;             /* Tooltip label text   (#a0a0a0) */
 
     /* ── Accent palette (tags, badges, data-viz highlights) ── */
@@ -111,38 +126,45 @@
     --positive-foreground: 0 0% 0%;
     --negative: 0 85% 55%;                    /* Red */
     --negative-foreground: 0 0% 100%;
-    --warning: 38 92% 55%;                    /* Amber */
+    --warning: 45 93% 58%;                    /* Yellow-amber, kept apart from ember */
     --warning-foreground: 0 0% 0%;
 
     /* Sidebar */
-    --sidebar-background: 40 6% 10%;
-    --sidebar-foreground: 45 5% 95%;
-    --sidebar-primary: 241 100% 69%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 40 5% 16%;
-    --sidebar-accent-foreground: 45 5% 95%;
-    --sidebar-border: 40 5% 18%;
-    --sidebar-ring: 241 100% 69%;
+    --sidebar-background: 30 5% 6%;
+    --sidebar-foreground: 40 7% 92%;
+    --sidebar-primary: 27 100% 58%;
+    --sidebar-primary-foreground: 24 70% 7%;
+    --sidebar-accent: 30 4% 11%;
+    --sidebar-accent-foreground: 40 7% 92%;
+    --sidebar-border: 30 4% 14%;
+    --sidebar-ring: 27 100% 58%;
 
-    /* Charts */
-    --chart-1: 241 100% 69%;                  /* Indigo */
-    --chart-2: 189 94% 43%;                   /* Cyan */
-    --chart-3: 38 92% 55%;                    /* Amber */
-    --chart-4: 200 15% 50%;                   /* Cool gray */
-    --chart-5: 280 50% 60%;                   /* Purple */
+    /* Charts (never green or red: those mean gain and loss) */
+    --chart-1: 27 100% 58%;                   /* Ember */
+    --chart-2: 222 70% 72%;                   /* Frost */
+    --chart-3: 40 45% 68%;                    /* Sand */
+    --chart-4: 215 12% 55%;                   /* Slate */
+    --chart-5: 265 45% 72%;                   /* Lilac */
   }
 
   /* Light mode (fallback; not primary) */
   .light {
-    --background: 45 10% 96%;                 /* Warm light bg */
+    --background: 36 20% 97%;                 /* Warm paper */
     --foreground: 40 8% 10%;                  /* Warm dark text */
     --card: 45 8% 98%;
     --card-foreground: 40 8% 10%;
     --popover: 45 8% 98%;
     --popover-foreground: 40 8% 10%;
-    --primary: 247 90% 59%;                   /* Indigo #4f39f5 */
-    --brand: 145 70% 42%;
+    --primary: 22 92% 48%;                    /* Deep ember for contrast on paper */
+    --brand: 22 92% 48%;
     --primary-foreground: 0 0% 100%;
+    --ember: 22 92% 48%;
+    --ember-deep: 18 90% 40%;
+    --ember-soft: 28 100% 62%;
+    --frost: 222 60% 48%;
+    --graphite-glass: 36 20% 99%;
+    --hairline: 0 0% 0%;
+    --shadow-deep: 30 20% 20%;
     --secondary: 45 6% 92%;
     --secondary-foreground: 40 8% 10%;
     --muted: 45 5% 88%;
@@ -156,8 +178,8 @@
     --destructive-foreground: 0 0% 100%;
     --border: 45 5% 85%;
     --input: 45 5% 85%;
-    --ring: 247 90% 59%;
-    --radius: 8px;
+    --ring: 22 92% 48%;
+    --radius: 10px;
     --positive: 145 70% 42%;
     --positive-foreground: 0 0% 0%;
     --negative: 0 84% 55%;
@@ -166,14 +188,14 @@
     --warning-foreground: 0 0% 0%;
     --sidebar-background: 45 6% 94%;
     --sidebar-foreground: 40 8% 10%;
-    --sidebar-primary: 247 90% 59%;
+    --sidebar-primary: 22 92% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 45 5% 88%;
     --sidebar-accent-foreground: 40 8% 10%;
     --sidebar-border: 45 5% 85%;
-    --sidebar-ring: 247 90% 59%;
-    --chart-1: 247 90% 59%;
-    --chart-2: 189 94% 38%;
+    --sidebar-ring: 22 92% 48%;
+    --chart-1: 22 92% 48%;
+    --chart-2: 222 60% 48%;
     --chart-3: 38 92% 50%;
     --chart-4: 200 15% 50%;
     --chart-5: 280 50% 60%;
@@ -181,6 +203,56 @@
     --tooltip-border: 45 5% 85%;
     --tooltip-border-light: 45 5% 80%;
     --tooltip-label: 0 0% 40%;
+  }
+}
+
+@layer base {
+  /* Jarvis CFO: the stock sheet is out of scope for the Ember Graphite redesign
+     (Andreas, 2026-12-13: "let active StockSheet be"). It keeps the look it had
+     before, so these are the earlier token values, scoped to the sheet only. */
+  [data-surface="stocksheet"] {
+    --bg-primary: oklch(0.15 0.006 70);
+    --bg-secondary: oklch(0.18 0.005 70);
+    --bg-tertiary: oklch(0.22 0.005 70);
+    --bg-hover: oklch(0.26 0.006 70);
+    --text-primary: oklch(0.84 0.004 90);
+    --text-author: oklch(70.642% 0.12042 210.401);
+    --accent-primary: oklch(0.75 0.18 145);
+    --accent-hover: oklch(0.68 0.16 145);
+    --border-color: oklch(0.90 0.002 70 / 0.10);
+    --border-color-h: oklch(0.90 0.002 70 / 0.20);
+    --background: 40 6% 10%;
+    --foreground: 45 5% 83%;
+    --card: 40 5% 13%;
+    --card-foreground: 45 5% 95%;
+    --popover: 40 5% 13%;
+    --popover-foreground: 45 5% 95%;
+    --primary: 145 70% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 5% 15%;
+    --secondary-foreground: 45 5% 95%;
+    --muted: 40 5% 18%;
+    --muted-foreground: 40 4% 55%;
+    --text-dim: 40 4% 55%;
+    --text-sub: 40 4% 63%;
+    --text-soft: 45 4% 75%;
+    --accent: 40 5% 18%;
+    --accent-foreground: 45 5% 95%;
+    --border: 40 5% 20%;
+    --input: 40 5% 16%;
+    --ring: 145 70% 50%;
+    --radius: 12px;
+    --warning: 38 92% 55%;
+    --tooltip-bg: 240 6% 10%;
+    --tooltip-border: 240 5% 16%;
+    --tooltip-border-light: 240 5% 26%;
+    --chart-1: 145 70% 50%;
+    --chart-2: 0 85% 55%;
+    --chart-3: 38 92% 55%;
+    --chart-4: 200 15% 50%;
+    --chart-5: 280 50% 60%;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
   }
 }
 
@@ -414,16 +486,16 @@
 
 /* ── Chat component design tokens (warm palette) ── */
 :root {
-  --chat-bg: oklch(0.15 0.006 70);
-  --chat-surface: oklch(0.18 0.005 70);
-  --chat-surface-up: oklch(0.22 0.005 70);
-  --chat-border: oklch(0.90 0.002 70 / 0.10);
-  --chat-border-h: oklch(0.90 0.002 70 / 0.24);
+  --chat-bg: oklch(0.155 0.003 60);
+  --chat-surface: oklch(0.19 0.003 60);
+  --chat-surface-up: oklch(0.23 0.004 60);
+  --chat-border: oklch(0.92 0.003 70 / 0.09);
+  --chat-border-h: oklch(0.92 0.003 70 / 0.22);
   --chat-text: hsl(var(--text-soft));       /* Exact match to the Today's Brief body tone (soft warm gray) */
   --chat-muted: oklch(0.72 0.006 90);
   --chat-faint: oklch(0.52 0.005 90);
-  --chat-send: oklch(0.65 0.21 277);
-  --chat-send-fg: oklch(0.15 0.006 70);
+  --chat-send: oklch(0.746 0.166 53.5);
+  --chat-send-fg: oklch(0.16 0.03 50);
   --chat-accent: oklch(0.78 0.16 75);
   --chat-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }

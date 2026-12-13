@@ -21,6 +21,10 @@ export default {
       fontFamily: {
         sans: ["Inter Variable", "Inter", "SF Pro Display", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         mono: ["SF Mono", "Fira Code", "Fira Mono", "Consolas", "Roboto Mono", "JetBrains Mono", "monospace"],
+        // Ember Graphite: tracked uppercase labels and the splash wordmark (values live in index.css)
+        label: ["var(--font-label)"],
+        intro: ["var(--font-intro)"],
+        serif: ["var(--font-page-heading)"],
       },
       fontSize: {
         xxs: ['0.65rem', { lineHeight: '1rem' }],
@@ -36,6 +40,12 @@ export default {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         brand: "hsl(var(--brand))",
+        ember: {
+          DEFAULT: "hsl(var(--ember))",
+          deep: "hsl(var(--ember-deep))",
+          soft: "hsl(var(--ember-soft))",
+        },
+        frost: "hsl(var(--frost))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
