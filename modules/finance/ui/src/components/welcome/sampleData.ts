@@ -74,3 +74,18 @@ export function stats(closes: number[]) {
   for (const v of closes) { peak = Math.max(peak, v); dd = Math.min(dd, v / peak - 1); }
   return { ret, vol: sd * Math.sqrt(252), dd };
 }
+
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Trading-day calendar ending on the last sample day, skipping weekends. */
+const LAST_DAY = new Date(2026, 10, 27);
+export function tradingDay(fromEnd: number) {
+  const d = new Date(LAST_DAY);
+  let left = fromEnd;
+  while (left > 0) {
+    d.setDate(d.getDate() - 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) left -= 1;
+  }
+  return d;
+}
+export const fmtDate = (d: Date) => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
