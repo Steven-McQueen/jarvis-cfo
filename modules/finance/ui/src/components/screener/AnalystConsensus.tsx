@@ -20,7 +20,7 @@ interface Ratings {
   };
 }
 
-const GREEN = 'hsl(var(--primary))';
+const GREEN = 'hsl(var(--positive))';
 const RED = 'hsl(0 84% 60%)';
 const GRAY = 'hsl(var(--muted-foreground))';
 

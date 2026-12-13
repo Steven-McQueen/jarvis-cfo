@@ -72,15 +72,11 @@ function validateSummaryPayload(json: unknown): json is MarketSummaryResponse {
   return true;
 }
 
-/** A small uppercase eyebrow label with a turquoise accent bar (matches News page). */
+/** A small sentence-case label (matches the News page). */
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
     <div className="flex items-center gap-2">
-      <span
-        className="h-3.5 w-1 rounded-full bg-[var(--text-author)]"
-        aria-hidden
-      />
-      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">
+      <span className="text-[12.5px] font-medium text-muted-foreground">
         {children}
       </span>
     </div>
@@ -141,10 +137,6 @@ function MarketSummaryDropdown({
     >
       <AccordionTrigger className="group py-3.5 hover:no-underline [&>svg]:text-dim [&>svg]:group-hover:text-foreground">
         <span className="flex items-center gap-3 text-left">
-          <span
-            className="h-4 w-1 rounded-full bg-[var(--text-author)]/60 transition-colors group-hover:bg-[var(--text-author)]"
-            aria-hidden
-          />
           <span className="font-page-heading text-[15px] font-semibold leading-snug text-foreground">
             {title}
           </span>
@@ -169,7 +161,6 @@ function MarketSummarySkeleton() {
     <div className="bg-sidebar-accent rounded-xl border border-border p-6 lg:p-7">
       <div className="flex justify-between border-b border-border pb-4">
         <div className="flex items-center gap-2.5">
-          <span className="h-6 w-1 rounded-full bg-muted" />
           <div className="pf-skeleton h-7 w-48 rounded bg-muted/60" />
         </div>
         <div className="pf-skeleton h-6 w-32 rounded-full bg-muted/60" />
@@ -305,10 +296,6 @@ export function TodaysMarketInsight() {
       {/* Masthead */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border pb-4">
         <div className="flex items-center gap-2.5">
-          <span
-            className="h-6 w-1 rounded-full bg-[var(--text-author)]"
-            aria-hidden
-          />
           <h2 className="font-page-heading text-2xl font-semibold leading-none text-foreground">
             Market Summary
           </h2>
@@ -407,10 +394,6 @@ export function TodaysMarketInsight() {
                 key={title}
                 className="flex items-center gap-3 border-b border-border/50 py-3.5 opacity-50 last:border-b-0"
               >
-                <span
-                  className="h-4 w-1 rounded-full bg-[var(--text-author)]/40"
-                  aria-hidden
-                />
                 <span className="font-page-heading text-[15px] font-semibold leading-snug text-foreground">
                   {title}
                 </span>
@@ -421,7 +404,7 @@ export function TodaysMarketInsight() {
         )}
       </div>
 
-      <p className="mt-5 border-t border-border/40 pt-3 text-[10px] uppercase tracking-[0.14em] text-dim/70">
+      <p className="mt-5 border-t border-border/40 pt-3 text-[12px] text-dim/80">
         Powered by Google Gemini
       </p>
     </div>

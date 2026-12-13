@@ -1,0 +1,358 @@
+/*
+ * Monochrome Lab: the motion and surface pieces of the 2026-12 redesign.
+ *
+ * Built from two free MotionSites templates and tweaked for AlphaStream:
+ *  - Vesper ("agent-wave"): the particle-wave hero, liquid-metal pills and the
+ *    metal buttons.
+ *  - Agentlab ("atlas-lab"): graphite cards with a hairline edge and a soft
+ *    light in the top-left corner, holding white line diagrams that draw once.
+ * Every colour is a token from index.css; nothing is hardcoded here.
+ */
+
+/* ── ParticleWave (hero) ── */
+.particle-wave {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.particle-wave canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Without WebGL: a quiet band of light where the wave would be. */
+.particle-wave[data-fallback='true'] {
+  background: radial-gradient(ellipse 70% 22% at 50% 30%, hsl(var(--foreground) / 0.09), transparent 70%);
+}
+
+/* ── Shine: a narrow band of light that crosses a metal surface on hover ── */
+.metal-shine {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.metal-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, hsl(var(--hairline) / 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.metal-shine:hover::after {
+  transform: translateX(120%);
+}
+
+/* ── MetalButton ── */
+.metal-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-font-smoothing: antialiased;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.metal-button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.metal-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.metal-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.metal-button svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.metal-button--md { height: 40px; padding: 0 18px; font-size: 13.5px; border-radius: 6px; }
+.metal-button--lg { height: 46px; padding: 0 22px; font-size: 14.5px; border-radius: 7px; }
+
+/* Solid: polished white metal with dark ink, for the one main action. */
+.metal-button--solid {
+  color: hsl(var(--primary-foreground));
+  border-color: hsl(var(--metal-hi));
+  background: linear-gradient(180deg, hsl(var(--metal-hi)) 0%, hsl(var(--metal-mid)) 48%, hsl(var(--metal-lo)) 100%);
+  box-shadow: inset 0 1px hsl(var(--metal-hi) / 0.9), 0 1px 2px hsl(var(--shadow-deep) / 0.4);
+}
+.metal-button--solid:hover:not(:disabled) {
+  border-color: hsl(var(--metal-hi));
+  box-shadow: inset 0 1px hsl(var(--metal-hi)), 0 2px 6px hsl(var(--shadow-deep) / 0.45);
+}
+
+/* Ghost: frosted dark glass with a brushed edge, for the action next to it. */
+.metal-button--ghost {
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--metal-lo) / 0.4);
+  background: linear-gradient(135deg, hsl(var(--hairline) / 0.1), hsl(var(--shadow-deep) / 0.5) 46%, hsl(var(--glint) / 0.08));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.metal-button--ghost:hover:not(:disabled) {
+  border-color: hsl(var(--metal-mid) / 0.8);
+}
+
+/* ── OrbitDock ── */
+/* Base: one dark track; the current page is the polished metal chip. */
+.orbit-dock {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  height: 36px;
+  padding: 3px;
+  overflow: visible;
+  border: 1px solid hsl(var(--hairline) / 0.08);
+  border-radius: 9px;
+  background: hsl(var(--pill-dark) / 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.orbit-dock__item {
+  position: relative;
+  z-index: 6;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  min-width: 0;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  outline: none;
+  color: hsl(var(--muted-foreground));
+  font: 500 12.5px/1 var(--font-body);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.orbit-dock__item[data-near='true'],
+.orbit-dock__item:focus-visible {
+  z-index: 7;
+  color: hsl(var(--foreground));
+  background: hsl(var(--hairline) / 0.06);
+}
+.orbit-dock__item:focus-visible {
+  border-color: hsl(var(--ring) / 0.7);
+}
+.orbit-dock__link[aria-current='page'] {
+  color: hsl(var(--primary-foreground));
+  border-color: hsl(var(--metal-hi));
+  background: linear-gradient(180deg, hsl(var(--metal-hi)) 0%, hsl(var(--metal-mid)) 48%, hsl(var(--metal-lo)) 100%);
+  box-shadow: inset 0 1px hsl(var(--metal-hi) / 0.9);
+}
+.orbit-dock__lead {
+  width: 28px;
+  padding: 0;
+  color: hsl(var(--foreground));
+}
+.orbit-dock__lead svg {
+  width: 16px;
+  height: 16px;
+}
+.orbit-dock__icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+.orbit-dock__item[data-near='true'] .orbit-dock__icon,
+.orbit-dock__item:focus-visible .orbit-dock__icon,
+.orbit-dock__link[aria-current='page'] .orbit-dock__icon {
+  opacity: 1;
+}
+
+/* Pills: no track, each item is its own liquid-metal pill (Vesper's header). */
+.orbit-dock--pills {
+  gap: 8px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.orbit-dock--pills .orbit-dock__item {
+  height: 36px;
+  padding: 0 16px;
+  overflow: hidden;
+  isolation: isolate;
+  color: hsl(var(--foreground) / 0.92);
+  border-color: hsl(var(--metal-lo) / 0.4);
+  border-radius: 7px;
+  background: linear-gradient(105deg, hsl(var(--pill-dark)) 0%, hsl(var(--pill-mid)) 48%, hsl(var(--pill-light)) 100%);
+  box-shadow: inset 0 1px hsl(var(--hairline) / 0.18), inset 0 -1px hsl(var(--shadow-deep) / 0.5), 0 1px 2px hsl(var(--shadow-deep) / 0.5);
+  font-size: 13px;
+}
+.orbit-dock--pills .orbit-dock__item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, hsl(var(--hairline) / 0.22) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.orbit-dock--pills .orbit-dock__item[data-near='true'],
+.orbit-dock--pills .orbit-dock__item:focus-visible {
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--metal-mid) / 0.85);
+}
+.orbit-dock--pills .orbit-dock__item:hover::after {
+  transform: translateX(120%);
+}
+
+/* In the app bar the dock is compact; icons appear on wide frames. */
+.orbit-dock--app .orbit-dock__item { padding: 0 9px; font-size: 12px; }
+.orbit-dock--app .orbit-dock__icon { display: none; }
+/* Inside Jarvis the app is shown at 65% scale on a wide frame, so labels grow back to a readable size. */
+@media (min-width: 1760px) {
+  .orbit-dock--app .orbit-dock__item { padding: 0 11px; font-size: 13px; }
+  .orbit-dock--app .orbit-dock__icon { display: inline-block; }
+}
+
+/* ── Graphite card (Agentlab) ── */
+.graphite-card {
+  position: relative;
+  border: 1px solid hsl(var(--hairline) / 0.06);
+  border-radius: 14px;
+  background:
+    radial-gradient(90% 60% at 0% 0%, hsl(var(--hairline) / 0.075), transparent 65%),
+    linear-gradient(180deg, hsl(var(--graphite-hi)) 0%, hsl(var(--graphite-lo)) 100%);
+  transition: border-color 0.3s ease;
+}
+.graphite-card:hover {
+  border-color: hsl(var(--hairline) / 0.12);
+}
+/* The inset where a diagram lives, on a fine grid. */
+.graphite-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid hsl(var(--hairline) / 0.06);
+  border-radius: 10px;
+  background-color: hsl(var(--graphite-lo) / 0.7);
+  background-image:
+    linear-gradient(hsl(var(--hairline) / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--hairline) / 0.035) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+/* ── Line diagrams: strokes draw in once when the card comes into view ── */
+.line-diagram {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: hsl(var(--foreground));
+}
+.line-diagram [data-draw] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--draw-delay, 0s);
+}
+.line-diagram [data-fade] {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  transition-delay: var(--draw-delay, 0.6s);
+}
+[data-inview='true'] .line-diagram [data-draw] { stroke-dashoffset: 0; }
+[data-inview='true'] .line-diagram [data-fade] { opacity: 1; }
+
+/* ── Reveal: blocks fade and rise once, staggered by --i ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+[data-inview='true'] .reveal,
+[data-inview='true'].reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Hero headline: each line rises out of a mask ── */
+.line-rise {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.line-rise > span {
+  display: block;
+  transform: translateY(108%);
+  animation: line-rise 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+.fade-up {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes line-rise { to { transform: none; } }
+@keyframes fade-up { to { opacity: 1; transform: none; } }
+
+/* ── ChromaWordmark (splash) ── */
+.chroma-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  font-family: var(--font-intro);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  color: hsl(var(--foreground));
+}
+.chroma-wordmark__mark {
+  display: inline-flex;
+  width: 0.86em;
+  height: 0.86em;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.chroma-wordmark__mark svg {
+  width: 100%;
+  height: 100%;
+}
+.chroma-wordmark__letters {
+  display: inline-flex;
+}
+.chroma-wordmark__letter {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metal-button,
+  .metal-shine::after,
+  .orbit-dock__item,
+  .orbit-dock--pills .orbit-dock__item::after,
+  .graphite-card { transition: none; }
+  .line-diagram [data-draw] { stroke-dashoffset: 0; transition: none; }
+  .line-diagram [data-fade],
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .line-rise > span,
+  .fade-up { animation: none; opacity: 1; transform: none; }
+}

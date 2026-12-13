@@ -1,101 +1,119 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap');
+/* Jarvis CFO: fonts are self-hosted (no Google Fonts request), local-first. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/source-serif-4/opsz.css';
+@import '@fontsource-variable/source-serif-4/opsz-italic.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* AlphaStream Design System - Warm Dark (tokenized) */
+/* AlphaStream Design System - "Monochrome Lab" (2026-12 redesign, from the
+   MotionSites Vesper and Agentlab templates). Black ground, white ink, greys,
+   graphite cards with a hairline and a soft top-left light, liquid-metal
+   pills. The UI has no hue of its own: colour appears only in data, and green
+   and red stay reserved for gains and losses. */
 
 @layer base {
   :root {
-    /* Core tokens (warm dark default - inspired by market terminal aesthetic) */
-
     /* Backgrounds */
-    --bg-primary: oklch(0.15 0.006 70);       /* Warm zinc-900 equivalent */
-    --bg-secondary: oklch(0.18 0.005 70);     /* Card surfaces */
-    --bg-tertiary: oklch(0.22 0.005 70);      /* Elevated surfaces */
-    --bg-hover: oklch(0.26 0.006 70);         /* Hover states */
+    --bg-primary: oklch(0.165 0.003 230);     /* Lab black #0F1112 */
+    --bg-secondary: oklch(0.205 0.003 230);   /* Graphite card */
+    --bg-tertiary: oklch(0.245 0.003 230);    /* Elevated */
+    --bg-hover: oklch(0.285 0.003 230);       /* Hover */
 
     /* Text */
-    --text-primary: oklch(0.84 0.004 90);     /* Soft warm gray base text (matches the Today's Brief body tone) */
-    --text-secondary: oklch(0.72 0.006 90);   /* Muted warm gray */
-    --text-tertiary: oklch(0.52 0.005 90);    /* Faint warm gray */
-    --text-author: oklch(70.642% 0.12042 210.401);        /* Author names, turqouise */
+    --text-primary: oklch(0.9 0 0);           /* Body ink */
+    --text-secondary: oklch(0.72 0 0);        /* Grey */
+    --text-tertiary: oklch(0.56 0 0);         /* Faint grey */
+    --text-author: oklch(0.82 0.035 255);     /* Author names, section marks: cool silver */
 
-    --accent-primary: oklch(0.75 0.18 145);   /* Vibrant market green */
-    --accent-hover: oklch(0.68 0.16 145);     /* Darker green hover */
-    --accent-gold: oklch(0.78 0.16 75);       /* Gold/amber highlight */
+    --accent-primary: oklch(0.97 0 0);        /* White is the action colour */
+    --accent-hover: oklch(0.88 0 0);
+    --accent-gold: oklch(0.8 0.09 80);        /* Muted gold highlight */
 
-    --border-color: oklch(0.90 0.002 70 / 0.10);  /* Subtle warm border */
-    --border-color-h: oklch(0.90 0.002 70 / 0.20); /* Border hover */
+    --border-color: oklch(1 0 0 / 0.08);      /* Hairline */
+    --border-color-h: oklch(1 0 0 / 0.16);
 
-    --success: oklch(0.75 0.18 145);          /* Green */
-    --error: oklch(0.65 0.22 25);             /* Red */
-    --warning: oklch(0.78 0.16 75);           /* Amber */
+    --success: oklch(0.75 0.18 145);          /* Green: gains only */
+    --error: oklch(0.65 0.22 25);             /* Red: losses only */
+    --warning: oklch(0.8 0.13 85);            /* Amber */
 
-    --chart-bull: oklch(0.75 0.18 145);       /* Green for gains */
-    --chart-bear: oklch(0.65 0.22 25);        /* Red for losses */
+    --chart-bull: oklch(0.75 0.18 145);
+    --chart-bear: oklch(0.65 0.22 25);
 
-    /* Shadcn/Tailwind mapped vars (HSL where expected) */
-    --background: 40 6% 10%;                  /* Warm zinc-900 equivalent */
-    --foreground: 45 5% 83%;                  /* Soft warm gray for headings/titles (pulled down toward body text to kill glare) */
+    /* Shadcn/Tailwind mapped vars (HSL) */
+    --background: 200 6% 6.5%;                /* #0F1112 */
+    --foreground: 0 0% 95%;
 
-    --card: 40 5% 13%;                        /* Card surface */
-    --card-foreground: 45 5% 95%;
+    --card: 200 5% 10%;                       /* Between #1B1D1E and #141617 */
+    --card-foreground: 0 0% 95%;
 
-    --popover: 40 5% 13%;
-    --popover-foreground: 45 5% 95%;
+    --popover: 200 5% 11%;
+    --popover-foreground: 0 0% 95%;
 
-    --primary: 145 70% 50%;                   /* Market green */
-    --primary-foreground: 0 0% 100%;
+    --primary: 0 0% 96%;                      /* White metal: the primary action */
+    --brand: 0 0% 96%;                        /* Logo in white */
+    --primary-foreground: 200 6% 7%;
 
-    --secondary: 40 5% 15%;                   /* Warm secondary */
-    --secondary-foreground: 45 5% 95%;
+    --secondary: 200 4% 13%;
+    --secondary-foreground: 0 0% 95%;
 
-    --muted: 40 5% 18%;                       /* Warm muted */
-    --muted-foreground: 40 4% 55%;            /* Warm gray text */
-    --text-dim: 40 4% 55%;
-    --text-sub: 40 4% 63%;
-    --text-soft: 45 4% 75%;                   /* Slightly dimmed emphasis text (bold labels) - softer than foreground */
+    --muted: 200 4% 14%;
+    --muted-foreground: 0 0% 60%;             /* #9a9a9a */
+    --text-dim: 0 0% 55%;
+    --text-sub: 0 0% 65%;
+    --text-soft: 0 0% 80%;
 
-    --accent: 40 5% 18%;                      /* Warm accent bg */
-    --accent-foreground: 45 5% 95%;
+    --accent: 200 4% 15%;                     /* Hover / selected surface */
+    --accent-foreground: 0 0% 95%;
 
-    --destructive: 0 85% 55%;                 /* Red */
+    --destructive: 0 85% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 5% 20%;                      /* Warm border */
-    --input: 40 5% 16%;                       /* Input bg */
-    --ring: 145 70% 50%;                      /* Focus ring green */
+    --border: 200 4% 16%;                     /* About white at 8% on the ground */
+    --input: 200 5% 9%;
+    --ring: 0 0% 82%;
 
-    --radius: 12px;
+    --radius: 8px;
 
+    /* Lab signature tokens */
+    --metal-hi: 0 0% 100%;                    /* White metal button: top */
+    --metal-mid: 0 0% 91%;                    /* middle */
+    --metal-lo: 0 0% 81%;                     /* foot */
+    --pill-dark: 0 0% 2%;                     /* Liquid-metal pill: dark end */
+    --pill-mid: 0 0% 16%;
+    --pill-light: 0 0% 29%;                   /* light end */
+    --glint: 222 100% 86%;                    /* Cool hover glow, rgb(186 208 255) */
+    --graphite-hi: 200 5% 11.5%;              /* Card gradient top #1B1D1E */
+    --graphite-lo: 200 5% 8.5%;               /* Card gradient foot #141617 */
+    --hairline: 0 0% 100%;                    /* Used with alpha */
+    --shadow-deep: 0 0% 0%;
 
-    /* ── Typography — Font Families ── */
-    --font-page-heading: "Source Serif 4", Georgia, serif;  /* Page-level & section headings (e.g. "Markets Overview") */
-    --font-widget-heading: 'Inter', sans-serif;             /* Widget / card header labels (e.g. "Recent Developments") */
-    --font-body: 'Inter', sans-serif;                       /* Body / UI text, default sans */
+    /* Typography */
+    --font-page-heading: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;  /* Page headings and the italic accent phrase */
+    --font-widget-heading: 'Inter Variable', 'Inter', sans-serif;
+    --font-body: 'Inter Variable', 'Inter', sans-serif;
+    --font-intro: 'Inter Variable', 'Inter', sans-serif;                     /* Splash wordmark (threeui intro feel) */
 
-    /* Legacy aliases (kept for backward-compat; prefer the names above) */
+    /* Legacy aliases */
     --widget-headers: var(--font-widget-heading);
     --font-serif: var(--font-page-heading);
 
-    /* ── Tooltip / Popover ── */
-    --tooltip-bg: 240 6% 10%;              /* Tooltip background  (#18181b) */
-    --tooltip-border: 240 5% 16%;          /* Tooltip border      (#27272a) */
-    --tooltip-border-light: 240 5% 26%;    /* Lighter border      (#3f3f46) */
-    --tooltip-label: 0 0% 63%;             /* Tooltip label text   (#a0a0a0) */
+    /* Tooltip / Popover */
+    --tooltip-bg: 200 5% 10%;
+    --tooltip-border: 200 4% 17%;
+    --tooltip-border-light: 200 4% 26%;
+    --tooltip-label: 0 0% 63%;
 
-    /* ── Accent palette (tags, badges, data-viz highlights) ── */
-    --accent-cyan: 189 94% 43%;            /* Tailwind cyan-500 equivalent */
-    --accent-cyan-text: 188 86% 53%;       /* Tailwind cyan-400 equivalent */
-    --accent-blue: 217 91% 60%;            /* Tailwind blue-500 equivalent */
-    --accent-blue-text: 213 94% 68%;       /* Tailwind blue-400 equivalent */
-    --accent-purple: 271 91% 65%;          /* Tailwind purple-500 equivalent */
-    --accent-purple-text: 270 95% 75%;     /* Tailwind purple-400 equivalent */
+    /* Accent palette (tags, badges) kept for older components */
+    --accent-cyan: 189 94% 43%;
+    --accent-cyan-text: 188 86% 53%;
+    --accent-blue: 217 91% 60%;
+    --accent-blue-text: 213 94% 68%;
+    --accent-purple: 271 91% 65%;
+    --accent-purple-text: 270 95% 75%;
 
-    /* ── Sector heatmap backgrounds (used with dynamic opacity) ── */
+    /* Sector heatmap backgrounds (used with dynamic opacity) */
     --heatmap-positive-h: 142;
     --heatmap-positive-s: 71%;
     --heatmap-positive-l: 45%;
@@ -103,80 +121,142 @@
     --heatmap-negative-s: 84%;
     --heatmap-negative-l: 60%;
 
-    /* Financial semantic colors */
-    --positive: 145 70% 50%;                  /* Green */
+    /* Financial semantic colours */
+    --positive: 145 70% 50%;
     --positive-foreground: 0 0% 0%;
-    --negative: 0 85% 55%;                    /* Red */
+    --negative: 0 85% 55%;
     --negative-foreground: 0 0% 100%;
-    --warning: 38 92% 55%;                    /* Amber */
+    --warning: 42 80% 62%;
     --warning-foreground: 0 0% 0%;
 
     /* Sidebar */
-    --sidebar-background: 40 6% 10%;
-    --sidebar-foreground: 45 5% 95%;
-    --sidebar-primary: 145 70% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 40 5% 16%;
-    --sidebar-accent-foreground: 45 5% 95%;
-    --sidebar-border: 40 5% 18%;
-    --sidebar-ring: 145 70% 50%;
+    --sidebar-background: 200 6% 6.5%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 0 0% 96%;
+    --sidebar-primary-foreground: 200 6% 7%;
+    --sidebar-accent: 200 5% 9.5%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 200 4% 15%;
+    --sidebar-ring: 0 0% 82%;
 
-    /* Charts */
-    --chart-1: 145 70% 50%;                   /* Primary green */
-    --chart-2: 0 85% 55%;                     /* Red */
-    --chart-3: 38 92% 55%;                    /* Amber */
-    --chart-4: 200 15% 50%;                   /* Cool gray */
-    --chart-5: 280 50% 60%;                   /* Purple */
+    /* Charts: greys and quiet hues, never green or red (those mean gain and loss) */
+    --chart-1: 0 0% 88%;                      /* White */
+    --chart-2: 218 60% 72%;                   /* Silver blue */
+    --chart-3: 38 38% 68%;                    /* Sand */
+    --chart-4: 0 0% 52%;                      /* Grey */
+    --chart-5: 265 32% 72%;                   /* Lilac */
   }
 
-  /* Light mode (fallback; not primary) */
+  /* Light mode (fallback; not primary): white paper, black ink */
   .light {
-    --background: 45 10% 96%;                 /* Warm light bg */
-    --foreground: 40 8% 10%;                  /* Warm dark text */
-    --card: 45 8% 98%;
-    --card-foreground: 40 8% 10%;
-    --popover: 45 8% 98%;
-    --popover-foreground: 40 8% 10%;
-    --primary: 145 70% 42%;                   /* Market green */
+    --background: 0 0% 98%;
+    --foreground: 200 8% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 200 8% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 8% 8%;
+    --primary: 200 8% 9%;
+    --brand: 200 8% 9%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 45 6% 92%;
-    --secondary-foreground: 40 8% 10%;
-    --muted: 45 5% 88%;
-    --muted-foreground: 40 5% 45%;
-    --text-dim: 40 5% 45%;
-    --text-sub: 40 5% 35%;
-    --text-soft: 40 8% 12%;
-    --accent: 45 5% 88%;
-    --accent-foreground: 40 8% 10%;
+    --metal-hi: 200 8% 20%;
+    --metal-mid: 200 8% 12%;
+    --metal-lo: 200 8% 6%;
+    --pill-dark: 0 0% 100%;
+    --pill-mid: 0 0% 95%;
+    --pill-light: 0 0% 88%;
+    --glint: 222 70% 60%;
+    --graphite-hi: 0 0% 100%;
+    --graphite-lo: 0 0% 97%;
+    --hairline: 0 0% 0%;
+    --shadow-deep: 200 10% 30%;
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 200 8% 8%;
+    --muted: 0 0% 92%;
+    --muted-foreground: 0 0% 40%;
+    --text-dim: 0 0% 42%;
+    --text-sub: 0 0% 32%;
+    --text-soft: 200 8% 14%;
+    --accent: 0 0% 92%;
+    --accent-foreground: 200 8% 8%;
     --destructive: 0 84% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 45 5% 85%;
-    --input: 45 5% 85%;
-    --ring: 145 70% 42%;
-    --radius: 12px;
-    --positive: 145 70% 42%;
+    --border: 0 0% 87%;
+    --input: 0 0% 87%;
+    --ring: 200 8% 30%;
+    --radius: 8px;
+    --positive: 145 70% 38%;
     --positive-foreground: 0 0% 0%;
-    --negative: 0 84% 55%;
+    --negative: 0 84% 50%;
     --negative-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
+    --warning: 38 92% 45%;
     --warning-foreground: 0 0% 0%;
-    --sidebar-background: 45 6% 94%;
-    --sidebar-foreground: 40 8% 10%;
-    --sidebar-primary: 145 70% 42%;
+    --sidebar-background: 0 0% 96%;
+    --sidebar-foreground: 200 8% 8%;
+    --sidebar-primary: 200 8% 9%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 45 5% 88%;
-    --sidebar-accent-foreground: 40 8% 10%;
-    --sidebar-border: 45 5% 85%;
-    --sidebar-ring: 145 70% 42%;
-    --chart-1: 145 70% 42%;
-    --chart-2: 0 84% 55%;
-    --chart-3: 38 92% 50%;
+    --sidebar-accent: 0 0% 92%;
+    --sidebar-accent-foreground: 200 8% 8%;
+    --sidebar-border: 0 0% 87%;
+    --sidebar-ring: 200 8% 30%;
+    --chart-1: 200 8% 15%;
+    --chart-2: 218 55% 45%;
+    --chart-3: 35 50% 45%;
+    --chart-4: 0 0% 55%;
+    --chart-5: 265 35% 52%;
+    --tooltip-bg: 0 0% 100%;
+    --tooltip-border: 0 0% 87%;
+    --tooltip-border-light: 0 0% 80%;
+    --tooltip-label: 0 0% 40%;
+  }
+}
+
+@layer base {
+  /* Jarvis CFO: the stock sheet is out of scope for the 2026-12 redesign
+     (Andreas, 2026-12-13: "let active StockSheet be"). It keeps the look it had
+     before, so these are the earlier token values, scoped to the sheet only. */
+  [data-surface="stocksheet"] {
+    --bg-primary: oklch(0.15 0.006 70);
+    --bg-secondary: oklch(0.18 0.005 70);
+    --bg-tertiary: oklch(0.22 0.005 70);
+    --bg-hover: oklch(0.26 0.006 70);
+    --text-primary: oklch(0.84 0.004 90);
+    --text-author: oklch(70.642% 0.12042 210.401);
+    --accent-primary: oklch(0.75 0.18 145);
+    --accent-hover: oklch(0.68 0.16 145);
+    --border-color: oklch(0.90 0.002 70 / 0.10);
+    --border-color-h: oklch(0.90 0.002 70 / 0.20);
+    --background: 40 6% 10%;
+    --foreground: 45 5% 83%;
+    --card: 40 5% 13%;
+    --card-foreground: 45 5% 95%;
+    --popover: 40 5% 13%;
+    --popover-foreground: 45 5% 95%;
+    --primary: 145 70% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 5% 15%;
+    --secondary-foreground: 45 5% 95%;
+    --muted: 40 5% 18%;
+    --muted-foreground: 40 4% 55%;
+    --text-dim: 40 4% 55%;
+    --text-sub: 40 4% 63%;
+    --text-soft: 45 4% 75%;
+    --accent: 40 5% 18%;
+    --accent-foreground: 45 5% 95%;
+    --border: 40 5% 20%;
+    --input: 40 5% 16%;
+    --ring: 145 70% 50%;
+    --radius: 12px;
+    --warning: 38 92% 55%;
+    --tooltip-bg: 240 6% 10%;
+    --tooltip-border: 240 5% 16%;
+    --tooltip-border-light: 240 5% 26%;
+    --chart-1: 145 70% 50%;
+    --chart-2: 0 85% 55%;
+    --chart-3: 38 92% 55%;
     --chart-4: 200 15% 50%;
     --chart-5: 280 50% 60%;
-    --tooltip-bg: 45 8% 98%;
-    --tooltip-border: 45 5% 85%;
-    --tooltip-border-light: 45 5% 80%;
-    --tooltip-label: 0 0% 40%;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
   }
 }
 
@@ -208,7 +288,7 @@
 }
 
 .ticker-font {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
   font-feature-settings: 'tnum' 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -410,17 +490,17 @@
 
 /* ── Chat component design tokens (warm palette) ── */
 :root {
-  --chat-bg: oklch(0.15 0.006 70);
-  --chat-surface: oklch(0.18 0.005 70);
-  --chat-surface-up: oklch(0.22 0.005 70);
-  --chat-border: oklch(0.90 0.002 70 / 0.10);
-  --chat-border-h: oklch(0.90 0.002 70 / 0.24);
-  --chat-text: hsl(var(--text-soft));       /* Exact match to the Today's Brief body tone (soft warm gray) */
-  --chat-muted: oklch(0.72 0.006 90);
-  --chat-faint: oklch(0.52 0.005 90);
-  --chat-send: oklch(0.75 0.18 145);
-  --chat-send-fg: oklch(0.15 0.006 70);
-  --chat-accent: oklch(0.78 0.16 75);
+  --chat-bg: oklch(0.165 0.003 230);
+  --chat-surface: oklch(0.205 0.003 230);
+  --chat-surface-up: oklch(0.235 0.003 230);
+  --chat-border: oklch(1 0 0 / 0.08);
+  --chat-border-h: oklch(1 0 0 / 0.2);
+  --chat-text: hsl(var(--text-soft));       /* Matches the Today's Brief body tone */
+  --chat-muted: oklch(0.72 0 0);
+  --chat-faint: oklch(0.54 0 0);
+  --chat-send: oklch(0.96 0 0);
+  --chat-send-fg: oklch(0.17 0.003 230);
+  --chat-accent: oklch(0.82 0.035 255);
   --chat-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -754,3 +834,9 @@ button.chat-model-trigger:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Welcome page ticker tape (FMP-style): 85s linear loop, paused on hover, off for reduced motion */
+@keyframes as-tape { from { transform: translateX(0); } to { transform: translateX(-33.3333%); } }
+.as-tape-track { animation: as-tape 85s linear infinite; }
+.as-tape:hover .as-tape-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .as-tape-track { animation: none; } }

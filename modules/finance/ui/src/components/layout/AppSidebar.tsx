@@ -117,7 +117,7 @@ export function AppSidebar() {
       <div className="flex items-center gap-3 px-5 h-16 border-b border-sidebar-border">
         <Link to="/" className="flex items-center gap-2 text-sidebar-foreground">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sidebar-accent border border-border">
-            <AlphaStreamMark className="h-5 w-5 text-primary" />
+            <AlphaStreamMark className="h-5 w-5 text-brand" />
           </div>
           <div className="flex flex-col leading-tight">
             <span className="text-sm font-semibold">AlphaStream</span>

@@ -13,14 +13,7 @@ import { cn } from '@/lib/utils';
 import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-
-const STRATEGY_COLORS = {
-  'Core Quality': 'bg-primary/20 text-primary border-primary/30',
-  'Growth': 'bg-positive/20 text-positive border-positive/30',
-  'Tactical': 'bg-warning/20 text-warning border-warning/30',
-  'Macro Bet': 'bg-chart-4/20 text-chart-4 border-chart-4/30',
-  'Income': 'bg-chart-5/20 text-chart-5 border-chart-5/30',
-};
+import { strategyClasses } from '@/lib/tagTones';
 
 export function HoldingsTable() {
   const { holdings } = usePortfolio();
@@ -147,7 +140,7 @@ export function HoldingsTable() {
               variant="outline"
               className={cn(
                 'text-[10px] px-1.5 py-0',
-                STRATEGY_COLORS[strategy] || ''
+                strategyClasses(strategy)
               )}
             >
               {strategy}

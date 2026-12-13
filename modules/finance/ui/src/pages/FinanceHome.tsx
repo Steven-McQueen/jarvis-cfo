@@ -34,10 +34,10 @@ export default function FinanceHome() {
           </div>
           <div className="flex items-center gap-2 text-xs text-dim">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-positive opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-positive" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-foreground/60 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-foreground" />
             </span>
-            <span className="font-semibold uppercase tracking-wide text-sub">Live</span>
+            <span className="font-medium text-sub">Live</span>
             <span>&middot; {today}</span>
           </div>
         </header>

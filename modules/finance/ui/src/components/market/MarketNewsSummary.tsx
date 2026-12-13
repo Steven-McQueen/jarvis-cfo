@@ -6,14 +6,15 @@ import { useMarket } from '@/contexts/MarketContext';
 import { Newspaper, Clock, ExternalLink, Loader2, Bell } from 'lucide-react';
 import type { MarketNewsItem } from '@/types';
 import { cn } from '@/lib/utils';
+import { TAG_TONES } from '@/lib/tagTones';
 
 const categoryColors: Record<string, string> = {
-  macro: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  earnings: 'bg-positive/20 text-positive border-positive/30',
-  sector: 'bg-violet-500/20 text-violet-400 border-violet-500/30',
-  geopolitical: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-  fed: 'bg-rose-500/20 text-negative border-rose-500/30',
-  general: 'bg-muted text-muted-foreground border-border',
+  macro: TAG_TONES.sky,
+  earnings: TAG_TONES.sand,
+  sector: TAG_TONES.lilac,
+  geopolitical: TAG_TONES.caution,
+  fed: TAG_TONES.ink,
+  general: TAG_TONES.neutral,
 };
 
 function formatTimeAgo(dateString: string): string {

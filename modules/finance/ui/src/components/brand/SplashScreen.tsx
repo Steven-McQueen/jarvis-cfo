@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { API_BASE_URL } from '@/config/api';
 import { markSplashShown } from '@/lib/onboarding';
+import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
+import { ChromaWordmark } from '@/components/motion/ChromaWordmark';
 import '@/styles/onboarding.css';
+import '@/styles/motion.css';
 
 const STAGES = [
   'Waking the local engine',
@@ -10,7 +13,7 @@ const STAGES = [
   'Ready',
 ];
 
-const MIN_MS = 2400;
+const MIN_MS = 2600;
 const MAX_MS = 7000;
 
 async function backendReady(): Promise<boolean> {
@@ -26,13 +29,17 @@ async function backendReady(): Promise<boolean> {
 }
 
 /**
- * Start screen shown when the app opens. It animates the logo while the local
- * backend answers its health check (never longer than MAX_MS), then fades out.
+ * Start screen shown when the app opens, right before the workspace or sign-in.
+ * The wordmark assembles itself (ChromaWordmark) in white on black while the
+ * local backend answers its health check (never longer than MAX_MS), then the
+ * screen fades out. Click or press a key to skip.
  */
 export function SplashScreen({ onDone }: { onDone: () => void }) {
   const [stage, setStage] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const onSettled = useCallback(() => setSettled(true), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,18 +47,18 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
     const timers: ReturnType<typeof setTimeout>[] = [];
 
     // Cycle through stages while we wait.
-    [0, 800, 1600].forEach((ms, i) => timers.push(setTimeout(() => !cancelled && setStage(i), ms)));
+    [0, 900, 1800].forEach((ms, i) => timers.push(setTimeout(() => !cancelled && setStage(i), ms)));
 
     const finish = () => {
       if (cancelled) return;
       setStage(3);
-      timers.push(setTimeout(() => !cancelled && setLeaving(true), 450));
+      timers.push(setTimeout(() => !cancelled && setLeaving(true), 500));
       timers.push(
         setTimeout(() => {
           if (cancelled) return;
           markSplashShown();
           onDone();
-        }, 1000),
+        }, 1050),
       );
     };
 
@@ -80,6 +87,8 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
     setTimeout(onDone, 400);
   };
 
+  const progress = ((stage + 1) / STAGES.length) * 100;
+
   return (
     <div
       role="status"
@@ -88,59 +97,43 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
       onClick={skip}
       onKeyDown={skip}
       tabIndex={0}
-      className={`fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-background text-foreground ${leaving ? 'as-splash-out' : ''}`}
+      className={`fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-background text-foreground outline-none ${leaving ? 'as-splash-out' : ''}`}
     >
-      <div className="as-grid-bg absolute inset-0" />
-      <div className="as-glow absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-[60%]" />
-
-      <div className="relative flex flex-col items-center">
-        <div className="relative h-28 w-28 text-primary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={0.9} strokeLinecap="round" strokeLinejoin="round" className="h-full w-full" aria-hidden="true">
-            <path
-              pathLength={100}
-              className="as-draw"
-              style={{ ['--len' as string]: 100, ['--dur' as string]: '1.1s' }}
-              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
-            />
-            <path
-              pathLength={100}
-              className="as-draw"
-              style={{ ['--len' as string]: 100, ['--dur' as string]: '0.9s', ['--delay' as string]: '0.9s' }}
-              d="M7 15.5l3.5-3.5 2.5 2 3.5-4.5"
-            />
-            <circle cx="16.5" cy="9.5" r="1.25" fill="currentColor" stroke="none" className="as-pop" style={{ ['--delay' as string]: '1.7s' }} />
-            <circle cx="16.5" cy="9.5" r="1.25" fill="none" stroke="currentColor" strokeWidth={0.4} className="as-ring" style={{ animationDelay: '1.9s' }} />
-          </svg>
-        </div>
-
-        <h1
-          className="as-rise mt-8 text-3xl tracking-tight"
-          style={{ fontFamily: 'var(--font-page-heading)', ['--delay' as string]: '1.2s' }}
+      <div className="relative z-[2] flex flex-col items-center">
+        <ChromaWordmark
+          text="AlphaStream"
+          mark={<AlphaStreamMark />}
+          onSettled={onSettled}
+          className="text-[clamp(44px,7.4vw,96px)]"
+        />
+        <p
+          className={`mt-5 font-serif text-[clamp(18px,2vw,24px)] italic text-muted-foreground transition-opacity duration-700 ${settled ? 'opacity-100' : 'opacity-0'}`}
         >
-          AlphaStream <span className="text-primary">Intelligence</span>
-        </h1>
-        <p className="as-fade mt-2 text-sm text-muted-foreground" style={{ ['--delay' as string]: '1.6s' }}>
-          Your AI finance workspace. Local first.
+          Intelligence, on your machine
         </p>
-
-        <div className="as-fade mt-10 w-64" style={{ ['--delay' as string]: '1.4s' }}>
-          <div className="relative h-px w-full overflow-hidden bg-border">
-            <div
-              className="as-scan absolute inset-y-0 left-0 overflow-hidden bg-primary transition-all duration-700 ease-out"
-              style={{ width: `${((stage + 1) / STAGES.length) * 100}%` }}
-            />
-          </div>
-          <div className="mt-3 flex h-5 items-center justify-between font-mono text-xs text-muted-foreground">
-            <span>{STAGES[stage]}<span className="as-caret text-primary">_</span></span>
-            <span className="tabular-nums">{String(stage + 1).padStart(2, '0')}/{String(STAGES.length).padStart(2, '0')}</span>
-          </div>
-          {offline && (
-            <p className="mt-2 text-xs text-warning">Engine not answering yet. Opening anyway.</p>
-          )}
-        </div>
       </div>
 
-      <p className="absolute bottom-6 text-xs text-muted-foreground/70">Click anywhere to skip</p>
+      <div
+        className={`absolute bottom-14 left-1/2 z-[2] w-[min(360px,80vw)] -translate-x-1/2 transition-opacity duration-700 ${settled ? 'opacity-100' : 'opacity-0'}`}
+      >
+        <div className="relative h-px w-full overflow-hidden bg-foreground/10">
+          <div
+            className="absolute inset-y-0 left-0 bg-foreground transition-[width] duration-700 ease-out"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <div className="mt-3 flex items-center justify-between text-[12.5px] text-muted-foreground">
+          <span>{STAGES[stage]}</span>
+          <span className="tabular-nums">
+            {stage + 1} of {STAGES.length}
+          </span>
+        </div>
+        {offline && <p className="mt-2 text-xs text-warning">Engine not answering yet. Opening anyway.</p>}
+      </div>
+
+      <p className="absolute bottom-5 z-[2] text-[12px] text-muted-foreground/60">
+        Click anywhere to skip
+      </p>
     </div>
   );
 }

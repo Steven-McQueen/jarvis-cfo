@@ -16,7 +16,7 @@ export interface EarningPoint {
   revenueEstimated: number | null;
 }
 
-const GREEN = 'hsl(var(--primary))';
+const GREEN = 'hsl(var(--positive))';
 const RED = 'hsl(0 84% 60%)';
 
 function fmtQuarter(date: string): string {

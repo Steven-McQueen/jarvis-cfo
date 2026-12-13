@@ -19,8 +19,11 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "SF Pro Display", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        sans: ["Inter Variable", "Inter", "SF Pro Display", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         mono: ["SF Mono", "Fira Code", "Fira Mono", "Consolas", "Roboto Mono", "JetBrains Mono", "monospace"],
+        // Splash wordmark face and the serif accent (values live in index.css)
+        intro: ["var(--font-intro)"],
+        serif: ["var(--font-page-heading)"],
       },
       fontSize: {
         xxs: ['0.65rem', { lineHeight: '1rem' }],
@@ -35,6 +38,8 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        brand: "hsl(var(--brand))",
+        glint: "hsl(var(--glint))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",

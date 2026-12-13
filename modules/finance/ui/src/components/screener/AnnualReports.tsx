@@ -38,7 +38,6 @@ export function AnnualReports({ ticker }: { ticker: string }) {
     <div className="border-t border-border p-4">
       {/* Header */}
       <div className="mb-3 flex items-center gap-2.5">
-        <span className="h-5 w-1 rounded-full bg-[var(--text-author)]" aria-hidden />
         <h3 className="text-sm font-semibold text-foreground">Annual Reports</h3>
         <span className="text-xs text-dim">SEC EDGAR · 10-K filings</span>
       </div>

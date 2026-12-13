@@ -12,6 +12,7 @@ import type { PortfolioHolding, Stock } from '@/types';
 import { cn } from '@/lib/utils';
 import { ArrowUpDown, ArrowUp, ArrowDown, TrendingUp, TrendingDown } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { strategyClasses } from '@/lib/tagTones';
 import {
   Select,
   SelectContent,
@@ -55,14 +56,6 @@ const formatMarketCap = (value: number) => {
   if (value >= 1000) return `$${(value / 1000).toFixed(1)}T`;
   if (value >= 1) return `$${value.toFixed(0)}B`;
   return `$${(value * 1000).toFixed(0)}M`;
-};
-
-const STRATEGY_COLORS: Record<string, string> = {
-  'Core Quality': 'bg-blue-500/15 text-blue-400 border-blue-500/30',
-  'Tactical': 'bg-orange-500/15 text-orange-400 border-orange-500/30',
-  'Macro Bet': 'bg-purple-500/15 text-purple-400 border-purple-500/30',
-  'Income': 'bg-positive/15 text-positive border-positive/30',
-  'Growth': 'bg-pink-500/15 text-pink-400 border-pink-500/30',
 };
 
 function ScoreCell({ value }: { value: number }) {
@@ -325,7 +318,7 @@ export function HoldingsDataTable({ data, onRowClick, selectedTicker }: Holdings
         cell: ({ row }) => (
           <Badge
             variant="outline"
-            className={cn('text-[10px] font-normal whitespace-nowrap', STRATEGY_COLORS[row.original.strategy])}
+            className={cn('text-[10px] font-normal whitespace-nowrap', strategyClasses(row.original.strategy))}
           >
             {row.original.strategy}
           </Badge>

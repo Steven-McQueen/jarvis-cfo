@@ -47,8 +47,7 @@ function formatShortDate(dateStr: string): string {
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="h-3.5 w-1 rounded-full bg-[var(--text-author)]" aria-hidden />
-      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">
+      <span className="text-[12.5px] font-medium text-muted-foreground">
         {children}
       </span>
     </div>
@@ -97,7 +96,6 @@ function Skeleton() {
     <div className="bg-sidebar-accent rounded-xl border border-border p-6 lg:p-7">
       <div className="flex justify-between border-b border-border pb-4">
         <div className="flex items-center gap-2.5">
-          <span className="h-6 w-1 rounded-full bg-muted" />
           <div className="pf-skeleton h-7 w-52 rounded bg-muted/60" />
         </div>
         <div className="pf-skeleton h-6 w-28 rounded-full bg-muted/60" />
@@ -186,7 +184,6 @@ export function EarningsSpotlight() {
       {/* Masthead */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border pb-4">
         <div className="flex items-center gap-2.5">
-          <span className="h-6 w-1 rounded-full bg-[var(--text-author)]" aria-hidden />
           <h2 className="font-page-heading text-2xl font-semibold leading-none text-foreground">
             Earnings Spotlight
           </h2>
