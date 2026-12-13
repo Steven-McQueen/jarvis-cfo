@@ -37,7 +37,21 @@ type DrawShape =
   | { type: "line"; x1: number; y1: number; x2: number; y2: number }
   | { type: "text"; x: number; y: number; text: string };
 
+/**
+ * Jarvis CFO: sample mode for the Welcome page. The chart draws the same module the
+ * app uses, but from bundled sample bars instead of the backend. With `compare` it
+ * shows two stocks as rebased returns (0% at the start of the range).
+ */
+export interface StockChartSample {
+  ranges: TimeRange[];
+  primary: (range: TimeRange) => StockDataPoint[];
+  compare?: { symbol: string; bars: (range: TimeRange) => StockDataPoint[] };
+  /** Line colours for the main and the compared stock; defaults to the ink and muted ink tokens. */
+  colors?: [string, string];
+}
+
 interface StockChartProps {
+  sample?: StockChartSample;
   symbol: string;
   companyName: string;
   isIndex?: boolean;
@@ -231,7 +245,9 @@ const CustomTooltip = ({
   movingAverage,
   showReturns,
   isIndex,
+  compareLabels,
 }: {
+  compareLabels?: [string, string];
   active?: boolean;
   payload?: { payload: StockDataPoint }[];
   chartType: ChartType;
@@ -272,6 +288,21 @@ const CustomTooltip = ({
     if (showReturns) return `${val > 0 ? "+" : ""}${fmtNum(val)}%`;
     return isIndex ? fmtNum(val) : `$${fmtNum(val)}`;
   };
+
+  if (compareLabels) {
+    // Jarvis CFO: compare mode shows both returns for the hovered day
+    return (
+      <div className="bg-card border border-secondary rounded-lg shadow-lg p-3 min-w-[180px]">
+        <div className="text-xs text-muted-foreground mb-2">{formatDate(data.timestamp, timeRange)}</div>
+        {[[compareLabels[0], data.close], [compareLabels[1], data.compare]].map(([label, v]) => (
+          <div key={label as string} className="flex justify-between gap-4">
+            <span className="text-xs text-muted-foreground">{label as string}</span>
+            <span className={cn("text-xs font-medium", (v as number) >= 0 ? "text-positive" : "text-negative")}>{formatValue(v as number)}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="bg-card border border-secondary rounded-lg shadow-lg p-3 min-w-[180px]">
@@ -342,11 +373,13 @@ const CustomTooltip = ({
   );
 };
 
-export function StockChart({ symbol, companyName, metrics, isIndex = false }: StockChartProps) {
-  const [timeRange, setTimeRange] = useState<TimeRange>("1M");
+export function StockChart({ symbol, companyName, metrics, isIndex = false, sample }: StockChartProps) {
+  // Jarvis CFO: compare-mode line colours (index.css tokens by default)
+  const [mainColor, compareColor] = sample?.colors ?? ["hsl(var(--foreground))", "hsl(var(--muted-foreground))"];
+  const [timeRange, setTimeRange] = useState<TimeRange>(sample ? (sample.ranges.includes("1Y") ? "1Y" : sample.ranges[0]) : "1M");
   const [chartType, setChartType] = useState<ChartType>("line");
   const [movingAverage, setMovingAverage] = useState<MovingAverage>("none");
-  const [showReturns, setShowReturns] = useState(false);
+  const [showReturns, setShowReturns] = useState(!!sample);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [drawMode, setDrawMode] = useState(false);
   const [drawTool, setDrawTool] = useState<DrawTool>("free");
@@ -363,16 +396,20 @@ export function StockChart({ symbol, companyName, metrics, isIndex = false }: St
   const panAnchorRef = useRef<{ startX: number; domain: [number, number] } | null>(null);
 
   // Fetch data using the hook
-  const { data: rawData, isLoading, error, refetch, lastUpdated, avgVolume: calculatedAvgVolume, maPeriod, afterHours } = useStockChart(symbol, timeRange, { isIndex });
+  const { data: liveData, isLoading, error, refetch, lastUpdated, avgVolume: calculatedAvgVolume, maPeriod, afterHours } = useStockChart(sample ? "" : symbol, timeRange, { isIndex });
+  // Jarvis CFO: sample mode feeds bundled bars; an empty symbol keeps the hook from calling the backend.
+  const rawData = useMemo(() => (sample ? sample.primary(timeRange) : liveData), [sample, liveData, timeRange]);
 
   const fmtLevel = (value: unknown, digits = 2) =>
     isIndex ? fmtNum(value, digits) : `$${fmtNum(value, digits)}`;
 
   // Apply returns transformation if needed
-  const allData = useMemo(() => 
-    showReturns ? convertToReturns(rawData) : rawData, 
-    [rawData, showReturns]
-  );
+  const allData = useMemo(() => {
+    const base = showReturns ? convertToReturns(rawData) : rawData;
+    if (!sample?.compare) return base;
+    const other = convertToReturns(sample.compare.bars(timeRange));
+    return base.map((d, i) => ({ ...d, compare: other[i]?.close }));
+  }, [rawData, showReturns, sample, timeRange]);
 
   // `data` is the FULL timeframe and drives the headline price + footer stats, so
   // they stay fixed while panning/zooming. The chart itself renders `viewData`,
@@ -684,7 +721,7 @@ export function StockChart({ symbol, companyName, metrics, isIndex = false }: St
     },
   };
 
-  const timeRanges: TimeRange[] = ["1D", "5D", "1M", "6M", "1Y", "YTD", "5Y"];
+  const timeRanges: TimeRange[] = sample ? sample.ranges : ["1D", "5D", "1M", "6M", "1Y", "YTD", "5Y"];
 
   // MA options with dynamic period based on timeframe
   const maOptions = useMemo(() => [
@@ -747,7 +784,20 @@ export function StockChart({ symbol, companyName, metrics, isIndex = false }: St
                   </span>
                 )}
               </div>
-              <div className="flex items-baseline gap-3">
+              {sample?.compare && data.length > 0 && (
+                <div className="flex items-baseline gap-6">
+                  {[[symbol, data[data.length - 1].close, mainColor], [sample.compare.symbol, data[data.length - 1].compare, compareColor]].map(([label, v, key]) => (
+                    <div key={label as string} className="flex items-baseline gap-2">
+                      <i aria-hidden className="h-0.5 w-4 self-center rounded-full" style={{ background: key as string }} />
+                      <span className="text-sm font-medium text-muted-foreground">{label as string}</span>
+                      <span className={cn("text-3xl font-semibold", (v as number) >= 0 ? "text-positive" : "text-negative")}>
+                        {(v as number) >= 0 ? "+" : ""}{fmtNum(v)}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className={cn("flex items-baseline gap-3", sample?.compare && "hidden")}>
                 {isLoading && data.length === 0 ? (
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Loader2 className="w-5 h-5 animate-spin" />
@@ -850,6 +900,7 @@ export function StockChart({ symbol, companyName, metrics, isIndex = false }: St
 
           {/* Chart Controls */}
           <div className="mt-4 flex items-center gap-3 flex-wrap">
+            {!sample?.compare && (<>
             <div className="flex gap-1 bg-muted rounded-lg p-1">
               <button
                 onClick={() => setChartType("line")}
@@ -902,6 +953,12 @@ export function StockChart({ symbol, companyName, metrics, isIndex = false }: St
             </div>
 
             <div className="h-4 w-px bg-secondary" />
+            </>)}
+            {/* Jarvis CFO: compare mode always shows returns, so it names the view instead of the Statistics switch. */}
+            {sample?.compare && (<>
+              <span className="text-xs font-medium text-muted-foreground">Return, both rebased to 0%</span>
+              <div className="h-4 w-px bg-secondary" />
+            </>)}
 
             {/* Drawing tools */}
             <button
@@ -1051,6 +1108,7 @@ export function StockChart({ symbol, companyName, metrics, isIndex = false }: St
                   />
                   <YAxis
                     yAxisId="volume"
+                    hide={!!sample?.compare}
                     orientation="right"
                     domain={[0, "dataMax * 1.5"]}
                     tickFormatter={(value) => {
@@ -1071,6 +1129,7 @@ export function StockChart({ symbol, companyName, metrics, isIndex = false }: St
                         movingAverage={movingAverage}
                         showReturns={showReturns}
                         isIndex={isIndex}
+                        compareLabels={sample?.compare ? [symbol, sample.compare.symbol] : undefined}
                       />
                     }
                   />
@@ -1081,7 +1140,7 @@ export function StockChart({ symbol, companyName, metrics, isIndex = false }: St
                     xAxisId="1"
                     dataKey="volume"
                     fill="hsl(0, 0%, 35%)"
-                    opacity={0.25}
+                    opacity={sample?.compare ? 0 : 0.25}
                     radius={[2, 2, 0, 0]}
                     isAnimationActive={false}
                   />
@@ -1092,12 +1151,12 @@ export function StockChart({ symbol, companyName, metrics, isIndex = false }: St
                       xAxisId="0"
                       type="monotone"
                       dataKey="close"
-                      stroke={chartConfig.price.color}
+                      stroke={sample?.compare ? mainColor : chartConfig.price.color}
                       strokeWidth={2}
                       dot={false}
                       activeDot={{
                         r: 4,
-                        fill: chartConfig.price.color,
+                        fill: sample?.compare ? mainColor : chartConfig.price.color,
                         stroke: "hsl(var(--tooltip-bg))",
                         strokeWidth: 2,
                       }}
@@ -1115,6 +1174,21 @@ export function StockChart({ symbol, companyName, metrics, isIndex = false }: St
                       }
                       fill="#8884d8"
                       shape={<Candlestick />}
+                      isAnimationActive={false}
+                    />
+                  )}
+
+                  {/* Jarvis CFO: the second stock in compare mode, in the muted foreground token */}
+                  {sample?.compare && (
+                    <Line
+                      yAxisId="price"
+                      xAxisId="0"
+                      type="monotone"
+                      dataKey="compare"
+                      stroke={compareColor}
+                      strokeWidth={2}
+                      dot={false}
+                      activeDot={{ r: 4, fill: compareColor, stroke: "hsl(var(--tooltip-bg))", strokeWidth: 2 }}
                       isAnimationActive={false}
                     />
                   )}
@@ -1262,7 +1336,7 @@ export function StockChart({ symbol, companyName, metrics, isIndex = false }: St
         </div>
 
         {/* Footer Stats - Enhanced with merged Key Metrics */}
-        <div className="px-5 pb-5">
+        <div className={cn("px-5 pb-5", sample?.compare && "hidden")}>
           {!showReturns ? (
             /* Price Mode: OHLC + Additional metrics */
             <div className="space-y-3">

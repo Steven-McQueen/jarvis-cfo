@@ -11,6 +11,7 @@
  */
 import { CSSProperties, ReactNode, useEffect, useState } from 'react';
 import { DataStrata } from '@/components/motion/DataStrata';
+import { WELCOME_MODELS } from './welcomeModels';
 import { useInView } from '@/hooks/useInView';
 import { cn } from '@/lib/utils';
 import '@/styles/motion.css';
@@ -117,36 +118,39 @@ function SourceLines() {
   );
 }
 
-/** A model picker: one row chosen, the button that applies it. */
+/** The model picker: the same provider logos as the app's composer; pick one for this report. */
 function ModelPick() {
-  const rows: [string, string, boolean][] = [
-    ['Local model', 'Ollama, on this computer', true],
-    ['Claude', 'your API key or plan', false],
-    ['ChatGPT', 'your API key or plan', false],
-    ['Gemini', 'your API key', false],
-  ];
+  const [picked, setPicked] = useState('local');
+  const chosen = WELCOME_MODELS.find((m) => m.id === picked) ?? WELCOME_MODELS[0];
   return (
-    <div className="flex h-full flex-col justify-center gap-2 p-6" role="img" aria-label="Model picker with a local model selected">
-      {rows.map(([name, note, on], i) => (
-        <div
-          key={name}
-          className={cn(
-            'reveal flex items-center justify-between rounded-md border px-3.5 py-2.5',
-            on ? 'border-foreground/30 bg-foreground/[0.06]' : 'border-foreground/[0.07]',
-          )}
-          style={stagger(i + 1)}
-        >
-          <span className="flex items-center gap-3">
-            <span className={cn('grid h-3.5 w-3.5 place-items-center rounded-full border', on ? 'border-foreground' : 'border-foreground/30')}>
-              {on && <span className="h-1.5 w-1.5 rounded-full bg-foreground" />}
-            </span>
-            <span className={cn('text-[13px]', on ? 'text-foreground' : 'text-foreground/70')}>{name}</span>
-          </span>
-          <span className="text-[11.5px] text-muted-foreground">{note}</span>
-        </div>
-      ))}
-      <div className="reveal mt-2 flex h-9 items-center justify-center rounded-md metal-button--solid text-[12.5px] font-medium" style={stagger(5)}>
-        Use for this report
+    <div className="flex h-full flex-col justify-center gap-2 p-4 sm:p-6">
+      <div role="radiogroup" aria-label="Model for this report" className="grid grid-cols-2 gap-2">
+        {WELCOME_MODELS.map(({ id, name, note, Icon }, i) => {
+          const on = id === picked;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setPicked(id)}
+              className={cn(
+                'reveal flex min-w-0 items-center gap-2.5 rounded-md border px-2.5 py-2.5 text-left transition-colors sm:gap-3 sm:px-3',
+                on ? 'border-foreground/30 bg-foreground/[0.06]' : 'border-foreground/[0.07] hover:border-foreground/20',
+              )}
+              style={stagger(i + 1)}
+            >
+              <Icon className={cn('h-4 w-4 flex-none', on ? 'text-foreground' : 'text-muted-foreground')} />
+              <span className="min-w-0">
+                <span className={cn('block truncate text-[13px]', on ? 'text-foreground' : 'text-foreground/70')}>{name}</span>
+                <span className="block truncate text-[11.5px] text-muted-foreground">{note}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="reveal mt-1 flex h-9 items-center justify-center rounded-md metal-button--solid text-[12.5px] font-medium" style={stagger(7)}>
+        Use {chosen.id === 'local' ? 'the local model' : chosen.name} for this report
       </div>
     </div>
   );
@@ -217,7 +221,7 @@ export function LabBento() {
       </Card>
 
       <Card index={2} className="flex flex-col gap-6">
-        <div className="graphite-panel aspect-[44/24]">
+        <div className="graphite-panel md:aspect-[44/24]">
           <ModelPick />
         </div>
         <div className="px-4 pb-4">

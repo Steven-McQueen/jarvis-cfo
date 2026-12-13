@@ -1,23 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { AMD_CANDLES, NVDA_CANDLES, RANGES, type Range } from './sampleData';
+import { AMD_CANDLES, MONTHS, NVDA_CANDLES, RANGES, fmtDate, tradingDay, type Range } from './sampleData';
 
 const W = 760, H = 380, L = 52, R = 14, T = 14, B = 30;
 const PW = W - L - R, PH = H - T - B;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** Trading-day calendar ending on the last sample day, skipping weekends. */
-const LAST_DAY = new Date(2026, 10, 27);
-function tradingDay(fromEnd: number) {
-  const d = new Date(LAST_DAY);
-  let left = fromEnd;
-  while (left > 0) {
-    d.setDate(d.getDate() - 1);
-    if (d.getDay() !== 0 && d.getDay() !== 6) left -= 1;
-  }
-  return d;
-}
-const fmtDate = (d: Date) => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 const pct = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
 
 /** Normalized performance comparison: both series rebased to 0% at the start of the range. */

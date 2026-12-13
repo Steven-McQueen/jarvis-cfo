@@ -21,6 +21,8 @@ export interface StockDataPoint {
   wma?: number;
   dema?: number;
   tema?: number;
+  // Jarvis CFO: second series (rebased return) when the chart is shown in compare mode on the Welcome page
+  compare?: number;
 }
 
 interface RawBar {

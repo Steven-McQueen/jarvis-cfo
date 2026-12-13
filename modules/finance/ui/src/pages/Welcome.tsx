@@ -2,7 +2,7 @@ import { CSSProperties, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
-import { ProductPreview } from '@/components/welcome/FrameHome';
+import { ReportReplay } from '@/components/welcome/report-replay/ReportReplay';
 import { QuestionsSection } from '@/components/welcome/QuestionsSection';
 import { LabBento } from '@/components/welcome/LabBento';
 import { ParticleWave } from '@/components/motion/ParticleWave';
@@ -147,13 +147,11 @@ export default function Welcome() {
           <Reveal className="mx-auto max-w-[960px] text-center">
             <Heading lead="One report," accent="always current." />
             <p className="mx-auto mt-6 max-w-[52ch] text-[16.5px] leading-relaxed text-muted-foreground">
-              Ask for a stock, a sector or a theme. The agent collects the data, builds the report and keeps it current, where you read it.
+              Ask for a stock, a sector or a theme. Watch the agent plan the report, pull the data, cite every figure and keep it current.
             </p>
           </Reveal>
           <Reveal className="mt-16">
-            <div className="graphite-card p-3">
-              <ProductPreview />
-            </div>
+            <ReportReplay />
           </Reveal>
         </div>
       </section>
