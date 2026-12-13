@@ -124,14 +124,16 @@ function ModelPick() {
     ['Claude', 'your API key or plan', false],
     ['ChatGPT', 'your API key or plan', false],
     ['Gemini', 'your API key', false],
+    ['DeepSeek', 'your API key', false],
+    ['Kimi', 'your API key', false],
   ];
   return (
-    <div className="flex h-full flex-col justify-center gap-2 p-6" role="img" aria-label="Model picker with a local model selected">
+    <div className="flex h-full flex-col justify-center gap-1.5 p-5" role="img" aria-label="Model picker with a local model selected">
       {rows.map(([name, note, on], i) => (
         <div
           key={name}
           className={cn(
-            'reveal flex items-center justify-between rounded-md border px-3.5 py-2.5',
+            'reveal flex items-center justify-between rounded-md border px-3.5 py-2',
             on ? 'border-foreground/30 bg-foreground/[0.06]' : 'border-foreground/[0.07]',
           )}
           style={stagger(i + 1)}
@@ -145,7 +147,7 @@ function ModelPick() {
           <span className="text-[11.5px] text-muted-foreground">{note}</span>
         </div>
       ))}
-      <div className="reveal mt-2 flex h-9 items-center justify-center rounded-md metal-button--solid text-[12.5px] font-medium" style={stagger(5)}>
+      <div className="reveal mt-1.5 flex h-9 items-center justify-center rounded-md metal-button--solid text-[12.5px] font-medium" style={stagger(7)}>
         Use for this report
       </div>
     </div>
@@ -217,7 +219,7 @@ export function LabBento() {
       </Card>
 
       <Card index={2} className="flex flex-col gap-6">
-        <div className="graphite-panel aspect-[44/24]">
+        <div className="graphite-panel aspect-[44/28]">
           <ModelPick />
         </div>
         <div className="px-4 pb-4">

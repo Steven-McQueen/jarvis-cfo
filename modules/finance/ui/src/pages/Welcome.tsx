@@ -2,7 +2,7 @@ import { CSSProperties, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
-import { ReportExtract } from '@/components/welcome/ReportExtract';
+import { ComparisonReport } from '@/components/welcome/ComparisonReport';
 import { QuestionsSection } from '@/components/welcome/QuestionsSection';
 import { LabBento } from '@/components/welcome/LabBento';
 import { ParticleWave } from '@/components/motion/ParticleWave';
@@ -147,12 +147,12 @@ export default function Welcome() {
           <Reveal className="mx-auto max-w-[960px] text-center">
             <Heading lead="One report," accent="always current." />
             <p className="mx-auto mt-6 max-w-[52ch] text-[16.5px] leading-relaxed text-muted-foreground">
-              Ask for a stock, a sector or a theme. The agent collects the data, writes the report with a source behind every figure, and keeps it current where you read it. Try the tabs below.
+              Ask for a stock, a sector or a theme. The agent collects the data, writes the report with a source behind every figure, and keeps it current where you read it. Below, it builds an NVDA and AMD comparison as it would in the Workspace.
             </p>
           </Reveal>
           <Reveal className="mt-16">
             <div className="graphite-card p-3">
-              <ReportExtract />
+              <ComparisonReport />
             </div>
           </Reveal>
         </div>
