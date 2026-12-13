@@ -43,7 +43,6 @@ const DEFAULT_QUESTIONS: QuestionItem[] = [
 ];
 
 export interface QuestionsSectionProps {
-  eyebrow?: string;
   lead?: string;
   follow?: string;
   intro?: string;
@@ -51,7 +50,6 @@ export interface QuestionsSectionProps {
 }
 
 export function QuestionsSection({
-  eyebrow = 'Before you start',
   lead = 'Asked often.',
   follow = 'Answered plainly.',
   intro = 'What people want to know before they let an agent near their research.',
@@ -60,11 +58,7 @@ export function QuestionsSection({
   return (
     <section aria-labelledby="questions-heading" className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
       <div className="lg:sticky lg:top-28 lg:self-start">
-        <span className="as-eyebrow">{eyebrow}</span>
-        <h2
-          id="questions-heading"
-          className="mt-6 text-[40px] font-medium leading-[1.05] tracking-[-0.025em] md:text-[52px]"
-        >
+        <h2 id="questions-heading" className="text-[40px] font-medium leading-[1.08] tracking-[-0.04em] md:text-[56px]">
           <span className="block text-foreground">{lead}</span>
           <span className="block text-muted-foreground">{follow}</span>
         </h2>
@@ -80,7 +74,7 @@ export function QuestionsSection({
                 <Plus
                   aria-hidden="true"
                   strokeWidth={1.4}
-                  className="h-4 w-4 flex-none text-muted-foreground transition-transform duration-300 ease-out group-data-[state=open]:rotate-45 group-data-[state=open]:text-ember"
+                  className="h-4 w-4 flex-none text-muted-foreground transition-transform duration-300 ease-out group-data-[state=open]:rotate-45 group-data-[state=open]:text-foreground"
                 />
               </Accordion.Trigger>
             </Accordion.Header>

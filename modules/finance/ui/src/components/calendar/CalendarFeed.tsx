@@ -50,7 +50,7 @@ function formatRangeLabel(start: Date, end: Date) {
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-sidebar-accent rounded-xl border border-border p-4">
-      <div className="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-sub">{label}</div>
+      <div className="text-[12.5px] font-medium text-muted-foreground">{label}</div>
       <div className="mt-1.5 font-mono-numbers text-2xl font-semibold text-foreground">{value}</div>
     </div>
   );
@@ -212,7 +212,6 @@ export function CalendarFeed<T extends CalendarRow>({
           {visibleGroups.map((group) => (
             <section key={group.date} className="space-y-3">
               <div className="flex items-center gap-2.5">
-                <span className="h-5 w-1 rounded-full bg-[var(--text-author)]" aria-hidden />
                 <h3
                   className="text-lg font-semibold text-foreground"
                   style={{ fontFamily: 'var(--font-page-heading)' }}

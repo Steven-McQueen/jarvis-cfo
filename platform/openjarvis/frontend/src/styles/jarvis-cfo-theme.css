@@ -1,119 +1,120 @@
 /*
- * Jarvis CFO theme: AlphaStream "Ember Graphite".
+ * Jarvis CFO theme: AlphaStream "Monochrome Lab".
  * Maps OpenJarvis's --color-* tokens onto AlphaStream's design system
  * (modules/finance/ui/src/index.css is the source of truth). Loaded after
  * index.css so it overrides the upstream palette without editing it.
- * Graphite surfaces, an ember accent and a cool frost secondary. Green and
- * red are kept for gains and losses (success and error), never the accent.
+ * Black, white and grey: graphite surfaces, white ink, and a white metal
+ * accent with dark ink on it. Green and red are kept for gains and losses
+ * (success and error), never the accent.
  */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap');
 
 @layer base {
-  /* Light (AlphaStream .light: warm paper, deep ember) */
+  /* Light (AlphaStream .light: white paper, black ink) */
   :root {
-    --color-bg: hsl(36 20% 97%);              /* AlphaStream --background */
-    --color-bg-secondary: hsl(45 6% 92%);     /* --secondary */
-    --color-bg-tertiary: hsl(45 5% 88%);      /* --muted */
-    --color-surface: hsl(45 8% 98%);          /* --card */
-    --color-sidebar: hsl(45 6% 94% / 0.9);    /* --sidebar-background */
-    --color-border: hsl(45 5% 85%);           /* --border */
-    --color-border-subtle: hsl(45 5% 85% / 0.5);
-    --color-text: hsl(40 8% 10%);             /* --foreground */
-    --color-text-secondary: hsl(40 5% 35%);   /* --text-sub */
-    --color-text-tertiary: hsl(40 5% 45%);    /* --text-dim */
-    --color-text-inverse: hsl(36 20% 97%);
-    --color-accent: hsl(22 92% 48%);          /* --primary, deep ember */
-    --color-accent-hover: hsl(18 90% 40%);    /* --ember-deep */
-    --color-accent-subtle: hsl(22 92% 48% / 0.10);
-    --color-accent-glow: hsl(22 92% 48% / 0.25);
-    --color-accent-blue-subtle: hsl(222 60% 48% / 0.10); /* --frost */
-    --color-success: hsl(145 70% 42%);        /* --positive, gains only */
-    --color-warning: hsl(38 92% 50%);         /* --warning */
-    --color-error: hsl(0 84% 55%);            /* --negative, losses */
-    --color-code-bg: hsl(45 6% 92%);
-    --color-input-bg: hsl(45 8% 98%);
-    --color-input-border: hsl(45 5% 85%);
-    --color-user-bubble: hsl(22 92% 48%);
-    --color-user-bubble-text: hsl(0 0% 100%); /* --primary-foreground */
-    --color-on-accent: hsl(0 0% 100%);
+    --color-bg: hsl(0 0% 99%);                /* AlphaStream --background */
+    --color-bg-secondary: hsl(200 6% 95%);    /* --secondary */
+    --color-bg-tertiary: hsl(200 5% 91%);     /* --muted */
+    --color-surface: hsl(0 0% 100%);          /* --card */
+    --color-sidebar: hsl(200 6% 96% / 0.9);   /* --sidebar-background */
+    --color-border: hsl(200 5% 88%);          /* --border */
+    --color-border-subtle: hsl(200 5% 88% / 0.5);
+    --color-text: hsl(200 8% 9%);             /* --foreground */
+    --color-text-secondary: hsl(200 4% 34%);  /* --text-sub */
+    --color-text-tertiary: hsl(200 4% 46%);   /* --text-dim */
+    --color-text-inverse: hsl(0 0% 99%);
+    --color-accent: hsl(200 8% 12%);          /* --primary, black metal */
+    --color-accent-hover: hsl(200 6% 24%);
+    --color-accent-subtle: hsl(200 8% 12% / 0.07);
+    --color-accent-glow: hsl(218 55% 45% / 0.2);
+    --color-accent-blue-subtle: hsl(218 55% 45% / 0.08); /* --chart-2 */
+    --color-success: hsl(145 70% 36%);        /* --positive, gains only */
+    --color-warning: hsl(38 85% 42%);         /* --warning */
+    --color-error: hsl(0 72% 48%);            /* --negative, losses */
+    --color-code-bg: hsl(200 6% 95%);
+    --color-input-bg: hsl(0 0% 100%);
+    --color-input-border: hsl(200 5% 86%);
+    --color-user-bubble: hsl(200 8% 12%);
+    --color-user-bubble-text: hsl(0 0% 99%);  /* --primary-foreground */
+    --color-on-accent: hsl(0 0% 99%);
     --font-display: "Source Serif 4", Georgia, serif;  /* AlphaStream --font-page-heading */
     --font-sans: 'Inter', system-ui, sans-serif;       /* AlphaStream --font-body */
   }
 
   /* Dark (AlphaStream primary palette) */
   .dark {
-    --color-bg: oklch(0.155 0.003 60);            /* --bg-primary, graphite */
-    --color-bg-secondary: oklch(0.19 0.003 60);   /* --bg-secondary, cards */
-    --color-bg-tertiary: oklch(0.23 0.004 60);    /* --bg-tertiary, elevated */
-    --color-surface: oklch(0.19 0.003 60);
-    --color-sidebar: oklch(0.155 0.003 60 / 0.86);
-    --color-border: oklch(0.92 0.003 70 / 0.09);  /* --border-color, hairline */
-    --color-border-subtle: oklch(0.92 0.003 70 / 0.05);
-    --color-text: oklch(0.85 0.005 80);           /* --text-primary */
-    --color-text-secondary: oklch(0.72 0.006 90); /* --text-secondary */
-    --color-text-tertiary: oklch(0.52 0.005 90);  /* --text-tertiary */
-    --color-text-inverse: oklch(0.155 0.003 60);
-    --color-accent: oklch(0.746 0.166 53.5);      /* --accent-primary, ember */
-    --color-accent-hover: oklch(0.69 0.18 47);    /* --accent-hover */
-    --color-accent-subtle: oklch(0.746 0.166 53.5 / 0.10);
-    --color-accent-glow: oklch(0.746 0.166 53.5 / 0.30);
-    --color-accent-blue-subtle: hsl(222 70% 72% / 0.10); /* --frost */
-    --color-accent-amber: oklch(0.78 0.16 75);    /* --accent-gold */
-    --color-accent-amber-hover: oklch(0.82 0.15 80);
-    --color-accent-amber-subtle: oklch(0.78 0.16 75 / 0.12);
-    --color-accent-purple: hsl(265 45% 72%);      /* --chart-5, lilac */
-    --color-accent-purple-hover: hsl(265 45% 80%);
-    --color-accent-purple-subtle: hsl(265 45% 72% / 0.12);
-    --color-success: oklch(0.75 0.18 145);        /* --success, gains only */
-    --color-warning: hsl(45 93% 58%);             /* --warning */
-    --color-error: oklch(0.65 0.22 25);           /* --error, losses */
-    --color-code-bg: oklch(0.13 0.003 60);
-    --color-input-bg: oklch(0.19 0.003 60);
-    --color-input-border: oklch(0.92 0.003 70 / 0.09);
-    --color-user-bubble: oklch(0.23 0.004 60);
-    --color-user-bubble-text: oklch(0.85 0.005 80);
-    --color-on-accent: oklch(0.16 0.03 50);       /* dark ink on ember */
-    --color-disabled-bg: oklch(0.23 0.004 60);
-    --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.5), 0 0 0 1px oklch(0.92 0.003 70 / 0.04);
-    --shadow-lg: 0 18px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px oklch(0.92 0.003 70 / 0.06);
+    --color-bg: oklch(0.165 0.003 230);            /* --bg-primary, near black */
+    --color-bg-secondary: oklch(0.205 0.003 230);  /* --bg-secondary, graphite cards */
+    --color-bg-tertiary: oklch(0.245 0.003 230);   /* --bg-tertiary, elevated */
+    --color-surface: oklch(0.205 0.003 230);
+    --color-sidebar: oklch(0.165 0.003 230 / 0.86);
+    --color-border: oklch(1 0 0 / 0.08);           /* --border-color, hairline */
+    --color-border-subtle: oklch(1 0 0 / 0.05);
+    --color-text: oklch(0.9 0 0);                  /* --text-primary */
+    --color-text-secondary: oklch(0.72 0 0);       /* --text-secondary */
+    --color-text-tertiary: oklch(0.56 0 0);        /* --text-tertiary */
+    --color-text-inverse: oklch(0.165 0.003 230);
+    --color-accent: oklch(0.97 0 0);               /* --accent-primary, white metal */
+    --color-accent-hover: oklch(0.88 0 0);         /* --accent-hover */
+    --color-accent-subtle: oklch(1 0 0 / 0.07);
+    --color-accent-glow: hsl(222 100% 86% / 0.22); /* --glint */
+    --color-accent-blue-subtle: hsl(222 100% 86% / 0.07);
+    --color-accent-amber: hsl(38 38% 68%);         /* --chart-3, sand */
+    --color-accent-amber-hover: hsl(38 38% 76%);
+    --color-accent-amber-subtle: hsl(38 38% 68% / 0.12);
+    --color-accent-purple: hsl(265 32% 72%);       /* --chart-5, lilac */
+    --color-accent-purple-hover: hsl(265 32% 80%);
+    --color-accent-purple-subtle: hsl(265 32% 72% / 0.12);
+    --color-success: oklch(0.75 0.18 145);         /* --success, gains only */
+    --color-warning: hsl(42 80% 62%);              /* --warning */
+    --color-error: oklch(0.65 0.22 25);            /* --error, losses */
+    --color-code-bg: oklch(0.14 0.003 230);
+    --color-input-bg: oklch(0.19 0.003 230);
+    --color-input-border: oklch(1 0 0 / 0.08);
+    --color-user-bubble: oklch(0.245 0.003 230);
+    --color-user-bubble-text: oklch(0.9 0 0);
+    --color-on-accent: oklch(0.17 0.003 230);      /* dark ink on white metal */
+    --color-disabled-bg: oklch(0.245 0.003 230);
+    --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.5), 0 0 0 1px oklch(1 0 0 / 0.04);
+    --shadow-lg: 0 18px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px oklch(1 0 0 / 0.06);
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not(.light) {
-      --color-bg: oklch(0.155 0.003 60);            /* --bg-primary, graphite */
-      --color-bg-secondary: oklch(0.19 0.003 60);   /* --bg-secondary, cards */
-      --color-bg-tertiary: oklch(0.23 0.004 60);    /* --bg-tertiary, elevated */
-      --color-surface: oklch(0.19 0.003 60);
-      --color-sidebar: oklch(0.155 0.003 60 / 0.86);
-      --color-border: oklch(0.92 0.003 70 / 0.09);  /* --border-color, hairline */
-      --color-border-subtle: oklch(0.92 0.003 70 / 0.05);
-      --color-text: oklch(0.85 0.005 80);           /* --text-primary */
-      --color-text-secondary: oklch(0.72 0.006 90); /* --text-secondary */
-      --color-text-tertiary: oklch(0.52 0.005 90);  /* --text-tertiary */
-      --color-text-inverse: oklch(0.155 0.003 60);
-      --color-accent: oklch(0.746 0.166 53.5);      /* --accent-primary, ember */
-      --color-accent-hover: oklch(0.69 0.18 47);    /* --accent-hover */
-      --color-accent-subtle: oklch(0.746 0.166 53.5 / 0.10);
-      --color-accent-glow: oklch(0.746 0.166 53.5 / 0.30);
-      --color-accent-blue-subtle: hsl(222 70% 72% / 0.10); /* --frost */
-      --color-accent-amber: oklch(0.78 0.16 75);    /* --accent-gold */
-      --color-accent-amber-hover: oklch(0.82 0.15 80);
-      --color-accent-amber-subtle: oklch(0.78 0.16 75 / 0.12);
-      --color-accent-purple: hsl(265 45% 72%);      /* --chart-5, lilac */
-      --color-accent-purple-hover: hsl(265 45% 80%);
-      --color-accent-purple-subtle: hsl(265 45% 72% / 0.12);
-      --color-success: oklch(0.75 0.18 145);        /* --success, gains only */
-      --color-warning: hsl(45 93% 58%);             /* --warning */
-      --color-error: oklch(0.65 0.22 25);           /* --error, losses */
-      --color-code-bg: oklch(0.13 0.003 60);
-      --color-input-bg: oklch(0.19 0.003 60);
-      --color-input-border: oklch(0.92 0.003 70 / 0.09);
-      --color-user-bubble: oklch(0.23 0.004 60);
-      --color-user-bubble-text: oklch(0.85 0.005 80);
-      --color-on-accent: oklch(0.16 0.03 50);       /* dark ink on ember */
-      --color-disabled-bg: oklch(0.23 0.004 60);
-      --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.5), 0 0 0 1px oklch(0.92 0.003 70 / 0.04);
-      --shadow-lg: 0 18px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px oklch(0.92 0.003 70 / 0.06);
+      --color-bg: oklch(0.165 0.003 230);            /* --bg-primary, near black */
+      --color-bg-secondary: oklch(0.205 0.003 230);  /* --bg-secondary, graphite cards */
+      --color-bg-tertiary: oklch(0.245 0.003 230);   /* --bg-tertiary, elevated */
+      --color-surface: oklch(0.205 0.003 230);
+      --color-sidebar: oklch(0.165 0.003 230 / 0.86);
+      --color-border: oklch(1 0 0 / 0.08);           /* --border-color, hairline */
+      --color-border-subtle: oklch(1 0 0 / 0.05);
+      --color-text: oklch(0.9 0 0);                  /* --text-primary */
+      --color-text-secondary: oklch(0.72 0 0);       /* --text-secondary */
+      --color-text-tertiary: oklch(0.56 0 0);        /* --text-tertiary */
+      --color-text-inverse: oklch(0.165 0.003 230);
+      --color-accent: oklch(0.97 0 0);               /* --accent-primary, white metal */
+      --color-accent-hover: oklch(0.88 0 0);         /* --accent-hover */
+      --color-accent-subtle: oklch(1 0 0 / 0.07);
+      --color-accent-glow: hsl(222 100% 86% / 0.22); /* --glint */
+      --color-accent-blue-subtle: hsl(222 100% 86% / 0.07);
+      --color-accent-amber: hsl(38 38% 68%);         /* --chart-3, sand */
+      --color-accent-amber-hover: hsl(38 38% 76%);
+      --color-accent-amber-subtle: hsl(38 38% 68% / 0.12);
+      --color-accent-purple: hsl(265 32% 72%);       /* --chart-5, lilac */
+      --color-accent-purple-hover: hsl(265 32% 80%);
+      --color-accent-purple-subtle: hsl(265 32% 72% / 0.12);
+      --color-success: oklch(0.75 0.18 145);         /* --success, gains only */
+      --color-warning: hsl(42 80% 62%);              /* --warning */
+      --color-error: oklch(0.65 0.22 25);            /* --error, losses */
+      --color-code-bg: oklch(0.14 0.003 230);
+      --color-input-bg: oklch(0.19 0.003 230);
+      --color-input-border: oklch(1 0 0 / 0.08);
+      --color-user-bubble: oklch(0.245 0.003 230);
+      --color-user-bubble-text: oklch(0.9 0 0);
+      --color-on-accent: oklch(0.17 0.003 230);      /* dark ink on white metal */
+      --color-disabled-bg: oklch(0.245 0.003 230);
+      --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.5), 0 0 0 1px oklch(1 0 0 / 0.04);
+      --shadow-lg: 0 18px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px oklch(1 0 0 / 0.06);
     }
   }
 
@@ -122,17 +123,13 @@
   }
 }
 
-/* Calmer backdrop. Upstream's accent wash turns muddy in ember, so here it is a
-   faint ember pool at the top and a faint frost pool at the bottom, over an
-   uncoloured grain. */
+/* Calmer backdrop: no colour wash, only upstream's grain, uncoloured and faint. */
 @layer components {
   .hud-backdrop {
-    background-image:
-      radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--color-accent) 4%, transparent), transparent 40%),
-      radial-gradient(circle at 85% 110%, var(--color-accent-blue-subtle), transparent 46%);
+    background-image: none;
   }
   .hud-backdrop::after {
     filter: grayscale(1);
-    opacity: 0.3;
+    opacity: 0.22;
   }
 }

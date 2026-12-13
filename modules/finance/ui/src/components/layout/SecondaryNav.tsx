@@ -20,7 +20,7 @@ import { useStockDetail } from '@/contexts/StockDetailContext';
 import { API_BASE_URL } from '@/config/api';
 import { cn } from '@/lib/utils';
 
-// The main navigation, shown in the orbit dock (Ember Graphite redesign).
+// The main navigation, shown in the orbit dock (Monochrome Lab redesign).
 const NAV_TABS: OrbitDockItem[] = [
   { id: '/', to: '/', label: 'Overview', icon: LayoutGrid },
   { id: '/workspace', to: '/workspace', label: 'Workspace', icon: FileText },
@@ -216,7 +216,7 @@ function StockSearch() {
           onFocus={() => results.length > 0 && setShowDropdown(true)}
           placeholder="Search stocks..."
           aria-label="Search stocks"
-          className="peer h-8 w-8 cursor-pointer rounded-[9px] border border-border bg-card/70 pl-8 pr-3 text-xs text-foreground placeholder:text-transparent transition-[width,border-color] duration-200 focus:w-48 focus:cursor-text focus:outline-none focus:border-ember/60 focus:placeholder:text-dim min-[1500px]:w-44 min-[1500px]:cursor-text min-[1500px]:placeholder:text-dim 2xl:w-56"
+          className="peer h-8 w-8 cursor-pointer rounded-[9px] border border-border bg-card/70 pl-8 pr-3 text-xs text-foreground placeholder:text-transparent transition-[width,border-color] duration-200 focus:w-48 focus:cursor-text focus:outline-none focus:border-foreground/40 focus:placeholder:text-dim min-[1500px]:w-44 min-[1500px]:cursor-text min-[1500px]:placeholder:text-dim 2xl:w-56"
         />
       </div>
 

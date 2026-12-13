@@ -1,7 +1,7 @@
 /*
  * OrbitDock: the floating navigation strip. Items near the pointer swell a
  * little wider and taller and drop a few pixels, on a spring, like a dock; the
- * current page is the one inverted chip. Keyboard focus gets the same lift.
+ * current page is the polished metal chip. Keyboard focus gets the same lift.
  *
  * Jarvis CFO: modelled on ThreeUI's AnimatedTopDock, "sable" variant (MIT, Meng
  * To), with the settings Andreas picked (proximity 122, spring 0.10, damping

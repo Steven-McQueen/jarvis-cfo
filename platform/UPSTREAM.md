@@ -25,8 +25,8 @@ commit above and applies that diff here with a three-way merge, then updates thi
 - `src/openjarvis/server/finance_mount.py` (new) and `server/app.py`: the server serves the AlphaStream UI build at `/finance-app/` and forwards `/finance-api/` to the finance backend on 8001 (event streams, such as chat answers, are relayed as they arrive).
 - `src/openjarvis/system/orchestrator.py`: tools named in a scheduled task or `ask(tools=[...])` also resolve against MCP server tools (the finance tools), instead of being dropped.
 - `src/openjarvis/server/middleware.py`: `/finance-app` and `/finance-api` responses may be framed by Jarvis and load web resources (market data, logos, sign-in).
-- `frontend/src/pages/FinancePage.tsx` (new; shows the finance app scaled to 65%, and only once it answers, retrying every 3 s), `App.tsx`, `components/Sidebar/Sidebar.tsx`: **Finance** in the sidebar shows the finance app.
-- `frontend/src/styles/jarvis-cfo-theme.css` (new), `main.tsx`: AlphaStream colours and fonts over the OpenJarvis palette (Ember Graphite since PR 26: ember accent on graphite, frost secondary, and a calmer `.hud-backdrop` wash and grain).
+- `frontend/src/pages/FinancePage.tsx` (new; shows the finance app scaled to 65%, and only once it answers, retrying every 3 s), `App.tsx`, `components/Sidebar/Sidebar.tsx`: **Finance** in the sidebar shows the finance app; the active item is a plain tint, without upstream's glowing side bar (PR 26).
+- `frontend/src/styles/jarvis-cfo-theme.css` (new), `main.tsx`: AlphaStream colours and fonts over the OpenJarvis palette (Monochrome Lab since PR 26: black, white and grey, a white metal accent with dark ink, and a plain `.hud-backdrop` with faint grain).
 - `frontend/vite.config.ts`: the offline service worker leaves `/finance-app` and `/finance-api` to the server.
 - `frontend/src-tauri/tauri.conf.json`: the desktop app may frame the local server (for the Finance page).
 - `frontend/src/App.tsx`: the analytics/leaderboard pop-up no longer opens by itself.

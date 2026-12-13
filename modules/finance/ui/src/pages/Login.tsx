@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthStage } from '@/components/auth/AuthStage';
-import { GlassButton } from '@/components/motion/GlassButton';
+import { MetalButton } from '@/components/motion/MetalButton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { z } from 'zod';
@@ -29,7 +29,7 @@ export default function Login() {
   if (authLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
-        <Loader2 className="h-6 w-6 animate-spin text-ember" />
+        <Loader2 className="h-6 w-6 animate-spin text-foreground" />
       </div>
     );
   }
@@ -74,7 +74,7 @@ export default function Login() {
       footer={
         <>
           No account yet?{' '}
-          <Link to="/signup" className="text-foreground underline decoration-ember/60 underline-offset-4 hover:decoration-ember">
+          <Link to="/signup" className="text-foreground underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground">
             Create one
           </Link>
         </>
@@ -88,7 +88,7 @@ export default function Login() {
               </Alert>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email" className="font-label text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">Email</Label>
+              <Label htmlFor="email" className="text-[13px] font-normal text-muted-foreground">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -101,7 +101,7 @@ export default function Login() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="font-label text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">Password</Label>
+              <Label htmlFor="password" className="text-[13px] font-normal text-muted-foreground">Password</Label>
               <Input
                 id="password"
                 type="password"
@@ -113,7 +113,7 @@ export default function Login() {
                 className="h-11 bg-card/60"
               />
             </div>
-        <GlassButton type="submit" finish="ember" size="lg" className="mt-2 w-full" disabled={isLoading}>
+        <MetalButton type="submit" finish="solid" size="lg" className="mt-2 w-full" disabled={isLoading}>
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -122,7 +122,7 @@ export default function Login() {
           ) : (
             'Sign in'
           )}
-        </GlassButton>
+        </MetalButton>
       </form>
     </AuthStage>
   );

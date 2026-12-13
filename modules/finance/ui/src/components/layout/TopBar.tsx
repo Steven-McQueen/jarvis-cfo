@@ -11,10 +11,10 @@ interface TopBarProps {
   onCommandPaletteOpen?: () => void;
 }
 
-/** A small mono status chip with a dot: market state and regime. */
+/** A small status chip with a dot: market state and regime. */
 function StatusChip({ label, value, tone }: { label: string; value: string; tone: 'positive' | 'negative' | 'warning' | 'muted' }) {
   return (
-    <span className="inline-flex h-6 items-center gap-2 rounded-md border border-border bg-card/60 px-2 font-label text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+    <span className="inline-flex h-6 items-center gap-2 rounded-md border border-border bg-card/60 px-2 text-[11.5px] text-muted-foreground">
       <span
         aria-hidden="true"
         className={cn(
@@ -43,8 +43,7 @@ export function TopBar({ onCommandPaletteOpen }: TopBarProps) {
           <span className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-border bg-card">
             <AlphaStreamMark className="h-4 w-4 text-brand" />
           </span>
-          <span className="text-[14px] font-semibold tracking-tight">AlphaStream</span>
-          <span className="hidden font-label text-[10px] uppercase tracking-[0.18em] text-muted-foreground xl:inline">Intelligence</span>
+          <span className="text-[14px] font-semibold tracking-[-0.02em]">AlphaStream</span>
         </Link>
 
         <StatusChip label="Market" value={marketState.status} tone={isMarketOpen ? 'positive' : 'muted'} />
@@ -66,7 +65,7 @@ export function TopBar({ onCommandPaletteOpen }: TopBarProps) {
         </Link>
         <button
           onClick={onCommandPaletteOpen}
-          className="flex h-7 items-center gap-1.5 rounded-md border border-border px-2 font-label text-[10.5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="flex h-7 items-center gap-1.5 rounded-md border border-border px-2 text-[11.5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <Command className="h-3 w-3" />
           <span>K</span>

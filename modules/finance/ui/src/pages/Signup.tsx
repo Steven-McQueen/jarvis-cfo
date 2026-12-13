@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthStage } from '@/components/auth/AuthStage';
-import { GlassButton } from '@/components/motion/GlassButton';
+import { MetalButton } from '@/components/motion/MetalButton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { z } from 'zod';
@@ -79,12 +79,12 @@ export default function Signup() {
         footer={null}
       >
         <div className="flex items-center gap-3 rounded-lg border border-border bg-card/60 px-4 py-3 text-sm text-muted-foreground">
-          <CheckCircle className="h-4 w-4 flex-none text-ember" strokeWidth={1.8} />
+          <CheckCircle className="h-4 w-4 flex-none text-foreground" strokeWidth={1.8} />
           We sent it to {email}.
         </div>
-        <GlassButton finish="ember" size="lg" className="mt-6 w-full" asChild>
+        <MetalButton finish="solid" size="lg" className="mt-6 w-full" asChild>
           <Link to="/login">Go to sign in</Link>
-        </GlassButton>
+        </MetalButton>
       </AuthStage>
     );
   }
@@ -97,7 +97,7 @@ export default function Signup() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="text-foreground underline decoration-ember/60 underline-offset-4 hover:decoration-ember">
+          <Link to="/login" className="text-foreground underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground">
             Sign in
           </Link>
         </>
@@ -111,7 +111,7 @@ export default function Signup() {
               </Alert>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email" className="font-label text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">Email</Label>
+              <Label htmlFor="email" className="text-[13px] font-normal text-muted-foreground">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -124,7 +124,7 @@ export default function Signup() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="font-label text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">Password</Label>
+              <Label htmlFor="password" className="text-[13px] font-normal text-muted-foreground">Password</Label>
               <Input
                 id="password"
                 type="password"
@@ -137,7 +137,7 @@ export default function Signup() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword" className="font-label text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">Confirm password</Label>
+              <Label htmlFor="confirmPassword" className="text-[13px] font-normal text-muted-foreground">Confirm password</Label>
               <Input
                 id="confirmPassword"
                 type="password"
@@ -149,7 +149,7 @@ export default function Signup() {
                 className="h-11 bg-card/60"
               />
             </div>
-        <GlassButton type="submit" finish="ember" size="lg" className="mt-2 w-full" disabled={isLoading}>
+        <MetalButton type="submit" finish="solid" size="lg" className="mt-2 w-full" disabled={isLoading}>
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -158,7 +158,7 @@ export default function Signup() {
           ) : (
             'Sign up'
           )}
-        </GlassButton>
+        </MetalButton>
       </form>
     </AuthStage>
   );

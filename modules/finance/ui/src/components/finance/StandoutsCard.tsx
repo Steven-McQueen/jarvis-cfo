@@ -77,7 +77,7 @@ export function StandoutsCard() {
   const getTagColor = (tag: string) => {
     if (tag.includes('High') || tag.includes('Beat')) return 'bg-positive/20 text-positive border-positive/30';
     if (tag.includes('Insider')) return TAG_TONES.caution;
-    if (tag.includes('Upgrade') || tag.includes('Growth')) return TAG_TONES.frost;
+    if (tag.includes('Upgrade') || tag.includes('Growth')) return TAG_TONES.sky;
     if (tag.includes('Momentum') || tag.includes('Breakout')) return TAG_TONES.lilac;
     if (tag.includes('Dividend')) return TAG_TONES.sand;
     return TAG_TONES.neutral;

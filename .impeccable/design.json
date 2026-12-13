@@ -1,0 +1,759 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T15:30:40+00:00",
+  "title": "Design System: AlphaStream Intelligence",
+  "extensions": {
+    "colorMeta": {
+      "lab-black": {
+        "role": "neutral",
+        "displayName": "Lab Black",
+        "canonical": "oklch(0.165 0.003 230)",
+        "tonalRamp": [
+          "oklch(0.150 0.001 230.0)",
+          "oklch(0.264 0.001 230.0)",
+          "oklch(0.379 0.002 230.0)",
+          "oklch(0.493 0.002 230.0)",
+          "oklch(0.607 0.003 230.0)",
+          "oklch(0.721 0.002 230.0)",
+          "oklch(0.836 0.002 230.0)",
+          "oklch(0.950 0.001 230.0)"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "oklch(0.205 0.003 230)",
+        "tonalRamp": [
+          "oklch(0.150 0.001 230.0)",
+          "oklch(0.264 0.001 230.0)",
+          "oklch(0.379 0.002 230.0)",
+          "oklch(0.493 0.002 230.0)",
+          "oklch(0.607 0.003 230.0)",
+          "oklch(0.721 0.002 230.0)",
+          "oklch(0.836 0.002 230.0)",
+          "oklch(0.950 0.001 230.0)"
+        ]
+      },
+      "graphite-raised": {
+        "role": "neutral",
+        "displayName": "Graphite Raised",
+        "canonical": "oklch(0.245 0.003 230)",
+        "tonalRamp": [
+          "oklch(0.150 0.001 230.0)",
+          "oklch(0.264 0.001 230.0)",
+          "oklch(0.379 0.002 230.0)",
+          "oklch(0.493 0.002 230.0)",
+          "oklch(0.607 0.003 230.0)",
+          "oklch(0.721 0.002 230.0)",
+          "oklch(0.836 0.002 230.0)",
+          "oklch(0.950 0.001 230.0)"
+        ]
+      },
+      "graphite-hover": {
+        "role": "neutral",
+        "displayName": "Graphite Hover",
+        "canonical": "oklch(0.285 0.003 230)",
+        "tonalRamp": [
+          "oklch(0.150 0.001 230.0)",
+          "oklch(0.264 0.001 230.0)",
+          "oklch(0.379 0.002 230.0)",
+          "oklch(0.493 0.002 230.0)",
+          "oklch(0.607 0.003 230.0)",
+          "oklch(0.721 0.002 230.0)",
+          "oklch(0.836 0.002 230.0)",
+          "oklch(0.950 0.001 230.0)"
+        ]
+      },
+      "graphite-card-top": {
+        "role": "neutral",
+        "displayName": "Graphite Card Top",
+        "canonical": "hsl(200 5% 11.5%)",
+        "tonalRamp": [
+          "oklch(0.150 0.001 229.0)",
+          "oklch(0.264 0.002 229.0)",
+          "oklch(0.379 0.002 229.0)",
+          "oklch(0.493 0.003 229.0)",
+          "oklch(0.607 0.003 229.0)",
+          "oklch(0.721 0.003 229.0)",
+          "oklch(0.836 0.002 229.0)",
+          "oklch(0.950 0.001 229.0)"
+        ]
+      },
+      "graphite-card-foot": {
+        "role": "neutral",
+        "displayName": "Graphite Card Foot",
+        "canonical": "hsl(200 5% 8.5%)",
+        "tonalRamp": [
+          "oklch(0.150 0.001 228.9)",
+          "oklch(0.264 0.001 228.9)",
+          "oklch(0.379 0.002 228.9)",
+          "oklch(0.493 0.002 228.9)",
+          "oklch(0.607 0.003 228.9)",
+          "oklch(0.721 0.002 228.9)",
+          "oklch(0.836 0.002 228.9)",
+          "oklch(0.950 0.001 228.9)"
+        ]
+      },
+      "shadcn-card": {
+        "role": "neutral",
+        "displayName": "Shadcn Card",
+        "canonical": "hsl(200 5% 10%)",
+        "tonalRamp": [
+          "oklch(0.150 0.001 228.9)",
+          "oklch(0.264 0.001 228.9)",
+          "oklch(0.379 0.002 228.9)",
+          "oklch(0.493 0.003 228.9)",
+          "oklch(0.607 0.003 228.9)",
+          "oklch(0.721 0.002 228.9)",
+          "oklch(0.836 0.002 228.9)",
+          "oklch(0.950 0.001 228.9)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "hsl(0 0% 95%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "body-ink": {
+        "role": "neutral",
+        "displayName": "Body Ink",
+        "canonical": "oklch(0.9 0 0)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 0.0)",
+          "oklch(0.264 0.000 0.0)",
+          "oklch(0.379 0.000 0.0)",
+          "oklch(0.493 0.000 0.0)",
+          "oklch(0.607 0.000 0.0)",
+          "oklch(0.721 0.000 0.0)",
+          "oklch(0.836 0.000 0.0)",
+          "oklch(0.950 0.000 0.0)"
+        ]
+      },
+      "grey": {
+        "role": "neutral",
+        "displayName": "Grey",
+        "canonical": "hsl(0 0% 60%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "grey-faint": {
+        "role": "neutral",
+        "displayName": "Grey Faint",
+        "canonical": "oklch(0.56 0 0)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 0.0)",
+          "oklch(0.264 0.000 0.0)",
+          "oklch(0.379 0.000 0.0)",
+          "oklch(0.493 0.000 0.0)",
+          "oklch(0.607 0.000 0.0)",
+          "oklch(0.721 0.000 0.0)",
+          "oklch(0.836 0.000 0.0)",
+          "oklch(0.950 0.000 0.0)"
+        ]
+      },
+      "cool-silver": {
+        "role": "secondary",
+        "displayName": "Cool Silver",
+        "canonical": "oklch(0.82 0.035 255)",
+        "tonalRamp": [
+          "oklch(0.150 0.009 255.0)",
+          "oklch(0.264 0.015 255.0)",
+          "oklch(0.379 0.022 255.0)",
+          "oklch(0.493 0.029 255.0)",
+          "oklch(0.607 0.035 255.0)",
+          "oklch(0.721 0.028 255.0)",
+          "oklch(0.836 0.021 255.0)",
+          "oklch(0.950 0.015 255.0)"
+        ]
+      },
+      "white-metal": {
+        "role": "primary",
+        "displayName": "White Metal",
+        "canonical": "hsl(0 0% 96%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "metal-hi": {
+        "role": "primary",
+        "displayName": "Metal Hi",
+        "canonical": "hsl(0 0% 100%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "metal-mid": {
+        "role": "primary",
+        "displayName": "Metal Mid",
+        "canonical": "hsl(0 0% 91%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "metal-lo": {
+        "role": "primary",
+        "displayName": "Metal Lo",
+        "canonical": "hsl(0 0% 81%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "metal-ink": {
+        "role": "primary",
+        "displayName": "Metal Ink",
+        "canonical": "hsl(200 6% 7%)",
+        "tonalRamp": [
+          "oklch(0.150 0.001 229.0)",
+          "oklch(0.264 0.001 229.0)",
+          "oklch(0.379 0.002 229.0)",
+          "oklch(0.493 0.002 229.0)",
+          "oklch(0.607 0.003 229.0)",
+          "oklch(0.721 0.002 229.0)",
+          "oklch(0.836 0.002 229.0)",
+          "oklch(0.950 0.001 229.0)"
+        ]
+      },
+      "pill-dark": {
+        "role": "neutral",
+        "displayName": "Pill Dark",
+        "canonical": "hsl(0 0% 2%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "pill-mid": {
+        "role": "neutral",
+        "displayName": "Pill Mid",
+        "canonical": "hsl(0 0% 16%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "pill-light": {
+        "role": "neutral",
+        "displayName": "Pill Light",
+        "canonical": "hsl(0 0% 29%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "glint": {
+        "role": "secondary",
+        "displayName": "Glint",
+        "canonical": "hsl(222 100% 86%)",
+        "tonalRamp": [
+          "oklch(0.150 0.018 266.7)",
+          "oklch(0.264 0.033 266.7)",
+          "oklch(0.379 0.047 266.7)",
+          "oklch(0.493 0.061 266.7)",
+          "oklch(0.607 0.073 266.7)",
+          "oklch(0.721 0.059 266.7)",
+          "oklch(0.836 0.045 266.7)",
+          "oklch(0.950 0.031 266.7)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(1 0 0 / 0.08)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 0.0)",
+          "oklch(0.264 0.000 0.0)",
+          "oklch(0.379 0.000 0.0)",
+          "oklch(0.493 0.000 0.0)",
+          "oklch(0.607 0.000 0.0)",
+          "oklch(0.721 0.000 0.0)",
+          "oklch(0.836 0.000 0.0)",
+          "oklch(0.950 0.000 0.0)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border",
+        "canonical": "hsl(200 4% 16%)",
+        "tonalRamp": [
+          "oklch(0.150 0.001 228.9)",
+          "oklch(0.264 0.002 228.9)",
+          "oklch(0.379 0.002 228.9)",
+          "oklch(0.493 0.003 228.9)",
+          "oklch(0.607 0.004 228.9)",
+          "oklch(0.721 0.003 228.9)",
+          "oklch(0.836 0.002 228.9)",
+          "oklch(0.950 0.002 228.9)"
+        ]
+      },
+      "ring": {
+        "role": "neutral",
+        "displayName": "Ring",
+        "canonical": "hsl(0 0% 82%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "gain": {
+        "role": "data",
+        "displayName": "Gain",
+        "canonical": "hsl(145 70% 50%)",
+        "tonalRamp": [
+          "oklch(0.150 0.050 151.2)",
+          "oklch(0.264 0.088 151.2)",
+          "oklch(0.379 0.126 151.2)",
+          "oklch(0.493 0.163 151.2)",
+          "oklch(0.607 0.197 151.2)",
+          "oklch(0.721 0.159 151.2)",
+          "oklch(0.836 0.121 151.2)",
+          "oklch(0.950 0.083 151.2)"
+        ]
+      },
+      "loss": {
+        "role": "data",
+        "displayName": "Loss",
+        "canonical": "hsl(0 85% 55%)",
+        "tonalRamp": [
+          "oklch(0.150 0.057 27.3)",
+          "oklch(0.264 0.100 27.3)",
+          "oklch(0.379 0.144 27.3)",
+          "oklch(0.493 0.187 27.3)",
+          "oklch(0.607 0.225 27.3)",
+          "oklch(0.721 0.182 27.3)",
+          "oklch(0.836 0.138 27.3)",
+          "oklch(0.950 0.095 27.3)"
+        ]
+      },
+      "caution": {
+        "role": "data",
+        "displayName": "Caution",
+        "canonical": "hsl(42 80% 62%)",
+        "tonalRamp": [
+          "oklch(0.150 0.034 85.6)",
+          "oklch(0.264 0.060 85.6)",
+          "oklch(0.379 0.085 85.6)",
+          "oklch(0.493 0.111 85.6)",
+          "oklch(0.607 0.134 85.6)",
+          "oklch(0.721 0.108 85.6)",
+          "oklch(0.836 0.082 85.6)",
+          "oklch(0.950 0.056 85.6)"
+        ]
+      },
+      "chart-1-white": {
+        "role": "data",
+        "displayName": "Chart 1 White",
+        "canonical": "hsl(0 0% 88%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "chart-2-sky": {
+        "role": "data",
+        "displayName": "Chart 2 Sky",
+        "canonical": "hsl(218 60% 72%)",
+        "tonalRamp": [
+          "oklch(0.150 0.022 261.1)",
+          "oklch(0.264 0.038 261.1)",
+          "oklch(0.379 0.054 261.1)",
+          "oklch(0.493 0.071 261.1)",
+          "oklch(0.607 0.085 261.1)",
+          "oklch(0.721 0.069 261.1)",
+          "oklch(0.836 0.052 261.1)",
+          "oklch(0.950 0.036 261.1)"
+        ]
+      },
+      "chart-3-sand": {
+        "role": "data",
+        "displayName": "Chart 3 Sand",
+        "canonical": "hsl(38 38% 68%)",
+        "tonalRamp": [
+          "oklch(0.150 0.015 81.2)",
+          "oklch(0.264 0.026 81.2)",
+          "oklch(0.379 0.037 81.2)",
+          "oklch(0.493 0.048 81.2)",
+          "oklch(0.607 0.058 81.2)",
+          "oklch(0.721 0.047 81.2)",
+          "oklch(0.836 0.036 81.2)",
+          "oklch(0.950 0.025 81.2)"
+        ]
+      },
+      "chart-4-slate": {
+        "role": "data",
+        "displayName": "Chart 4 Slate",
+        "canonical": "hsl(0 0% 52%)",
+        "tonalRamp": [
+          "oklch(0.150 0.000 89.9)",
+          "oklch(0.264 0.000 89.9)",
+          "oklch(0.379 0.000 89.9)",
+          "oklch(0.493 0.000 89.9)",
+          "oklch(0.607 0.000 89.9)",
+          "oklch(0.721 0.000 89.9)",
+          "oklch(0.836 0.000 89.9)",
+          "oklch(0.950 0.000 89.9)"
+        ]
+      },
+      "chart-5-lilac": {
+        "role": "data",
+        "displayName": "Chart 5 Lilac",
+        "canonical": "hsl(265 32% 72%)",
+        "tonalRamp": [
+          "oklch(0.150 0.017 303.8)",
+          "oklch(0.264 0.030 303.8)",
+          "oklch(0.379 0.043 303.8)",
+          "oklch(0.493 0.056 303.8)",
+          "oklch(0.607 0.067 303.8)",
+          "oklch(0.721 0.054 303.8)",
+          "oklch(0.836 0.041 303.8)",
+          "oklch(0.950 0.028 303.8)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline only; 52px mobile, 80px desktop, 96px from 1760px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Two-tone section and sign-in headings; 40px mobile, 56px desktop, 64px from 1760px."
+      },
+      "accent-serif": {
+        "displayName": "Accent serif",
+        "purpose": "The one grey Source Serif italic phrase per surface."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Bento card titles (20px on half-width cards)."
+      },
+      "body-lead": {
+        "displayName": "Body lead",
+        "purpose": "The sentence under a headline, grey, max 50 to 52ch; 18px from 1760px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Card text, FAQ answers, sign-in intro."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sentence-case control and nav labels (12.5 to 13.5px)."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Chips, status lines, footnotes; tabular numbers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "metal-rest",
+        "value": "inset 0 1px hsl(var(--metal-hi) / 0.9), 0 1px 2px hsl(var(--shadow-deep) / 0.4)",
+        "purpose": "Solid metal button at rest."
+      },
+      {
+        "name": "metal-hover",
+        "value": "inset 0 1px hsl(var(--metal-hi)), 0 2px 6px hsl(var(--shadow-deep) / 0.45)",
+        "purpose": "Solid metal button on hover."
+      },
+      {
+        "name": "pill-bevel",
+        "value": "inset 0 1px hsl(var(--hairline) / 0.18), inset 0 -1px hsl(var(--shadow-deep) / 0.5), 0 1px 2px hsl(var(--shadow-deep) / 0.5)",
+        "purpose": "Liquid-metal navigation pills."
+      },
+      {
+        "name": "overlay",
+        "value": "0 16px 40px oklch(0 0 0 / 0.45)",
+        "purpose": "Menus and popovers floating over content."
+      },
+      {
+        "name": "card-light",
+        "value": "radial-gradient(90% 60% at 0% 0%, hsl(var(--hairline) / 0.075), transparent 65%)",
+        "purpose": "The soft top-left light inside graphite cards (a background layer, not a shadow)."
+      },
+      {
+        "name": "frost",
+        "value": "backdrop-filter: blur(16px)",
+        "purpose": "Ghost buttons and the dock track."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-lab",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every entrance, reveal, stroke draw and the metal shine."
+      },
+      {
+        "name": "line-rise",
+        "value": "translateY(108%) to none, 1.05s, lines staggered 0.12s",
+        "purpose": "Hero headline lines rising out of a mask."
+      },
+      {
+        "name": "fade-up",
+        "value": "opacity 0 and 10px to settled, 0.9s",
+        "purpose": "Hero copy and buttons."
+      },
+      {
+        "name": "reveal",
+        "value": "opacity 0 and 14px to settled, 0.9s, 90ms stagger",
+        "purpose": "Scroll reveals of headings and cards."
+      },
+      {
+        "name": "stroke-draw",
+        "value": "stroke-dashoffset 1 to 0, 1.6s; labels fade 0.8s",
+        "purpose": "Line diagrams drawing once on entering view."
+      },
+      {
+        "name": "metal-shine",
+        "value": "translateX(-120%) to 120%, 0.6s",
+        "purpose": "Light band crossing metal buttons and pills on hover."
+      },
+      {
+        "name": "control",
+        "value": "0.2s to 0.3s ease",
+        "purpose": "Colour, border and shadow changes on controls."
+      },
+      {
+        "name": "dock-spring",
+        "value": "proximity 122, spring 0.10, damping 0.50, width 11, height 12, drop 3.5",
+        "purpose": "The orbit dock's spring lift toward the pointer."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "settled state",
+        "purpose": "Under prefers-reduced-motion every piece shows its final state; the wave draws one still frame."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "shell-wide",
+        "value": "1760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Solid Metal Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action of a view.",
+      "html": "<button class=\"ds-metal ds-metal-solid\">Open the Workspace <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-metal{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:7px;border:1px solid transparent;font:500 14.5px/1 var(--font-body);letter-spacing:-0.02em;cursor:pointer;transition:box-shadow .3s ease,border-color .3s ease,transform .3s cubic-bezier(0.16, 1, 0.3, 1)}.ds-metal svg{width:15px;height:15px}.ds-metal::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 30%,hsl(var(--hairline)/.28) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s cubic-bezier(0.16, 1, 0.3, 1)}.ds-metal:hover::after{transform:translateX(120%)}.ds-metal:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:3px}.ds-metal:active{transform:translateY(1px)}.ds-metal-solid{color:hsl(var(--primary-foreground));border-color:hsl(var(--metal-hi));background:linear-gradient(180deg,hsl(var(--metal-hi)) 0%,hsl(var(--metal-mid)) 48%,hsl(var(--metal-lo)) 100%);box-shadow:inset 0 1px hsl(var(--metal-hi)/.9),0 1px 2px hsl(var(--shadow-deep)/.4)}.ds-metal-solid:hover{box-shadow:inset 0 1px hsl(var(--metal-hi)),0 2px 6px hsl(var(--shadow-deep)/.45)}"
+    },
+    {
+      "name": "Ghost Metal Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Frosted glass with a brushed edge, beside the solid button.",
+      "html": "<button class=\"ds-ghost\">See how it works</button>",
+      "css": ".ds-ghost{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;height:46px;padding:0 22px;border-radius:7px;font:500 14.5px/1 var(--font-body);letter-spacing:-0.02em;color:hsl(var(--foreground));border:1px solid hsl(var(--metal-lo)/.4);background:linear-gradient(135deg,hsl(var(--hairline)/.1),hsl(var(--shadow-deep)/.5) 46%,hsl(var(--glint)/.08));backdrop-filter:blur(16px);cursor:pointer;transition:border-color .3s ease}.ds-ghost::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,hsl(var(--hairline)/.28) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s cubic-bezier(0.16, 1, 0.3, 1)}.ds-ghost:hover{border-color:hsl(var(--metal-mid)/.8)}.ds-ghost:hover::after{transform:translateX(120%)}.ds-ghost:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:3px}"
+    },
+    {
+      "name": "Liquid-Metal Nav Pills",
+      "kind": "nav",
+      "refersTo": "nav-pill",
+      "description": "One pill per page section in the welcome header.",
+      "html": "<nav class=\"ds-pills\"><a href=\"#\">Product</a><a href=\"#\">How it works</a><a href=\"#\">Questions</a></nav>",
+      "css": ".ds-pills{display:flex;gap:8px}.ds-pills a{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:7px;border:1px solid hsl(var(--metal-lo)/.4);color:hsl(var(--foreground)/.92);font:500 13px/1 var(--font-body);letter-spacing:-0.01em;text-decoration:none;background:linear-gradient(105deg,hsl(var(--pill-dark)) 0%,hsl(var(--pill-mid)) 48%,hsl(var(--pill-light)) 100%);box-shadow:inset 0 1px hsl(var(--hairline)/.18),inset 0 -1px hsl(var(--shadow-deep)/.5),0 1px 2px hsl(var(--shadow-deep)/.5);transition:color .2s ease,border-color .2s ease}.ds-pills a::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,hsl(var(--hairline)/.22) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s cubic-bezier(0.16, 1, 0.3, 1)}.ds-pills a:hover,.ds-pills a:focus-visible{color:hsl(var(--foreground));border-color:hsl(var(--metal-mid)/.85);outline:none}.ds-pills a:hover::after{transform:translateX(120%)}"
+    },
+    {
+      "name": "Orbit Dock",
+      "kind": "nav",
+      "refersTo": "dock",
+      "description": "The app's page dock; the current page is the white metal chip.",
+      "html": "<nav class=\"ds-dock\"><a href=\"#\" aria-current=\"page\">Workspace</a><a href=\"#\">Investing</a><a href=\"#\">News</a><a href=\"#\">Portfolio</a></nav>",
+      "css": ".ds-dock{display:inline-flex;gap:2px;height:36px;padding:3px;border:1px solid hsl(var(--hairline)/.08);border-radius:9px;background:hsl(var(--pill-dark)/.72);backdrop-filter:blur(16px)}.ds-dock a{display:inline-flex;align-items:center;height:28px;padding:0 11px;border:1px solid transparent;border-radius:6px;color:hsl(var(--muted-foreground));font:500 12.5px/1 var(--font-body);letter-spacing:-0.01em;text-decoration:none;transition:color .2s ease,background-color .2s ease,border-color .2s ease}.ds-dock a:hover{color:hsl(var(--foreground));background:hsl(var(--hairline)/.06)}.ds-dock a:focus-visible{outline:none;color:hsl(var(--foreground));border-color:hsl(var(--ring)/.7)}.ds-dock a[aria-current=page]{color:hsl(var(--primary-foreground));border-color:hsl(var(--metal-hi));background:linear-gradient(180deg,hsl(var(--metal-hi)) 0%,hsl(var(--metal-mid)) 48%,hsl(var(--metal-lo)) 100%);box-shadow:inset 0 1px hsl(var(--metal-hi)/.9)}"
+    },
+    {
+      "name": "Graphite Card",
+      "kind": "card",
+      "refersTo": "card-graphite",
+      "description": "Agentlab card: gradient, 6 percent hairline, top-left light, a gridded diagram panel inside.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-panel\"><svg viewBox=\"0 0 200 80\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"><path d=\"M10 60 C 60 60, 70 20, 120 20 S 180 40, 190 30\"/><circle cx=\"120\" cy=\"20\" r=\"2.5\" fill=\"currentColor\"/></svg></div><h3>Every figure has a source.</h3><p>Each number links to the filing or feed it came from.</p></div>",
+      "css": ".ds-card{max-width:420px;padding:12px;border:1px solid hsl(var(--hairline)/.06);border-radius:14px;background:radial-gradient(90% 60% at 0% 0%,hsl(var(--hairline)/.075),transparent 65%),linear-gradient(180deg,hsl(var(--graphite-hi)) 0%,hsl(var(--graphite-lo)) 100%);transition:border-color .3s ease;font-family:var(--font-body)}.ds-card:hover{border-color:hsl(var(--hairline)/.12)}.ds-panel{overflow:hidden;aspect-ratio:44/24;border:1px solid hsl(var(--hairline)/.06);border-radius:10px;background-color:hsl(var(--graphite-lo)/.7);background-image:linear-gradient(hsl(var(--hairline)/.035) 1px,transparent 1px),linear-gradient(90deg,hsl(var(--hairline)/.035) 1px,transparent 1px);background-size:24px 24px;color:hsl(var(--foreground));display:grid;place-items:center}.ds-panel svg{width:80%}.ds-card h3{margin:20px 16px 0;font-size:20px;font-weight:500;letter-spacing:-0.02em;color:hsl(var(--foreground))}.ds-card p{margin:8px 16px 16px;font-size:15px;line-height:1.625;color:hsl(var(--muted-foreground))}"
+    },
+    {
+      "name": "Two-tone Heading",
+      "kind": "custom",
+      "refersTo": "headline",
+      "description": "Inter lead in ink, follow-on in grey; the serif italic variant is spent once per surface.",
+      "html": "<h2 class=\"ds-heading\">Start your first <em>report.</em></h2>",
+      "css": ".ds-heading{font:500 56px/1.08 var(--font-body);letter-spacing:-0.04em;color:hsl(var(--foreground));margin:0}.ds-heading em{font-family:var(--font-page-heading);font-size:1.06em;font-weight:400;font-style:italic;letter-spacing:-0.02em;color:hsl(var(--muted-foreground))}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "Top-bar market and regime chip; the dot carries gain, loss or caution.",
+      "html": "<span class=\"ds-status\"><i></i>Market <b>Open</b></span>",
+      "css": ".ds-status{display:inline-flex;align-items:center;gap:8px;height:24px;padding:0 8px;border:1px solid hsl(var(--border));border-radius:6px;background:hsl(var(--card)/.6);font:400 11.5px/1 var(--font-body);color:hsl(var(--muted-foreground))}.ds-status i{width:6px;height:6px;border-radius:999px;background:hsl(var(--positive))}.ds-status b{font-weight:400;color:hsl(var(--foreground)/.9)}"
+    },
+    {
+      "name": "Category Tags",
+      "kind": "chip",
+      "refersTo": "tag-sky",
+      "description": "Chart tones at low fill; never green or red.",
+      "html": "<span class=\"ds-tag ds-sky\">Core Quality</span> <span class=\"ds-tag ds-lilac\">Growth</span> <span class=\"ds-tag ds-sand\">Income</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;border:1px solid;font:500 11.5px/1 var(--font-body)}.ds-sky{color:hsl(var(--chart-2));background:hsl(var(--chart-2)/.15);border-color:hsl(var(--chart-2)/.3)}.ds-lilac{color:hsl(var(--chart-5));background:hsl(var(--chart-5)/.15);border-color:hsl(var(--chart-5)/.3)}.ds-sand{color:hsl(var(--chart-3));background:hsl(var(--chart-3)/.15);border-color:hsl(var(--chart-3)/.3)}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "description": "App-bar search: hairline field that widens on focus.",
+      "html": "<input class=\"ds-search\" placeholder=\"Search tickers\" />",
+      "css": ".ds-search{height:32px;width:176px;padding:0 12px;border:1px solid hsl(var(--border));border-radius:9px;background:hsl(var(--card)/.7);color:hsl(var(--foreground));font:400 12px/1 var(--font-body);transition:width .2s,border-color .2s}.ds-search::placeholder{color:hsl(var(--text-dim))}.ds-search:focus{outline:none;width:192px;border-color:hsl(var(--foreground)/.4)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Monochrome Lab",
+    "overview": "A quiet black-and-white laboratory for stock research. The market's data is drawn as one moving white particle wave; the agent's work is shown as plain white line drawings on graphite. The UI itself has no hue: black ground, white ink, greys, and polished white metal for the one thing to do next. Colour appears only in data.\n\nThe world is tweaked from two free MotionSites templates: Vesper (agent-wave) gives the hero wave, the white metal buttons and the liquid-metal pills; Agentlab (atlas-lab) gives the graphite cards with a hairline edge and a soft top-left light, and the line diagrams that draw once. Everything is local: fonts are self-hosted through Fontsource, the wave is rendered live with OGL (no video, no CDN media), and there is a CSS fallback without WebGL.\n\nTwo densities share the palette. Persuade surfaces (welcome, splash, sign-in) are spacious and large-type; Operate surfaces (the app shell and pages) are a dense working terminal that borrows the type, palette and one move, the liquid-metal page dock.",
+    "keyCharacteristics": [
+      "Black ground, white ink, greys at 55 to 72 percent lightness; no brand hue.",
+      "One solid white metal action per view; everything else is frosted ghost glass, liquid-metal pills or plain grey text.",
+      "Inter for everything, with one grey Source Serif 4 italic phrase as the single accent.",
+      "Graphite cards: a vertical gradient, a 6 percent white hairline, a soft light in the top-left corner.",
+      "Green and red mean gain and loss, nothing else; chart series are white, sky, sand, slate, lilac.",
+      "Motion is settled and one-way: masked line rises, soft fades, strokes drawing once, the dock's spring lift."
+    ],
+    "rules": [
+      {
+        "name": "The No-Hue Rule",
+        "body": "The interface has no colour of its own. White is the action colour; every hue on screen is data.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gain-and-Loss Rule",
+        "body": "Green and red mean up and down. They are never an accent, a category, a chart series, a brand mark or a button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token Rule",
+        "body": "Every colour comes from `modules/finance/ui/src/index.css` (mapped through `tailwind.config.ts`, and into the OpenJarvis shell by `platform/openjarvis/frontend/src/styles/jarvis-cfo-theme.css`). Nothing is hardcoded in components.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Serif Phrase Rule",
+        "body": "The grey Source Serif italic phrase appears at most once per surface (hero, splash, sign-in panel). On the long welcome page the closing heading may echo it once; every section heading in between stays two-tone Inter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence-Case Rule",
+        "body": "Labels are sentence-case Inter. No uppercase tracking, no eyebrow labels above headings, no monospace labels; monospace is for code and tickers only.",
+        "section": "typography"
+      },
+      {
+        "name": "The 65 Percent Frame",
+        "body": "The app usually runs inside the OpenJarvis shell at 65 percent scale in a frame about 1900 CSS px wide. At `min-width: 1760px`, type and containers step up (display 96px, headline 64px, lead 18px, container 1440px) and the app dock shows icons and 13px labels.",
+        "section": "layout"
+      },
+      {
+        "name": "The Light-Not-Glow Rule",
+        "body": "Light lives inside surfaces (the card's top-left light, the shine that crosses metal on hover). No zero-offset glows, no coloured halos.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do give each view exactly one solid white metal action; pair it with a ghost button, never a second solid one.",
+      "Do write headings as two-tone Inter (ink lead, grey follow-on) and spend the grey Source Serif italic phrase at most once per surface.",
+      "Do use the chart tones in order (white, sky, sand, slate, lilac) for series and categories.",
+      "Do build cards from the graphite gradient, 6 percent hairline and top-left light; show the agent's work as white line drawings.",
+      "Do keep every colour and font a token from `index.css`, and self-host every font and asset.",
+      "Do step type and containers up at `min-width: 1760px` for the 65 percent shell frame.",
+      "Do show the settled state under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "Don't use green or red for anything but gains and losses: not an accent, button, tag, chart series or brand mark.",
+      "Don't add eyebrow or kicker labels above headings, leading colour bars on labels, uppercase tracked labels or monospace labels.",
+      "Don't use zero-offset glows, coloured halos or drop shadows on cards.",
+      "Don't make anything bounce; motion rises, fades or draws once.",
+      "Don't load fonts, scripts, video or images from a CDN.",
+      "Don't copy the stock sheet's scoped palette (`[data-surface=\"stocksheet\"]`) to any other surface."
+    ]
+  }
+}

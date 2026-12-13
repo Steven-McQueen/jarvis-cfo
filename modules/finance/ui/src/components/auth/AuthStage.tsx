@@ -1,14 +1,13 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
-import { EmberCore } from '@/components/motion/ember-core/EmberCore';
-import { SignalField } from '@/components/motion/SignalField';
+import { ParticleWave } from '@/components/motion/ParticleWave';
 import '@/styles/motion.css';
 
 /**
- * The sign-in and sign-up layout (Ember Graphite): the form on a quiet graphite
- * panel on the left, the ember core over a constellation on the right. On
- * narrow screens only the form shows.
+ * The sign-in and sign-up layout (Monochrome Lab): the form on the left, the
+ * welcome page's particle wave on a black panel on the right, with one line
+ * of copy under it. On narrow screens only the form shows.
  */
 export function AuthStage({
   lead,
@@ -28,13 +27,12 @@ export function AuthStage({
       <div className="flex flex-col px-8 py-8 sm:px-14">
         <Link to="/welcome" className="flex items-center gap-2.5 self-start text-foreground">
           <AlphaStreamMark className="h-5 w-5 text-brand" />
-          <span className="text-[15px] font-semibold tracking-tight">AlphaStream</span>
-          <span className="font-label text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Intelligence</span>
+          <span className="text-[15px] font-semibold tracking-[-0.02em]">AlphaStream</span>
         </Link>
 
         <div className="flex flex-1 items-center">
           <div className="w-full max-w-[380px] py-16">
-            <h1 className="-mr-24 text-[40px] font-medium leading-[1.05] tracking-[-0.03em] [text-wrap:balance]">
+            <h1 className="-mr-20 text-[40px] font-medium leading-[1.08] tracking-[-0.04em] [text-wrap:balance]">
               <span className="block">{lead}</span>
               <span className="block text-muted-foreground">{follow}</span>
             </h1>
@@ -44,22 +42,15 @@ export function AuthStage({
           </div>
         </div>
 
-        <p className="font-label text-[10px] uppercase tracking-[0.16em] text-muted-foreground/70">
-          Local first. Keys stay on this computer.
-        </p>
+        <p className="text-[12.5px] text-muted-foreground/70">Local first. Keys stay on this computer.</p>
       </div>
 
-      <div className="as-grain relative hidden overflow-hidden border-l border-border lg:block">
-        <SignalField tone="frost" opacity={0.4} density={0.75} />
-        <div className="as-splash-vignette pointer-events-none absolute inset-0" />
-        <div className="absolute inset-0 z-[2] flex items-center justify-center">
-          <div className="aspect-square w-[min(640px,88%)]">
-            <EmberCore preset="ember" size={0.72} />
-          </div>
-        </div>
-        <div className="absolute inset-x-0 bottom-10 z-[2] text-center">
-          <span className="as-eyebrow">Your research, refreshed</span>
-        </div>
+      <div className="relative isolate hidden overflow-hidden border-l border-foreground/[0.07] lg:block">
+        <ParticleWave className="-z-10" density={80000} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-background to-transparent" />
+        <p className="absolute inset-x-0 bottom-12 text-center text-[28px] font-medium tracking-[-0.03em]">
+          Your research, <em className="font-serif font-normal italic text-muted-foreground">refreshed.</em>
+        </p>
       </div>
     </div>
   );

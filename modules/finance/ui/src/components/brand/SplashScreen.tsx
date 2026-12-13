@@ -3,7 +3,6 @@ import { API_BASE_URL } from '@/config/api';
 import { markSplashShown } from '@/lib/onboarding';
 import { AlphaStreamMark } from '@/components/brand/AlphaStreamMark';
 import { ChromaWordmark } from '@/components/motion/ChromaWordmark';
-import { SignalField } from '@/components/motion/SignalField';
 import '@/styles/onboarding.css';
 import '@/styles/motion.css';
 
@@ -31,9 +30,9 @@ async function backendReady(): Promise<boolean> {
 
 /**
  * Start screen shown when the app opens, right before the workspace or sign-in.
- * The wordmark assembles itself (ChromaWordmark) over a faint constellation while
- * the local backend answers its health check (never longer than MAX_MS), then
- * the screen fades out. Click or press a key to skip.
+ * The wordmark assembles itself (ChromaWordmark) in white on black while the
+ * local backend answers its health check (never longer than MAX_MS), then the
+ * screen fades out. Click or press a key to skip.
  */
 export function SplashScreen({ onDone }: { onDone: () => void }) {
   const [stage, setStage] = useState(0);
@@ -98,11 +97,8 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
       onClick={skip}
       onKeyDown={skip}
       tabIndex={0}
-      className={`as-grain fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-background text-foreground outline-none ${leaving ? 'as-splash-out' : ''}`}
+      className={`fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-background text-foreground outline-none ${leaving ? 'as-splash-out' : ''}`}
     >
-      <SignalField tone="frost" density={0.55} opacity={0.35} speed={0.6} interactive={false} />
-      <div className="as-splash-vignette pointer-events-none absolute inset-0" />
-
       <div className="relative z-[2] flex flex-col items-center">
         <ChromaWordmark
           text="AlphaStream"
@@ -111,7 +107,7 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
           className="text-[clamp(44px,7.4vw,96px)]"
         />
         <p
-          className={`mt-5 font-label text-[11px] uppercase tracking-[0.32em] text-muted-foreground transition-opacity duration-700 ${settled ? 'opacity-100' : 'opacity-0'}`}
+          className={`mt-5 font-serif text-[clamp(18px,2vw,24px)] italic text-muted-foreground transition-opacity duration-700 ${settled ? 'opacity-100' : 'opacity-0'}`}
         >
           Intelligence, on your machine
         </p>
@@ -120,25 +116,22 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
       <div
         className={`absolute bottom-14 left-1/2 z-[2] w-[min(360px,80vw)] -translate-x-1/2 transition-opacity duration-700 ${settled ? 'opacity-100' : 'opacity-0'}`}
       >
-        <div className="relative h-px w-full overflow-hidden bg-border">
+        <div className="relative h-px w-full overflow-hidden bg-foreground/10">
           <div
-            className="absolute inset-y-0 left-0 bg-ember transition-[width] duration-700 ease-out"
+            className="absolute inset-y-0 left-0 bg-foreground transition-[width] duration-700 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
-        <div className="mt-3 flex items-center justify-between font-label text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-          <span>
-            {STAGES[stage]}
-            <span className="as-caret text-ember">_</span>
-          </span>
+        <div className="mt-3 flex items-center justify-between text-[12.5px] text-muted-foreground">
+          <span>{STAGES[stage]}</span>
           <span className="tabular-nums">
-            {String(stage + 1).padStart(2, '0')}/{String(STAGES.length).padStart(2, '0')}
+            {stage + 1} of {STAGES.length}
           </span>
         </div>
         {offline && <p className="mt-2 text-xs text-warning">Engine not answering yet. Opening anyway.</p>}
       </div>
 
-      <p className="absolute bottom-5 z-[2] font-label text-[10px] uppercase tracking-[0.18em] text-muted-foreground/60">
+      <p className="absolute bottom-5 z-[2] text-[12px] text-muted-foreground/60">
         Click anywhere to skip
       </p>
     </div>

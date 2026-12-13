@@ -4,7 +4,8 @@
  * the top plane, ruled like a page, is the report that sits on them.
  *
  * Jarvis CFO: inspired by the "layers" variant of ThreeUI's DiagnosticsPanel
- * (MIT, Meng To). Rewritten as a React canvas with our tokens and optional
+ * (MIT, Meng To), drawn as a white line diagram on graphite in the Agentlab
+ * manner. Rewritten as a React canvas with our tokens and optional
  * labels with leader lines; no iframe or CDN scripts. Pauses off screen, in a
  * hidden tab, and holds still for reduced motion.
  */
@@ -58,14 +59,16 @@ export function DataStrata({
     if (!ctx) return;
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ember = token(host, '--ember', 0.9 * opacity);
-    const emberRule = token(host, '--ember', 0.22 * opacity);
-    const emberFrame = token(host, '--ember', 0.45 * opacity);
-    const line = token(host, '--foreground', 0.16 * opacity);
-    const tether = token(host, '--foreground', 0.1 * opacity);
-    const fill = token(host, '--card', 0.92);
+    // White line drawing on graphite: the report plane is the brightest line.
+    const top = token(host, '--foreground', 0.85 * opacity);
+    const topRule = token(host, '--foreground', 0.16 * opacity);
+    const topFrame = token(host, '--foreground', 0.4 * opacity);
+    const line = token(host, '--foreground', 0.2 * opacity);
+    const tether = token(host, '--foreground', 0.12 * opacity);
+    const fill = token(host, '--graphite-lo', 0.94);
     const ink = token(host, '--muted-foreground', opacity);
-    const labelFont = getComputedStyle(host).getPropertyValue('--font-label').trim() || 'monospace';
+    const topInk = token(host, '--foreground', opacity);
+    const labelFont = getComputedStyle(host).getPropertyValue('--font-body').trim() || 'sans-serif';
 
     let width = 0;
     let height = 0;
@@ -113,7 +116,7 @@ export function DataStrata({
         ctx.closePath();
         ctx.fillStyle = fill;
         ctx.fill();
-        ctx.strokeStyle = i === 0 ? ember : line;
+        ctx.strokeStyle = i === 0 ? top : line;
         ctx.stroke();
 
         if (i === 0) {
@@ -129,11 +132,11 @@ export function DataStrata({
           ctx.lineTo(p3.x, p3.y);
           ctx.lineTo(p4.x, p4.y);
           ctx.closePath();
-          ctx.strokeStyle = emberFrame;
+          ctx.strokeStyle = topFrame;
           ctx.stroke();
           ctx.save();
           ctx.clip();
-          ctx.strokeStyle = emberRule;
+          ctx.strokeStyle = topRule;
           for (let k = -inner; k < inner; k += Math.max(3, inner / 9)) {
             const s = project(-inner, y, k);
             const e = project(inner, y, k);
@@ -169,10 +172,10 @@ export function DataStrata({
           ctx.moveTo(edge.x + 6, edge.y);
           ctx.lineTo(tx - 8, edge.y);
           ctx.stroke();
-          ctx.fillStyle = i === 0 ? ember : ink;
-          ctx.font = `400 10.5px ${labelFont}`;
+          ctx.fillStyle = i === 0 ? topInk : ink;
+          ctx.font = `500 12.5px ${labelFont}`;
           ctx.textBaseline = 'middle';
-          ctx.fillText(names[i].toUpperCase(), tx, edge.y);
+          ctx.fillText(names[i], tx, edge.y);
         }
       }
       ctx.restore();

@@ -79,7 +79,7 @@ export function EarningsHub() {
       case 'Growth':
         return TAG_TONES.lilac;
       case 'Value':
-        return TAG_TONES.frost;
+        return TAG_TONES.sky;
       case 'Dividend':
         return TAG_TONES.sand;
       default:

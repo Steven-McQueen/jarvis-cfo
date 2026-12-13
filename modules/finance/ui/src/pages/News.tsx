@@ -12,7 +12,6 @@ import { LiveMarketVideo } from '@/components/news/LiveMarketVideo';
 function SectionHeading({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="h-5 w-1 rounded-full bg-[var(--text-author)]" aria-hidden />
       <h2 className="font-page-heading text-xl font-semibold text-foreground">{label}</h2>
     </div>
   );
@@ -59,10 +58,10 @@ export default function News() {
             </div>
             <div className="flex items-center gap-2 text-xs text-dim">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-positive opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-positive" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-foreground/60 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-foreground" />
               </span>
-              <span className="font-semibold uppercase tracking-wide text-sub">Live</span>
+              <span className="font-medium text-sub">Live</span>
               {lastUpdated ? <span>&middot; Updated {timeAgo(lastUpdated)}</span> : null}
             </div>
           </div>

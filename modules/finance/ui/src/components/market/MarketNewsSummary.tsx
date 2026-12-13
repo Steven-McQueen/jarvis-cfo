@@ -9,11 +9,11 @@ import { cn } from '@/lib/utils';
 import { TAG_TONES } from '@/lib/tagTones';
 
 const categoryColors: Record<string, string> = {
-  macro: TAG_TONES.frost,
+  macro: TAG_TONES.sky,
   earnings: TAG_TONES.sand,
   sector: TAG_TONES.lilac,
   geopolitical: TAG_TONES.caution,
-  fed: TAG_TONES.ember,
+  fed: TAG_TONES.ink,
   general: TAG_TONES.neutral,
 };
 

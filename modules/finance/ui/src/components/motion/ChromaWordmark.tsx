@@ -6,8 +6,8 @@
  * Jarvis CFO: modelled on the chromatic wordmark scene behind ThreeUI's
  * "threeui-intro" text animation (MIT, Meng To), which Andreas asked for before
  * sign-in. Same timing curve and face (--font-intro); our mark, our text, and
- * the fringe uses the ember and frost tokens instead of RGB. Reduced motion
- * shows the settled wordmark at once.
+ * the fringe uses the --glint and --chart-3 tokens instead of RGB. Reduced
+ * motion shows the settled wordmark at once.
  */
 import { ReactNode, useEffect, useMemo, useRef } from 'react';
 import { cn } from '@/lib/utils';
@@ -59,8 +59,9 @@ export function ChromaWordmark({ text, mark, duration = 1.7, delay = 0.1, onSett
     const host = hostRef.current;
     if (!host) return;
     const styles = getComputedStyle(host);
-    const warm = styles.getPropertyValue('--ember').trim() || '27 100% 58%';
-    const cool = styles.getPropertyValue('--frost').trim() || '222 70% 72%';
+    // A brief warm and cool fringe while the letters fly in; the settled mark is plain white.
+    const warm = styles.getPropertyValue('--chart-3').trim() || '38 38% 68%';
+    const cool = styles.getPropertyValue('--glint').trim() || '222 100% 86%';
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const paint = (p: number) => {

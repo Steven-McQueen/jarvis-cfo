@@ -11,8 +11,7 @@ export function NewsRail({ topHeadlines }: NewsRailProps) {
   return (
     <aside className="rounded-xl border border-border bg-sidebar-accent p-5">
       <div className="mb-4 flex items-center gap-2 border-b border-border pb-3">
-        <span className="h-4 w-1 rounded-full bg-[var(--text-author)]" aria-hidden />
-        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-sub">Top Headlines</p>
+        <p className="text-[12.5px] font-medium text-muted-foreground">Top Headlines</p>
       </div>
       <ol className="space-y-0">
         {topHeadlines.map((article, index) => (
