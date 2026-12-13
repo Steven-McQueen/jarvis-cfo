@@ -356,3 +356,8 @@
   .line-rise > span,
   .fade-up { animation: none; opacity: 1; transform: none; }
 }
+
+/* Live indicator: a soft pulse on the dot beside "Updated" and "Since you last opened this". */
+@keyframes live-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.live-dot { animation: live-dot 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }

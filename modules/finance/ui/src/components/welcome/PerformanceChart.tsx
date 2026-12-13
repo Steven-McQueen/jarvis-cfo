@@ -8,7 +8,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 /** Trading-day calendar ending on the last sample day, skipping weekends. */
 const LAST_DAY = new Date(2026, 10, 27);
-function tradingDay(fromEnd: number) {
+export function tradingDay(fromEnd: number) {
   const d = new Date(LAST_DAY);
   let left = fromEnd;
   while (left > 0) {
@@ -17,7 +17,7 @@ function tradingDay(fromEnd: number) {
   }
   return d;
 }
-const fmtDate = (d: Date) => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+export const fmtDate = (d: Date) => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 const pct = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
 
 /** Normalized performance comparison: both series rebased to 0% at the start of the range. */
