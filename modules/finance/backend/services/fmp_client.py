@@ -3,6 +3,7 @@ Financial Modeling Prep API client.
 """
 
 import os
+import re
 import time
 import asyncio
 from pathlib import Path
@@ -59,8 +60,10 @@ class FMPClient:
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as exc:
-            print(f"[FMP] Error calling {endpoint}: {exc}")
-            raise
+            # Jarvis CFO: requests puts the full URL (with apikey) in the message
+            safe = re.sub(r"(apikey=)[^&\s'\"]+", r"\1***", str(exc))
+            print(f"[FMP] Error calling {endpoint}: {safe}")
+            raise type(exc)(safe) from None
 
     # ========= STOCK QUOTES =========
     def get_quote(self, symbol: str) -> Optional[Dict]:
@@ -222,8 +225,8 @@ class FMPClient:
         Fetch S&P 500 constituent list from FMP.
         Returns list of {symbol, name, sector, subSector, ...}.
         """
-        # Jarvis CFO: try the stable endpoint first, then the legacy v3 one.
-        for endpoint in ("/stable/sp500-constituent", "/sp500_constituent"):
+        # Jarvis CFO: stable endpoint only (the v3 endpoint is deprecated).
+        for endpoint in ("/stable/sp500-constituent",):
             try:
                 data = self._make_request(endpoint)
                 if isinstance(data, list) and data:

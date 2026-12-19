@@ -76,21 +76,15 @@ def fetch_and_set_sp500_flags() -> int:
     sp500_list = fmp_client.get_sp500_constituents()
 
     if not sp500_list:
-        # Fallback to sp500live.co
-        print("[UNIVERSE] FMP S&P 500 list empty, trying sp500live.co...")
-        try:
-            resp = requests.get("https://www.sp500live.co/sp500_companies.json", timeout=15)
-            data = resp.json()
-            sp500_list = [{"symbol": ticker} for ticker in data.keys()]
-        except Exception as e:
-            print(f"[UNIVERSE] Error fetching from sp500live: {e}")
-            return 0
-
+        # Jarvis CFO: Wikipedia fallback (the FMP plan may not include this endpoint)
+        print("[UNIVERSE] FMP S&P 500 list empty, trying Wikipedia...")
+        from services.hybrid_importer import fetch_sp500_list_from_wikipedia
+        sp500_list = [{"symbol": c["ticker"]} for c in fetch_sp500_list_from_wikipedia()]
     if not sp500_list:
         print("[UNIVERSE] No S&P 500 constituents found")
         return 0
 
-    # Extract ticker symbols and normalize (SP500Live uses dots, FMP uses hyphens)
+    # Extract ticker symbols and normalize (some sources use dots, FMP uses hyphens)
     sp500_tickers = []
     for item in sp500_list:
         symbol = item.get("symbol")
@@ -108,7 +102,7 @@ def fetch_and_set_sp500_flags() -> int:
 
 def enrich_sp500_sector_industry() -> int:
     """
-    Enrich S&P 500 stocks with sector/industry data from SP500Live.
+    Enrich S&P 500 stocks with sector/industry data from Wikipedia.
     This runs after setting S&P 500 flags.
 
     Returns: Number of stocks enriched
@@ -116,20 +110,14 @@ def enrich_sp500_sector_industry() -> int:
     print("\n[UNIVERSE] Enriching S&P 500 stocks with sector/industry...")
 
     try:
-        # Fetch from SP500Live (includes sector/industry)
-        resp = requests.get("https://www.sp500live.co/sp500_companies.json", timeout=15)
-        data = resp.json()
+        from services.hybrid_importer import fetch_sp500_list_from_wikipedia
 
-        # Update symbols table with sector/industry
         count = 0
-        for ticker, info in data.items():
-            # Normalize ticker: SP500Live uses dots, FMP uses hyphens
-            normalized_ticker = ticker.replace(".", "-")
-            sector = info.get("sector", "").strip()
-            industry = info.get("industry", "").strip()
-
+        for c in fetch_sp500_list_from_wikipedia():
+            sector = c.get("sector", "").strip()
+            industry = c.get("industry", "").strip()
             if sector or industry:
-                db.update_symbol_sector_industry(normalized_ticker, sector, industry)
+                db.update_symbol_sector_industry(c["ticker"], sector, industry)
                 count += 1
 
         print(f"[UNIVERSE] Enriched {count} S&P 500 stocks with sector/industry")
